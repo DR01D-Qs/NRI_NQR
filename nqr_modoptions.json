@@ -34,7 +34,7 @@
 			"type" : "divider",
 			"size" : "32"
 		},
-				{
+		{
 			"type" : "slider",
 			"id" : "nqr_retention_slider",
 			"title" : "nqr_retention_title",
@@ -45,6 +45,40 @@
 			"max" : "0.5",
 			"min" : "0.05",
 			"step" : "0.05"
+		},
+		{
+			"type" : "divider",
+			"size" : "32"
+		},
+		{
+			"type" : "multiple_choice",
+			"id" : "nqr_meleehand_choice",
+			"title" : "nqr_meleehand_title",
+			"description" : "nqr_meleehand_desc",
+			"callback" : "nqr_meleehand_callback",
+			"value" : "nqr_meleehand",
+			"default_value" : 2,
+			"items" : 
+			[
+				"nqr_meleehand_l",
+				"nqr_meleehand_r"
+			]
+		},
+		{
+			"type" : "multiple_choice",
+			"id" : "nqr_meleebuttonsscheme_choice",
+			"title" : "nqr_meleebuttonsscheme_title",
+			"description" : "nqr_meleebuttonsscheme_desc",
+			"callback" : "nqr_meleebuttonsscheme_callback",
+			"value" : "nqr_meleebuttonsscheme",
+			"default_value" : 1,
+			"items" : 
+			[
+				"nqr_meleebuttonsscheme_1",
+				"nqr_meleebuttonsscheme_2",
+				"nqr_meleebuttonsscheme_3",
+				"nqr_meleebuttonsscheme_4"
+			]
 		},
 		{
 			"type" : "divider",

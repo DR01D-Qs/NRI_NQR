@@ -1,0 +1,9 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_atw/weapons/wpn_fps_snp_r700_pts/wpn_fps_snp_r700_s_tactical" orientation_object="rp_wpn_fps_snp_r700_s_tactical" />
+	<graphics>
+		<object name="g_s" enabled="true"/>
+		<object name="g_s_cheek" enabled="true"/>
+		<object name="g_tacrail" enabled="true"/>
+		<object name="g_rail" enabled="true"/>
+	</graphics>
+</dynamic_object>

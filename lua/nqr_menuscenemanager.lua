@@ -66,6 +66,93 @@ end
 
 
 
+function MenuSceneManager:update_weapon_stock_config(factory_id, custom_configs, unit)
+	log("MenuSceneManager:update_weapon_stock_config, update_weapon_stock_config")
+	Utils.PrintTable(custom_configs)
+	managers.weapon_factory:update_weapon_stock_config(factory_id, custom_configs, unit or (self._item_unit and self._item_unit.unit))
+end
+
+function MenuSceneManager:spawn_item_weapon(factory_id, blueprint, cosmetics, texture_switches, custom_data, custom_configs)
+	local factory_weapon = tweak_data.weapon.factory[factory_id]
+	local ids_unit_name = Idstring(factory_weapon.unit)
+
+	managers.dyn_resource:load(Idstring("unit"), ids_unit_name, DynamicResourceManager.DYN_RESOURCES_PACKAGE, false)
+
+	self._item_pos = custom_data and custom_data.item_pos or Vector3(0, 0, 200)
+
+	mrotation.set_zero(self._item_rot_mod)
+
+	self._item_yaw = custom_data and custom_data.item_yaw or 0
+	self._item_pitch = 0
+	self._item_roll = 0
+
+	mrotation.set_zero(self._item_rot)
+
+	local function spawn_weapon(pos, rot, is_second_weapon)
+		local w_unit = World:spawn_unit(ids_unit_name, pos, rot)
+
+		w_unit:base():set_factory_data(factory_id)
+		w_unit:base():set_cosmetics_data(cosmetics)
+		w_unit:base():set_texture_switches(texture_switches)
+
+		if blueprint then
+			if is_second_weapon then
+				local charm_parts = managers.weapon_factory:get_parts_from_weapon_by_type_or_perk("charm", factory_id, blueprint)
+
+				if next(charm_parts) then
+					local part_id = nil
+					local filtered_bp = {}
+					local t_cont = table.contains
+
+					for i = 1, #blueprint do
+						part_id = blueprint[i]
+
+						if not t_cont(charm_parts, part_id) then
+							filtered_bp[#filtered_bp + 1] = part_id
+						end
+					end
+
+					blueprint = filtered_bp
+				end
+			end
+
+			w_unit:base():assemble_from_blueprint(factory_id, blueprint, true)
+		else
+			w_unit:base():assemble(factory_id, true)
+		end
+
+		log("spawn_item_weapon")
+		Utils.PrintTable(custom_configs)
+		managers.weapon_factory:update_weapon_stock_config(factory_id, custom_configs, w_unit)
+
+		return w_unit
+	end
+
+	local new_unit = spawn_weapon(self._item_pos, self._item_rot, false)
+	local second_unit = nil
+
+	;--[[if new_unit:base().AKIMBO then
+		second_unit = spawn_weapon(self._item_pos + self._item_rot:x() * -10 + self._item_rot:z() * -7 + self._item_rot:y() * -5, self._item_rot * Rotation(0, 8, -10), true)
+
+		new_unit:link(new_unit:orientation_object():name(), second_unit)
+		second_unit:base():tweak_data_anim_stop("unequip")
+		second_unit:base():tweak_data_anim_play("equip")
+	end
+
+	new_unit:base():tweak_data_anim_stop("unequip")
+	new_unit:base():tweak_data_anim_play("equip")]]
+
+	custom_data = custom_data or {}
+	custom_data.id = managers.weapon_factory:get_weapon_id_by_factory_id(factory_id)
+
+	self:_set_item_unit(new_unit, nil, nil, nil, second_unit, custom_data)
+	mrotation.set_yaw_pitch_roll(self._item_rot_mod, 90, 0, 0)
+
+	return new_unit
+end
+
+
+
 --[[Hooks:PostHook( MenuSceneManager, "_set_up_templates", "nqr_CharacterTweakData:_set_up_templates", function(self)
 	self._scene_templates.blackmarket_crafting = {
 		camera_pos = Vector3(1500, -2000, 0)

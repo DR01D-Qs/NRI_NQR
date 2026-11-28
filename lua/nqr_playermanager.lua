@@ -330,7 +330,7 @@ function PlayerManager:award_xp_on_kill(equipped_unit, variant, killed_unit)
 	local diff_id = tweak_data:difficulty_to_index(Global.game_settings and Global.game_settings.difficulty or "normal")
 	local diff_mul = { 0, 1, 1.5, 2, 3 }
 
-	local enemy_tweak = killed_unit:base()._tweak_table and killed_unit:base()._tweak_table
+	local enemy_tweak = killed_unit and killed_unit:base() and killed_unit:base()._tweak_table or ""
 	local xp_mul_lookup = {
 		sniper = 1.2,
 		shield = 1.2,

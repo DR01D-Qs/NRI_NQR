@@ -1,0 +1,7 @@
+<dynamic_object>
+    <diesel orientation_object="rp_wpn_fps_smg_sterling_s_standard" materials="units/pd2_dlc_gage_historical/weapons/wpn_fps_smg_sterling_pts/wpn_fps_smg_sterling_s_standard" />
+    <graphics>
+        <object enabled="true" name="g_s_lod0" />
+        <object enabled="true" name="g_s_folded" />
+    </graphics>
+</dynamic_object>

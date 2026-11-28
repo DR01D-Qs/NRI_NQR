@@ -1173,6 +1173,247 @@ function BlackMarketManager:get_part_custom_colors(category, slot, part_id, requ
 	end
 end
 
+function BlackMarketManager:set_part_custom_config(category, slot, part_id, config)
+	local part_data = tweak_data.weapon.factory.parts[part_id]
+	if not part_data then
+		Application:error("[BlackMarketManager:set_part_custom_config] Part do not exist", "category", category, "slot", slot, "part_id", part_id, "texture_id", texture_id)
+		return
+	end
+
+	local crafted_category = self._global.crafted_items[category]
+	local crafted_item = crafted_category and crafted_category[slot]
+	if not crafted_item then
+		Application:error("[BlackMarketManager:set_part_custom_config] crafted_item do not exist", "category", category, "slot", slot, "part_id", part_id, "texture_id", texture_id)
+		return
+	end
+
+	local data_string = ""
+	local i = 1
+	for key, value in pairs(config) do
+		local str = string.format("%s %d", key, value)
+		data_string = data_string .. (i > 1 and "; " or "") .. str
+		i = i + 1
+	end
+
+	crafted_item.custom_configs = crafted_item.custom_configs or {}
+	crafted_item.custom_configs[part_id] = data_string
+	local default_configs = { fold = category=="secondaries" and 1 or 0, length = 0, height = 0, cheek = 0 }
+
+	--[[if IngameWeaponMenuSceneManager and not IngameWeaponMenuSceneManager.update_weapon_stock_config then
+		IngameWeaponMenuSceneManager.update_weapon_stock_config = MenuSceneManager.update_weapon_stock_config
+	end]]
+
+	if managers.menu_scene and managers.menu_scene.update_weapon_stock_config then
+		log("BlackMarketManager:set_part_custom_config, update_weapon_stock_config")
+		Utils.PrintTable(crafted_item.custom_configs)
+		managers.menu_scene:update_weapon_stock_config(crafted_item.factory_id, crafted_item.custom_configs or default_configs)
+	end
+end
+function BlackMarketManager:get_part_custom_config(category, slot, part_id)
+	local crafted_category = self._global.crafted_items[category]
+	local crafted_item = crafted_category and crafted_category[slot]
+	local custom_configs = crafted_item and crafted_item.custom_configs
+	local config = nil
+	local part_tweak = tweak_data.weapon.factory.parts[part_id] or {}
+	local is_stock = part_tweak.stock_data
+
+	if custom_configs and custom_configs[part_id] then
+		local part_tweak = tweak_data.weapon.factory.parts[part_id] or {}
+		config = self:get_custom_config_from_string(custom_configs and custom_configs[part_id])
+		config.length = config.length or 0
+		config.height = config.height or 0
+		config.cheek = config.cheek or 0
+
+		return config
+	elseif is_stock then
+		config = { fold = 0, length = 0, height = 0, cheek = 0 }
+		if category=="secondaries" then config.fold = 0 end
+		return config
+	end
+end
+function BlackMarketManager:get_custom_config_from_string(data_string)
+	local config_strs = string.split(data_string, ";")
+	local config = {}
+
+	for i, str in ipairs(config_strs) do
+		str = string.trim(str)
+		local key, value = unpack(string.split(str, " "))
+
+		config[key] = tonumber(value)
+	end
+
+	return config
+end
+
+function BlackMarketManager:view_weapon(category, slot, open_node_cb, spawn_workbench, custom_data)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:view_weapon] Trying to view weapon that doesn't exist", category, slot)
+
+		return
+	end
+
+	local weapon = self._global.crafted_items[category][slot]
+	self._last_viewed_cosmetic_id = nil
+	local texture_switches = self:get_weapon_texture_switches(category, slot, weapon)
+
+	self:preload_weapon_blueprint("preview", weapon.factory_id, weapon.blueprint, spawn_workbench)
+
+	if spawn_workbench then
+		table.insert(self._preloading_list, {
+			done_cb = function ()
+				managers.menu_scene:spawn_workbench_room()
+			end
+		})
+	end
+
+	local crafted_category = self._global.crafted_items[category]
+	local crafted_item = crafted_category and crafted_category[slot]
+	local custom_configs = crafted_item and crafted_item.custom_configs
+
+	table.insert(self._preloading_list, {
+		done_cb = function ()
+			managers.menu_scene:spawn_item_weapon(weapon.factory_id, weapon.blueprint, weapon.cosmetics, texture_switches, custom_data, custom_configs)
+		end
+	})
+	table.insert(self._preloading_list, {
+		done_cb = open_node_cb
+	})
+end
+function BlackMarketManager:view_weapon_with_mod(category, slot, part_id, open_node_cb, spawn_workbench, custom_data)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:view_weapon_with_mod] Trying to view weapon that doesn't exist", category, slot)
+
+		return
+	end
+
+	local weapon = self._global.crafted_items[category][slot]
+	local blueprint = self:get_preview_blueprint(category, slot)
+	local texture_switches = self:get_weapon_texture_switches(category, slot, weapon)
+	self._last_viewed_cosmetic_id = nil
+
+	managers.weapon_factory:change_part_blueprint_only(weapon.factory_id, part_id, blueprint)
+	self:preload_weapon_blueprint("preview", weapon.factory_id, blueprint, spawn_workbench)
+
+	if spawn_workbench then
+		table.insert(self._preloading_list, {
+			done_cb = function ()
+				managers.menu_scene:spawn_workbench_room()
+			end
+		})
+	end
+
+	local crafted_category = self._global.crafted_items[category]
+	local crafted_item = crafted_category and crafted_category[slot]
+	local custom_configs = crafted_item and crafted_item.custom_configs
+
+	table.insert(self._preloading_list, {
+		done_cb = function ()
+			managers.menu_scene:spawn_item_weapon(weapon.factory_id, blueprint, self:get_preview_cosmetics(category, slot), texture_switches, custom_data, custom_configs)
+		end
+	})
+	table.insert(self._preloading_list, {
+		done_cb = open_node_cb
+	})
+end
+function BlackMarketManager:view_weapon_without_mod(category, slot, part_id, open_node_cb, spawn_workbench, custom_data)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:view_weapon_with_mod] Trying to view weapon that doesn't exist", category, slot)
+
+		return
+	end
+
+	local weapon = self._global.crafted_items[category][slot]
+	local blueprint = self:get_preview_blueprint(category, slot)
+	local texture_switches = self:get_weapon_texture_switches(category, slot, weapon)
+	self._last_viewed_cosmetic_id = nil
+
+	managers.weapon_factory:change_part_blueprint_only(weapon.factory_id, part_id, blueprint, true)
+	self:preload_weapon_blueprint("preview", weapon.factory_id, blueprint, spawn_workbench)
+
+	if spawn_workbench then
+		table.insert(self._preloading_list, {
+			done_cb = function ()
+				managers.menu_scene:spawn_workbench_room()
+			end
+		})
+	end
+
+	local crafted_category = self._global.crafted_items[category]
+	local crafted_item = crafted_category and crafted_category[slot]
+	local custom_configs = crafted_item and crafted_item.custom_configs
+
+	table.insert(self._preloading_list, {
+		done_cb = function ()
+			managers.menu_scene:spawn_item_weapon(weapon.factory_id, blueprint, self:get_preview_cosmetics(category, slot), texture_switches, custom_data, custom_configs)
+		end
+	})
+	table.insert(self._preloading_list, {
+		done_cb = open_node_cb
+	})
+end
+function BlackMarketManager:view_weapon_with_cosmetics(category, slot, cosmetics, open_node_cb, spawn_workbench, custom_data)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:view_weapon] Trying to view weapon that doesn't exist", category, slot)
+
+		return
+	end
+
+	local weapon = self._global.crafted_items[category][slot]
+	local weapon_id = weapon.weapon_id
+	local factory_id = weapon.factory_id
+	local blueprint = weapon.blueprint
+
+	if cosmetics and tweak_data.blackmarket.weapon_skins[cosmetics.id] then
+		local weapon_skin_data = tweak_data.blackmarket.weapon_skins[cosmetics.id]
+		local weapon_skin_default_blueprint = weapon_skin_data.default_blueprint
+
+		if weapon_skin_default_blueprint then
+			local tbl = deep_clone(weapon_skin_default_blueprint)
+
+			if weapon_skin_data.special_blueprint then
+				for _, v in ipairs(weapon_skin_data.special_blueprint[weapon_id] or {}) do
+					table.insert(tbl, v)
+				end
+			end
+
+			blueprint = tbl
+		end
+
+		self._last_viewed_cosmetic_id = cosmetics.id
+	end
+
+	self:get_preview_blueprint(category, slot)
+
+	self._preview_blueprint.blueprint = deep_clone(blueprint)
+
+	self:set_preview_cosmetics(category, slot, cosmetics)
+
+	local texture_switches = self:get_weapon_texture_switches(category, slot, weapon)
+
+	self:preload_weapon_blueprint("preview", factory_id, blueprint, spawn_workbench)
+
+	if spawn_workbench then
+		table.insert(self._preloading_list, {
+			done_cb = function ()
+				managers.menu_scene:spawn_workbench_room()
+			end
+		})
+	end
+
+	local crafted_category = self._global.crafted_items[category]
+	local crafted_item = crafted_category and crafted_category[slot]
+	local custom_configs = crafted_item and crafted_item.custom_configs
+
+	table.insert(self._preloading_list, {
+		done_cb = function ()
+			managers.menu_scene:spawn_item_weapon(factory_id, blueprint, cosmetics, texture_switches, custom_data, custom_configs)
+		end
+	})
+	table.insert(self._preloading_list, {
+		done_cb = open_node_cb
+	})
+end
+
 
 
 local ALLOWED_CREW_WEAPON_CATEGORIES = {
@@ -1789,7 +2030,7 @@ function BlackMarketManager:buy_and_modify_weapon(category, slot, global_value, 
 		return
 	end
 
-	self:modify_weapon(category, slot, global_value, part_id, loading)
+	self:modify_weapon(category, slot, global_value, part_id, false, loading)
 
 	if not free_of_charge then
 		managers.achievment:award("would_you_like_your_receipt")
@@ -2329,15 +2570,12 @@ function BlackMarketManager:_cleanup_blackmarket()
 
 	local missing_from_default = {
 		wpn_fps_smg_olympic = {
-			"wpn_fps_amcar_bolt_standard"
+			--"wpn_fps_amcar_bolt_standard"
 		}
 	}
 	local factory = tweak_data.weapon.factory
 
-	for _, category in ipairs({
-		"primaries",
-		"secondaries"
-	}) do
+	for _, category in ipairs({"primaries", "secondaries"}) do
 		local crafted_category = self._global.crafted_items[category]
 		invalid_weapons = {}
 		invalid_parts = {}
@@ -2359,6 +2597,21 @@ function BlackMarketManager:_cleanup_blackmarket()
 						tag_print("BlackMarketManager:_cleanup_blackmarket()", "Weapon is missing a default part from it's blueprint", weapon_id, part)
 						table.insert(blueprint, part)
 					end
+				end
+			end
+
+			local blueprint_types = {}
+			for _, part in ipairs(blueprint) do
+				local part_type = factory.parts[part] and factory.parts[part].type
+				if part_type then
+					blueprint_types[part_type] = part
+				end
+			end
+			for _, default_part in ipairs(default_blueprint) do
+				local default_part_type = factory.parts[default_part] and factory.parts[default_part].type
+				if not table.contains(blueprint, default_part) and not blueprint_types[default_part_type] then
+					tag_print("BlackMarketManager:_cleanup_blackmarket()", "Weapon is missing a default part from it's blueprint", weapon_id, part)
+					table.insert(blueprint, default_part)
 				end
 			end
 
@@ -2527,6 +2780,9 @@ function BlackMarketManager:_cleanup_blackmarket()
 
 		for _, data in ipairs(invalid_parts) do
 			if crafted_category[data.slot] then
+				log(crafted_category[data.slot].weapon_id)
+				log(data.part_id)
+				log(data.reason)
 				Application:error("BlackMarketManager:_cleanup_blackmarket() Removing invalid Weapon part", data.reason, "slot", data.slot, "part_id", data.part_id, "default_mod", data.default_mod, "inspect", inspect(crafted_category[data.slot]), inspect(data))
 
 				if data.default_mod then

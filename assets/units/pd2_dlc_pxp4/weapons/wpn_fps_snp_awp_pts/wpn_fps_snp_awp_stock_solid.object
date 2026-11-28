@@ -1,0 +1,8 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_stock_solid" orientation_object="rp_wpn_fps_snp_awp_stock_solid" />
+	<graphics>
+		<object name="g_stock" enabled="true" />
+		<object name="g_stock_cheek" enabled="true" />
+	</graphics>
+	<lights />
+</dynamic_object>

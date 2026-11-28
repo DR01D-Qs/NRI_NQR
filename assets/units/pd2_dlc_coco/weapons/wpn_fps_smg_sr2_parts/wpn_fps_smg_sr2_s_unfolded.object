@@ -1,0 +1,7 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_coco/weapons/wpn_fps_smg_sr2_parts/wpn_fps_smg_sr2_s_unfolded" orientation_object="rp_wpn_fps_smg_sr2_s_unfolded" />
+	<graphics>
+		<object name="g_stock" enabled="true" />
+		<object name="g_stock_folded" enabled="true" />
+	</graphics>
+</dynamic_object>

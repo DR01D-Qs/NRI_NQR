@@ -408,6 +408,5 @@ function HUDManager:set_suspicion(status) end
 
 
 function HUDManager:set_cable_ties_amount(i, amount)
-	log(amount)
 	self._teammate_panels[i]:set_cable_ties_amount(amount)
 end

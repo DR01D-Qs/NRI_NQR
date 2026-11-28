@@ -3718,29 +3718,10 @@ function BlackMarketGui:update_info_text()
 
 		local part_id = slot_data.name
 		local part_data = part_id and tweak_data.weapon.factory.parts[part_id]
-		local perks = part_data and part_data.perks
-		local is_gadget = part_data and part_data.type == "gadget" or perks and table.contains(perks, "gadget")
-		local is_ammo = part_data and part_data.type == "ammo" or perks and table.contains(perks, "ammo")
-		local is_bayonet = part_data and part_data.type == "bayonet" or perks and table.contains(perks, "bayonet")
-		local is_bipod = part_data and part_data.type == "bipod" or perks and table.contains(perks, "bipod")
-		local is_underbarrel_ammo = part_data and part_data.type == "underbarrel_ammo" or perks and table.contains(perks, "underbarrel_ammo")
-		local has_desc = part_data and part_data.has_description == true
 		updated_texts[4].resource_color = {}
 
-		if is_gadget or is_ammo or is_bayonet or is_bipod or is_underbarrel_ammo or has_desc then
-			local crafted = managers.blackmarket:get_crafted_category_slot(prev_data.category, prev_data.slot)
-			updated_texts[4].text = managers.weapon_factory:get_part_desc_by_part_id_from_weapon(part_id, crafted.factory_id, crafted.blueprint)
-		end
-
-		if slot_data.global_value and slot_data.global_value ~= "normal" then
-			if is_gadget or is_ammo or is_bayonet or is_underbarrel_ammo or has_desc then
-				updated_texts[4].text = updated_texts[4].text .. "\n##" .. managers.localization:to_upper_text(tweak_data.lootdrop.global_values[slot_data.global_value].desc_id) .. "##"
-			else
-				updated_texts[4].text = "##" .. managers.localization:to_upper_text(tweak_data.lootdrop.global_values[slot_data.global_value].desc_id) .. "##"
-			end
-
-			table.insert(updated_texts[4].resource_color, tweak_data.lootdrop.global_values[slot_data.global_value].color)
-		end
+		local crafted = managers.blackmarket:get_crafted_category_slot(prev_data.category, prev_data.slot)
+		updated_texts[4].text = managers.weapon_factory:get_part_desc_by_part_id_from_weapon(part_id, crafted.factory_id, crafted.blueprint)
 
 		local current_zoom = slot_data.comparision_data and slot_data.comparision_data.zoom or 1
 		local zoom_stat = part_data and part_data.stats and part_data.stats.zoom
@@ -3889,6 +3870,15 @@ function BlackMarketGui:update_info_text()
 
 			updated_texts[5].text = text
 		end
+
+		if slot_data.global_value and slot_data.global_value ~= "normal" then
+			updated_texts[5].text = updated_texts[5].text .. ((updated_texts[5].text~="") and "\n\n" or "")
+			updated_texts[5].text = updated_texts[5].text .. "##" .. managers.localization:to_upper_text(tweak_data.lootdrop.global_values[slot_data.global_value].desc_id) .. "##"
+			updated_texts[5].resource_color = {}
+			table.insert(updated_texts[5].resource_color, tweak_data.lootdrop.global_values[slot_data.global_value].color)
+		end
+
+		updated_texts[5].text = (updated_texts[4].text~="" and updated_texts[5].text~="" and "\n" or "") .. updated_texts[5].text
 	elseif identifier == self.identifiers.mask_mod then
 		if not managers.blackmarket:currently_customizing_mask() then
 			return
@@ -4869,7 +4859,7 @@ function BlackMarketGui:populate_mods(data)
 
 				new_data.lock_texture = self:get_lock_icon(new_data, "guis/textures/pd2/lock_incompatible")
 				new_data.mid_text = nil
-				new_data.conflict = managers.localization:text("bm_menu_" .. tostring(string.gsub(tweak_data.weapon.factory.parts[forbid] and tweak_data.weapon.factory.parts[forbid].type or forbid, "_lock", "")))
+				new_data.conflict = managers.localization:text("bm_menu_" .. tostring(string.gsub(tweak_data.weapon.factory.parts[forbid] and tweak_data.weapon.factory.parts[forbid].type or forbid, "_lock.*", "")))
 			end
 
 			local replaces, removes = managers.blackmarket:get_modify_weapon_consequence(new_data.category, new_data.slot, new_data.name)
@@ -5008,6 +4998,8 @@ function BlackMarketGui:populate_mods(data)
 		end
 	end
 
+	local weapon_id = managers.blackmarket:get_crafted_category(data.prev_node_data.category)[data.prev_node_data.slot].weapon_id
+	local weapon_factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(weapon_id)
 	local weapon_blueprint = managers.blackmarket:get_weapon_blueprint(data.prev_node_data.category, data.prev_node_data.slot) or {}
 	local equipped = nil
 
@@ -5086,7 +5078,6 @@ function BlackMarketGui:populate_mods(data)
 			local gmod_name = data[equipped].name
 			local gmod_td = tweak_data.weapon.factory.parts[gmod_name]
 			local has_customizable_gadget = (data.name == "gadget" or table.contains(gmod_td.perks or {}, "gadget")) and (gmod_td.sub_type == "laser" or gmod_td.sub_type == "flashlight")
-
 			if not has_customizable_gadget and gmod_td.adds then
 				for _, part_id in ipairs(gmod_td.adds) do
 					local sub_type = tweak_data.weapon.factory.parts[part_id].sub_type
@@ -5098,7 +5089,6 @@ function BlackMarketGui:populate_mods(data)
 					end
 				end
 			end
-
 			if has_customizable_gadget then
 				if not crafted.customize_locked then
 					table.insert(data[equipped], "wm_customize_gadget")
@@ -5136,6 +5126,61 @@ function BlackMarketGui:populate_mods(data)
 							alpha = 0.8,
 							blend = "add",
 							color = colors[secondary_sub_type] or Color(1, 0, 1)
+						})
+					end
+				end
+			end
+
+			local smod_name = data[equipped].name
+			local smod_td = tweak_data.weapon.factory.parts[smod_name]
+			local smod_td = managers.weapon_factory:get_part_data_by_part_id_from_weapon(smod_name, weapon_factory_id, weapon_blueprint)
+			local has_customizable_stock = smod_td.stock_data
+			--[[if not has_customizable_stock and smod_td.adds then
+				for _, part_id in ipairs(smod_td.adds) do
+					local sub_type = tweak_data.weapon.factory.parts[part_id].sub_type
+
+					if sub_type == "laser" or sub_type == "flashlight" then
+						has_customizable_stock = true
+
+						break
+					end
+				end
+			end]]
+			if has_customizable_stock then
+				table.insert(data[equipped], "wm_customize_stock")
+
+				local secondary_sub_type = false
+
+				if smod_td.adds then
+					for _, part_id in ipairs(smod_td.adds) do
+						local sub_type = tweak_data.weapon.factory.parts[part_id].sub_type
+
+						if sub_type == "laser" or sub_type == "flashlight" then
+							secondary_sub_type = sub_type
+
+							break
+						end
+					end
+				end
+
+				local config = managers.blackmarket:get_part_custom_config(data[equipped].category, data[equipped].slot, smod_name)
+
+				if config then
+					data[equipped].mini_colors = {}
+
+					if smod_td.sub_type then
+						table.insert(data[equipped].mini_colors, {
+							blend = "add",
+							color = config[smod_td.sub_type] or tweak_data.custom_colors.defaults.laser,
+							alpha = tweak_data.custom_colors.defaults.laser_alpha
+						})
+					end
+
+					if secondary_sub_type then
+						table.insert(data[equipped].mini_colors, {
+							blend = "add",
+							color = config[secondary_sub_type] or tweak_data.custom_colors.defaults.laser,
+							alpha = tweak_data.custom_colors.defaults.laser_alpha
 						})
 					end
 				end
@@ -5440,12 +5485,30 @@ function BlackMarketGui:show_stats()
 				tweak_data.weapon[equipped_name].use_shotgun_reload or tweak_data.weapon[equipped_name].feed_system=="break_action"
 			) and " mag" or ""
 
+			local equip_text = (
+				format_round(total, stat.round_value)..mags_slot..(mags_slot~="" and total~=1 and "s" or "")
+			)
+			local base_text = (
+				format_round(base, stat.round_value)..mags_slot..(mags_slot~="" and base~=1 and "s" or "")
+			)
+
+			local base_length = ""
+			local mods_length = ""
+			if stat.name=="length" then
+				if base_stats.stock_shoulderable and base_stats.stock_length~=0 then
+					base_length = base_length.." ("..format_round(base - math.min(base - base_stats.stock_length, base_stats.stock_length), stat.round_value)..")"
+				end
+				if mods_stats.stock_shoulderable and mods_stats.stock_length~=0 then
+					mods_length = mods_length.." ("..format_round(total - math.min(total - mods_stats.stock_length, mods_stats.stock_length), stat.round_value)..")"
+				end
+			end
+
 			if stat.name == "optimal_range" then
 			else
 				if slot == equipped_slot then
 					self._stats_texts[stat.name].equip:set_alpha(1)
-					self._stats_texts[stat.name].equip:set_text(format_round(total, stat.round_value)..mags_slot..(mags_slot~="" and total~=1 and "s" or ""))
-					self._stats_texts[stat.name].base:set_text(format_round(base, stat.round_value)..mags_slot..(mags_slot~="" and base~=1 and "s" or ""))
+					self._stats_texts[stat.name].equip:set_text(equip_text..mods_length)
+					self._stats_texts[stat.name].base:set_text(base_text..base_length)
 					self._stats_texts[stat.name].mods:set_text(mods_to_draw..(mods_to_draw~="" and mags_slot or "")..(mags_slot~="" and mods_to_draw~="" and mods_to_draw~="1" and "s" or ""))
 					self._stats_texts[stat.name].skill:set_text(skill_stats[stat.name]) --skill_stats[stat.name].skill_in_effect and (skill_stats[stat.name] > 0 and "+" or "") .. format_round(skill_stats[stat.name], stat.round_value) or "")
 					self._stats_texts[stat.name].total:set_text("")
@@ -5465,13 +5528,20 @@ function BlackMarketGui:show_stats()
 					self._stats_texts[stat.name].skill:set_color(tweak_data.screen_colors.resource)
 					self._stats_texts[stat.name].total:set_color(tweak_data.screen_colors.text)
 				else
+					local equip_text = (
+						format_round(equip, stat.round_value)..mags_eqslot..(mags_eqslot~="" and equip~=1 and "s" or "")
+					)
+					local total_text = (
+						format_round(total, stat.round_value)..mags_slot..(mags_slot~="" and total~=1 and "s" or "")
+					)
+
 					self._stats_texts[stat.name].equip:set_alpha(0.75)
-					self._stats_texts[stat.name].equip:set_text(format_round(equip, stat.round_value)..mags_eqslot..(mags_eqslot~="" and equip~=1 and "s" or ""))
+					self._stats_texts[stat.name].equip:set_text(equip_text..base_length)
 					self._stats_texts[stat.name].base:set_text("")
 					self._stats_texts[stat.name].mods:set_text("")
 					self._stats_texts[stat.name].skill:set_text("")
 					self._stats_texts[stat.name].removed:set_text("")
-					self._stats_texts[stat.name].total:set_text(format_round(total, stat.round_value)..mags_slot..(mags_slot~="" and total~=1 and "s" or ""))
+					self._stats_texts[stat.name].total:set_text(total_text..mods_length)
 					if type(equip)=="number" and type(total)=="number" then
 						local mag = math.max(base_stats.magazine.value + mods_stats.magazine.value, 0)
 						local eqmag = math.max(equip_base_stats.magazine.value + equip_mods_stats.magazine.value, 0)
@@ -7047,6 +7117,12 @@ function BlackMarketGui:_setup(is_start_page, component_data)
 				btn = "BTN_A",
 				prio = 1,
 				name = "bm_menu_btn_customize_gadget",
+				callback = callback(self, self, "open_customize_gadget_menu")
+			},
+			wm_customize_stock = {
+				btn = "BTN_A",
+				prio = 1,
+				name = "bm_menu_btn_customize_stock",
 				callback = callback(self, self, "open_customize_gadget_menu")
 			},
 			wcs_equip = {
@@ -10152,4 +10228,29 @@ function BlackMarketGui:mouse_pressed(button, x, y)
 	if _G.IS_VR and button == Idstring("0") and self._selected_slot._panel:inside(x, y) then
 		self:press_first_btn(button)
 	end
+end
+
+function BlackMarketGui:set_enabled(enabled)
+	self._enabled = enabled
+
+	--[[if not self._enabled then
+		local blur = self._disabled_panel:bitmap({
+			render_template = "VertexColorTexturedBlur3D",
+			texture = "guis/textures/test_blur_df",
+			w = self._disabled_panel:panel():w(),
+			h = self._disabled_panel:panel():h()
+		})
+
+		local function func(o)
+			local start_blur = 0
+
+			over(0.6, function(p)
+				o:set_alpha(math.lerp(start_blur, 1, p))
+			end)
+		end
+
+		blur:animate(func)
+	else
+		self._disabled_panel:clear()
+	end]]
 end

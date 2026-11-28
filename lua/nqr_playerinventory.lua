@@ -57,16 +57,23 @@ function PlayerInventory:show_equipped_unit()
 	local unit = self._equipped_selection and self._available_selections[self._equipped_selection].unit
 
 	if unit then
-		unit:base():set_visibility_state(true)
-		unit:base():on_enabled()
+		local wep_base = unit:base()
+		--local wep_tweak = wep_base:weapon_tweak_data()
 
-		--log("show_equipped_unit1", unit:base()._name_id, unit:base()._last_gadget_idx)
+		wep_base:set_visibility_state(true)
+		wep_base:on_enabled()
 
-		if unit:base()._last_gadget_idx and unit:base()._last_gadget_idx > 0 then
-			unit:base():set_gadget_on(unit:base()._last_gadget_idx)
+		--log("show_equipped_unit1", wep_base._name_id, wep_base._last_gadget_idx)
+
+		if wep_base._last_gadget_idx and wep_base._last_gadget_idx > 0 then
+			wep_base:set_gadget_on(wep_base._last_gadget_idx)
 		end
 
-		--log("show_equipped_unit2", unit:base()._name_id, unit:base()._last_gadget_idx)
+		if wep_base.folding and not wep_base._shouldered then
+			wep_base:tweak_data_anim_play(wep_base.folding[4] or "equip", 0, wep_base.folding[5] or 0.1, true)
+		end
+
+		--log("show_equipped_unit2", wep_base._name_id, wep_base._last_gadget_idx)
 	end
 end
 

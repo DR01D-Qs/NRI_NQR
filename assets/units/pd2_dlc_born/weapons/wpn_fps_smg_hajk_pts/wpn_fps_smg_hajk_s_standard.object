@@ -1,0 +1,9 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_born/weapons/wpn_fps_smg_hajk_pts/wpn_fps_smg_hajk_s_standard" orientation_object="rp_wpn_fps_smg_hajk_s_standard" />
+	<graphics>
+		<object name="g_stock" enabled="true" />
+		<object name="g_stock_hinge" enabled="true" />
+		<object name="g_stock_butt" enabled="true" />
+		<object name="g_stock_cheek" enabled="true" />
+	</graphics>
+</dynamic_object>

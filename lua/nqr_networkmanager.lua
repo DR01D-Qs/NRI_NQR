@@ -1,9 +1,8 @@
 NetworkMatchMakingSTEAM._BUILD_SEARCH_INTEREST_KEY = "NQR"
-NetworkMatchMakingEPIC._BUILD_SEARCH_INTEREST_KEY = "NQR"
 
 
 
-function NetworkManager:init()
+--[[function NetworkManager:init()
 	self.OVERWRITEABLE_MSGS = {
 		set_look_dir = {
 			clbk = NetworkManager.clbk_msg_overwrite
@@ -73,4 +72,4 @@ function NetworkManager:init()
 
 	self:_create_lobby()
 	self:load()
-end
+end]]

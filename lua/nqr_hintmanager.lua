@@ -17,6 +17,22 @@ function HintManager:init()
 		text_id = "hint_stand_up_no_stamina",
     	--event = "stinger_feedback_positive",
 	}
+	Global.hint_manager.hints.stock_not_foldable = {
+        trigger_count = 0,
+		text_id = "hint_stock_not_foldable",
+	}
+	Global.hint_manager.hints.no_stock = {
+        trigger_count = 0,
+		text_id = "hint_no_stock",
+	}
+	Global.hint_manager.hints.nofold_0 = {
+        trigger_count = 0,
+		text_id = "hint_nofold_0",
+	}
+	Global.hint_manager.hints.nofold_1 = {
+        trigger_count = 0,
+		text_id = "hint_nofold_1",
+	}
 
 	self._cooldown = {}
 end

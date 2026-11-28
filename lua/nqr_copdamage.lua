@@ -706,6 +706,8 @@ function CopDamage:damage_melee(attack_data)
 		end
 	end
 
+	self:_check_melee_achievements(attack_data)
+
 	managers.game_play_central:play_impact_sound_and_effects({ no_decal = true, no_sound = true, col_ray = attack_data.col_ray, effect = not switch and blank_effect or nil, switch = switch })
 
 	local variant = nil
@@ -756,7 +758,7 @@ function CopDamage:damage_bullet(attack_data)
 	local absorb_tier, absorb_chance, crit_chance, damage_mul, switch = self:get_absorpsion(spot, hit_front, hit_back, armor, absorb_roll)
 	damage = damage*damage_mul
 
-	local target_dis = attack_data.col_ray.distance*attack_data.col_ray.distance --mvector3.distance_sq(self._unit:position(), attack_data.attacker_unit:position())
+	local target_dis = attack_data.col_ray.distance and (attack_data.col_ray.distance*attack_data.col_ray.distance) or mvector3.distance_sq(self._unit:position(), attack_data.attacker_unit:position())
 	local pointblank_dis = 100
 	if target_dis < (pointblank_dis*pointblank_dis) and absorb_chance<2 then slip_through = 1 end
 

@@ -560,6 +560,42 @@ end
 
 
 
+function FPCameraPlayerBase:unspawn_mask()
+	if alive(self._mask_unit) then
+		for _, linked_unit in ipairs(self._mask_unit:children()) do
+			linked_unit:unlink()
+			World:delete_unit(linked_unit)
+		end
+
+		self._mask_unit:unlink()
+
+		local name = self._mask_unit:name()
+
+		World:delete_unit(self._mask_unit)
+
+		self._mask_unit = nil
+
+		local plr = managers.player:player_unit():movement():current_state()
+		local t = Application:time()
+		if plr._selection_index_buffer==2 then
+			plr:_start_action_melee(t, input, nil, "fists")
+		else
+			local selection_wanted = plr._selection_index_buffer or 2
+			plr._change_weapon_data = (
+				selection_wanted==3 and { melee = true }
+				or { selection_wanted = selection_wanted }
+			)
+			plr:_start_action_equip_weapon(t)
+		end
+
+		plr._equip_mask_expire_t = nil
+	end
+end
+
+
+
+local bezier_values = { 0, 0, 1, 1 }
+
 --GUN LENGTH SYSTEM
 Hooks:PostHook(FPCameraPlayerBase, "clbk_stance_entered", "nqr_FPCameraPlayerBase:clbk_stance_entered", function(self, new_shoulder_stance, new_head_stance, new_vel_overshot, new_fov, new_shakers, stance_mod, duration_multiplier, duration, head_duration_multiplier, head_duration)
 	self._current_stance = new_shoulder_stance
@@ -581,10 +617,23 @@ Hooks:PostHook(FPCameraPlayerBase, "update", "nqr_FPCameraPlayerBase:update", fu
 	push_vec = push_vec or Vector3()
 
 	if wep_base and wep_base._length then
+		--local wep_tweak = wep_base:weapon_tweak_data()
 		local plr = managers.player:player_unit():movement():current_state()
-		local wep_length = wep_base._length*2.5
-		local overall_length = math.max(40, wep_length + (wep_base._current_stats.shouldered and -10 or (wep_base:selection_index()==1 and 30 or 10)))
-		if plr:_is_meleeing() then overall_length = 45 end
+		local wep_length = wep_base._length*2.54 + (
+			not wep_base._shouldered and (
+				(-wep_base._rearlength*2.54)
+				+ ((wep_base._dflt_stock_length~=0 and wep_base._dflt_stock_length or 10)*2.54)
+				+ wep_base._lor
+				+ 4
+			)
+			or 0
+		) -8
+		local overall_length = wep_length + (0
+			--+wep_base._lor
+			--+(wep_base._stock_length==0 and 25 or 0)
+		)
+		--log(wep_base._length, wep_base._rearlength, overall_length)
+		if plr:_is_meleeing() or (wep_base.folding and not wep_base._shouldered) then overall_length = 45 end
 		local from = camera:position() + camera:forward()
 		local to = camera:position() + camera:forward() * overall_length
 		local z = 0
@@ -599,12 +648,13 @@ Hooks:PostHook(FPCameraPlayerBase, "update", "nqr_FPCameraPlayerBase:update", fu
 		local push_dist = overall_length - (testray and testray.unit and not invalid_push and testray.distance or overall_length)
 		plr._wall_push = nil
 
-		if plr._state_data.on_ladder and wep_base:selection_index()==2 then push_dist = math.min(push_dist, 9) end
+		if plr._state_data.on_ladder and wep_base:selection_index()==2 then push_dist = math.max(push_dist, 9) end
 
 		if push_dist>0 then
 			if push_dist>4 then plr._wall_push = true plr:_interupt_action_steelsight() end
 			if push_dist>8 then z = -10 plr._wall_melee_block = 3 end
-			if (push_dist>24) and (wep_base:selection_index()==2) then plr._wall_unequip = true end
+			--if (push_dist>24) and (wep_base:selection_index()==2) then plr._wall_unequip = true end
+			if (push_dist>24) and (wep_length>45) then plr._wall_unequip = true end
 		end
 
 		if not (plr._running_enter_end_t and plr._running_exit_start_t) then
@@ -613,7 +663,7 @@ Hooks:PostHook(FPCameraPlayerBase, "update", "nqr_FPCameraPlayerBase:update", fu
 	end
 
 	if not self._current_stance then return end
-	local ads_mul = wep_base._current_stats.shouldered and 0.6 or 1
+	local ads_mul = wep_base._shouldered and 0.6 or 1
 	stance_pos = stance_pos or Vector3()
 	mvector3.lerp(stance_pos, stance_pos, self._current_stance.translation, dt * 16 * ads_mul * wep_swapped)
 	mvector3.set(self._shoulder_stance.translation, stance_pos + push_vec)
@@ -666,10 +716,12 @@ end
 --RECOIL: LIMIT DISABLED
 function FPCameraPlayerBase:recoil_kick(up, down, left, right)
 	local v = math.lerp(up, down, math.random())
-	self._recoil_kick.accumulated = ((self._recoil_kick.accumulated or 0) + v)
+	self._recoil_kick.accumulated = ((0) + v)
+	self._recoil_kick.current = 0
 
 	local h = math.lerp(left, right, math.random())
-	self._recoil_kick.h.accumulated = ((self._recoil_kick.h.accumulated or 0) + h)
+	self._recoil_kick.h.accumulated = ((0) + h)
+	self._recoil_kick.h.current = 0
 end
 --AUTO RECOIL COMPENSATION DISABLED
 function FPCameraPlayerBase:stop_shooting(wait)
@@ -677,10 +729,20 @@ function FPCameraPlayerBase:stop_shooting(wait)
 	self._recoil_kick.h.to_reduce = 0
     self._recoil_wait = wait or 0
 end
+function FPCameraPlayerBase:start_shooting()
+	self._recoil_kick.accumulated = 0
+	self._recoil_kick.to_reduce = nil
+	self._recoil_kick.current = 0
+	self._recoil_kick.h.accumulated = 0
+	self._recoil_kick.h.to_reduce = nil
+	self._recoil_kick.h.current = 0
+end
 
 
 
---RECOIL: SHARPER RISE
+local tail_trim = 0.02
+local settle_speed = 1.1
+local jump_curve = 3
 function FPCameraPlayerBase:_vertical_recoil_kick(t, dt)
 	local player_state = managers.player:current_state()
 
@@ -694,10 +756,17 @@ function FPCameraPlayerBase:_vertical_recoil_kick(t, dt)
 
 	if self._recoil_kick.current and self._episilon < math.abs(self._recoil_kick.accumulated - self._recoil_kick.current) then
 		local action = self._parent_unit:inventory():equipped_unit():base():weapon_tweak_data().action
-		local sharpness = ((not action) or action=="moving_barrel" or action=="roller_delayed") and 2 or (action=="blowback" and 1.5) or 1
-		local n = math.step(self._recoil_kick.current, self._recoil_kick.accumulated, (360 / sharpness) * dt)
+		local sharpness = ((not action) or action=="moving_barrel" or action=="roller_delayed") and 1 or (action=="blowback" and 1.5) or 2
 
-		r_value = n - self._recoil_kick.current
+		local cur = self._recoil_kick.current
+		local accum = self._recoil_kick.accumulated
+		local dist = math.abs(accum - cur)
+		local bite = math.max(0, sharpness) / (math.max(0, sharpness) + jump_curve)
+		local rate = cur==0 and bite or (settle_speed / math.sqrt(math.abs(accum)))
+
+		local n = math.step(cur, accum, (dist * rate + tail_trim) * 60 * dt)
+
+		r_value = n - cur
 		self._recoil_kick.current = n
 	elseif self._recoil_wait then
 		self._recoil_wait = self._recoil_wait - dt
@@ -729,9 +798,17 @@ function FPCameraPlayerBase:_horizonatal_recoil_kick(t, dt)
 
 	if self._recoil_kick.h.current and self._episilon < math.abs(self._recoil_kick.h.accumulated - self._recoil_kick.h.current) then
 		local action = self._parent_unit:inventory():equipped_unit():base():weapon_tweak_data().action
-		local sharpness = (((not action) or action=="moving_barrel" or action=="roller_delayed") and 3) or (action=="blowback" and 2) or 1
-		local n = math.step(self._recoil_kick.h.current, self._recoil_kick.h.accumulated, (360 / sharpness) * dt)
-		r_value = n - self._recoil_kick.h.current
+		local sharpness = ((not action) or action=="moving_barrel" or action=="roller_delayed") and 1 or (action=="blowback" and 1.5) or 2
+
+		local cur = self._recoil_kick.h.current
+		local accum = self._recoil_kick.h.accumulated
+		local dist = math.abs(accum - cur)
+		local bite = math.max(0, sharpness) / (math.max(0, sharpness) + jump_curve)
+		local rate = cur==0 and bite or (settle_speed / math.sqrt(math.abs(accum)))
+
+		local n = math.step(cur, accum, (dist * rate + tail_trim) * 60 * dt)
+
+		r_value = n - cur
 		self._recoil_kick.h.current = n
 	elseif self._recoil_wait then
 		self._recoil_wait = self._recoil_wait - dt
@@ -768,6 +845,48 @@ function FPCameraPlayerBase:enter_shotgun_reload_loop(unit, state, ...)
 			wep_base:tweak_data_anim_play("reload", speed_multiplier)
 		end
 		self._unit:anim_state_machine():set_speed(Idstring(state), speed_multiplier)
+	end
+end
+
+function FPCameraPlayerBase:anim_clbk_play_weapon_reload()
+	if alive(self._parent_unit) then
+		local wep_base = self._parent_unit:inventory():equipped_unit():base()
+
+		local speed_multiplier = wep_base._current_reload_speed_multiplier_loop or wep_base:reload_speed_multiplier()
+		local not_empty = wep_base:clip_not_empty()
+		local anim = not_empty and "reload_not_empty" or "reload"
+
+		wep_base:tweak_data_anim_play(anim, speed_multiplier)
+	end
+end
+function FPCameraPlayerBase:anim_clbk_stop_weapon_reload()
+	if alive(self._parent_unit) then
+		local weapon = self._parent_unit:inventory():equipped_unit()
+
+		if alive(weapon) then
+			weapon:base():tweak_data_anim_stop("reload")
+			weapon:base():tweak_data_anim_stop("reload_not_empty")
+			weapon:base():tweak_data_anim_play("equip")
+		end
+	end
+end
+
+function FPCameraPlayerBase:anim_clbk_play_weapon_anim(unit, anim, speed)
+	if alive(self._parent_unit) then
+		local weapon = self._parent_unit:inventory():equipped_unit()
+
+		if alive(weapon) then
+			--weapon:base():tweak_data_anim_play(anim, speed)
+		end
+	end
+end
+function FPCameraPlayerBase:anim_clbk_stop_weapon_anim(unit, anim)
+	if alive(self._parent_unit) then
+		local weapon = self._parent_unit:inventory():equipped_unit()
+
+		if alive(weapon) then
+			--weapon:base():tweak_data_anim_stop(anim)
+		end
 	end
 end
 

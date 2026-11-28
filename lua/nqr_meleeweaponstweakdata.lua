@@ -451,7 +451,10 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 	self.melee_weapons.barbedwire.align_objects = { "a_weapon_right" }
 	self.melee_weapons.barbedwire.shifts = { pos = Vector3(0.5,0,0) }
 	self.melee_weapons.barbedwire.stats = { concealment = 1, weight = 12, length = 25, damage_types = { front = "puncturing", back = "puncturing" } }
-
+	self.melee_weapons.order.animset = "sword"
+	self.melee_weapons.order.twohanded = true
+	self.melee_weapons.order.shifts = { pos = Vector3(0.5,3,0) }
+	self.melee_weapons.order.stats = { concealment = 1, weight = 30, length = 15 }
 
 	self.melee_weapons.detector.animset = "knife"
 	self.melee_weapons.detector.shifts = { pos = Vector3(0,-7,0) }

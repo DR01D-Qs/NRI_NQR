@@ -1482,6 +1482,7 @@ local butt_ts = {
 	self.new_m4.eq_fr = {0,9,12}
 	self.new_m4.shot_anim_mul = 1.25
 	self.new_m4.butt_t = butt_ts.slap
+	self.new_m4.lor = -3
 
 	self.amcar.caliber = "5.56x45"
 	self.amcar.weight = 27
@@ -1497,6 +1498,7 @@ local butt_ts = {
 	self.amcar.weapon_hold = self.new_m4.weapon_hold
 	self.amcar.timers = self.new_m4.timers
 	self.amcar.butt_t = self.new_m4.butt_t
+	self.amcar.lor = -3
 
 	self.m16.caliber = "5.56x45"
 	self.m16.weight = 35
@@ -1510,6 +1512,7 @@ local butt_ts = {
 	self.m16.weapon_hold = self.new_m4.weapon_hold
 	self.m16.timers = self.new_m4.timers
 	self.m16.butt_t = self.new_m4.butt_t
+	self.m16.lor = -6
 
 	self.olympic.caliber = "5.56x45"
 	self.olympic.weight = 24
@@ -1524,6 +1527,7 @@ local butt_ts = {
 	self.olympic.weapon_hold = self.new_m4.weapon_hold
 	self.olympic.timers = self.new_m4.timers
 	self.olympic.butt_t = self.new_m4.butt_t
+	self.olympic.lor = -3
 
 	self.victor.caliber = "5.56x45"
 	self.victor.fire_mode_data.fire_rate = 0.08
@@ -1543,6 +1547,7 @@ local butt_ts = {
 	self.victor.has_description = nil
 	self.victor.shot_anim_mul = 1.25
 	self.victor.butt_t = self.new_m4.butt_t
+	self.victor.lor = -3
 	self.victor_crew.CLIP_AMMO_MAX = 30
 	self.victor_crew.auto.fire_rate = self.victor.fire_mode_data.fire_rate
 
@@ -1555,6 +1560,7 @@ local butt_ts = {
 	self.ak74.fire_mode_data.fire_rate = 0.0923
 	self.ak74.r_no_bullet_clbk = true
 	self.ak74.eq_fr = {1,13,12}
+	self.ak74.lor = -6
 
 	self.akm.caliber = "7.62x39"
 	self.akm.weight = 33
@@ -1573,6 +1579,7 @@ local butt_ts = {
 	self.akm.weapon_hold = self.ak74.weapon_hold
 	self.akm.timers = self.ak74.timers
 	self.akm.r_no_bullet_clbk = self.ak74.r_no_bullet_clbk
+	self.akm.lor = -6
 
 	self.akm_gold.caliber = "7.62x39"
 	self.akm_gold.weight = 34
@@ -1591,6 +1598,7 @@ local butt_ts = {
 	self.akm_gold.weapon_hold = self.ak74.weapon_hold
 	self.akm_gold.timers = self.ak74.timers
 	self.akm_gold.r_no_bullet_clbk = self.ak74.r_no_bullet_clbk
+	self.akm_gold.lor = self.akm.lor
 
 	self.akmsu.caliber = "5.45x39"
 	self.akmsu.weight = 27
@@ -1605,6 +1613,7 @@ local butt_ts = {
 	self.akmsu.shot_anim_mul = 1.25
 	self.akmsu.timers = self.ak74.timers
 	self.akmsu.r_no_bullet_clbk = self.ak74.r_no_bullet_clbk
+	self.akmsu.lor = -6
 
 	self.rpk.caliber = "7.62x39"
 	self.rpk.CAN_TOGGLE_FIREMODE = true
@@ -1623,6 +1632,7 @@ local butt_ts = {
 	self.rpk.eq_fr = self.ak74.eq_fr
 	self.rpk.timers = self.ak74.timers
 	self.rpk.r_no_bullet_clbk = self.ak74.r_no_bullet_clbk
+	self.rpk.lor = -6
 
 	self.flint.caliber = "5.45x39"
 	self.flint.weight = 35
@@ -1633,9 +1643,11 @@ local butt_ts = {
 	self.flint.fire_mode_data.fire_rate = 0.0857
 	self.flint.fire_mode_data.burst_cooldown = 0.1
 	self.flint.fire_mode_data.toggable = { "single", "burst", "auto" }
+	self.flint.shot_anim_mul = 1.25
 	self.flint.burst = { fire_rate = 1 }
 	self.flint.timers.reload_empty = 3.3
 	self.flint.eq_fr = {0,12,11}
+	self.flint.lor = -3
 
 	self.ak5.caliber = "5.56x45"
 	self.ak5.weight = 39
@@ -1646,6 +1658,7 @@ local butt_ts = {
 	self.ak5.eq_fr = {0,9,14}
 	self.ak5.shot_anim_mul = 1.25
 	self.ak5.butt_t = butt_ts.slap
+	self.ak5.lor = -9
 
 	self.aug.caliber = "5.56x45"
 	self.aug.weight = 36
@@ -1669,13 +1682,14 @@ local butt_ts = {
 	self.g36.timers.reload_empty = 3.55
 	self.g36.eq_fr = {0,10,12}
 	self.g36.shot_anim_mul = 1.25
+	self.g36.lor = -3
 
 	self.s552.caliber = "5.56x45"
 	self.s552.weight = 32
 	self.s552.mag_release = "paddle"
 	self.s552.bolt_release = "half"
 	self.s552.timers.reload_not_empty = 1.8
-	self.s552.timers.reload_empty = 2.4
+	self.s552.timers.reload_empty = 2.3
 	self.s552.fire_mode_data.fire_rate = 0.08
 	self.s552.eq_fr = self.ak74.eq_fr
 	self.s552.shot_anim_mul = 1.25
@@ -1683,6 +1697,7 @@ local butt_ts = {
 	self.s552.fire_mode_data.toggable = { "single", "burst", "auto" }
 	self.s552.burst = { fire_rate = 1 }
 	self.s552.r_ass = 1/30
+	self.s552.lor = -6
 
 	self.famas.caliber = "5.56x45"
 	self.famas.weight = 36
@@ -1746,6 +1761,9 @@ local butt_ts = {
 	self.hajk.burst = { fire_rate = 1 }
 	self.hajk.BURST_COUNT = 2
 	self.hajk.r_ass = 1/30
+	--self.hajk.weapon_hold = "scar"
+	--self.hajk.animations.reload_name_id = "scar"
+	self.hajk.lor = -6
 
 	self.tecci.caliber = "5.56x45"
 	self.tecci.weight = 40
@@ -1759,6 +1777,7 @@ local butt_ts = {
 	self.tecci.timers = self.new_m4.timers
 	self.tecci.r_no_bullet_clbk = self.new_m4.r_no_bullet_clbk
 	self.tecci.butt_t = self.new_m4.butt_t
+	self.tecci.shot_anim_mul = 1.25
 
 	self.komodo.caliber = "5.56x45"
 	self.komodo.weight = 31
@@ -1778,6 +1797,8 @@ local butt_ts = {
 	self.tkb.rise_factor = 0
 	self.tkb.mag_release = "paddle"
 	self.tkb.bolt_release = "none"
+	self.tkb.timers.reload_not_empty = 2.4
+	self.tkb.timers.reload_empty = 3.35
 	--self.tkb.eq_fr = {0,XXX,XXX}
 	self.tkb.r_no_bullet_clbk = true
 	self.tkb.anim_equip_swap = "stop_running"
@@ -1793,6 +1814,7 @@ local butt_ts = {
 	self.asval.eq_fr = {0,10,13}
 	self.asval.shot_anim_mul = 1.5
 	self.asval.r_no_bullet_clbk = true
+	self.asval.lor = -12
 
 	self.groza.caliber = "9x39"
 	self.groza.weight = 40
@@ -1824,6 +1846,7 @@ local butt_ts = {
 	self.new_m14.r_no_bullet_clbk = true
 	self.new_m14.r_ass = 1/30
 	self.new_m14.anim_no_semi = true
+	self.new_m14.lor = -9
 
 	self.g3.caliber = "7.62x51"
 	self.g3.action = "roller_delayed"
@@ -1845,6 +1868,7 @@ local butt_ts = {
 	self.galil.timers.reload_empty = 3.8
 	self.galil.eq_fr = self.ak74.eq_fr
 	self.galil.shot_anim_mul = 1.5
+	self.galil.lor = -9
 
 	self.fal.caliber = "7.62x51"
 	self.fal.weight = 40 --not_sure
@@ -1856,6 +1880,7 @@ local butt_ts = {
 	self.fal.eq_fr = self.ak74.eq_fr
 	self.fal.shot_anim_mul = 1.25
 	self.fal.butt_t = butt_ts.slap
+	self.fal.lor = -9
 
 	self.contraband.caliber = "7.62x51"
 	self.contraband.weight = 44
@@ -1884,6 +1909,7 @@ local butt_ts = {
 	self.scar.shot_anim_mul = 1.3
 	self.scar.r_no_bullet_clbk = true
 	self.scar.butt_t = butt_ts.slap
+	self.scar.lor = -5
 
 	self.tti.caliber = "7.62x51"
 	self.tti.weight = 38 --not_sure
@@ -1939,7 +1965,7 @@ local butt_ts = {
 	self.winchester1874.shell_ejection = "effects/payday2/particles/weapons/shells/shell_9mm"
 	self.winchester1874.eq_fr = {4,18,17}
 	self.winchester1874.has_description = nil
-	self.winchester1874.butt_t = 4
+	self.winchester1874.butt_t = 6
 
 	self.ching.caliber = ".30-06"
 	self.ching.weight = 43
@@ -1996,7 +2022,10 @@ local butt_ts = {
 	self.hcar.r_no_bullet_clbk = true
 	self.hcar.FIRE_MODE = "single"
 	self.hcar.CAN_TOGGLE_FIREMODE = false
+	self.hcar.timers.reload_not_empty = 3.15
+	self.hcar.timers.reload_empty = 3.45
 	self.hcar.butt_t = butt_ts.slap
+	self.hcar.lor = -9
 	self.hcar_crew.usage = "is_sniper"
 
 
@@ -2017,6 +2046,7 @@ local butt_ts = {
 	self.m249.anim_no_semi = true
 	--self.m249.force_anim_reload_transition = true
 	self.m249.butt_t = butt_ts.slap
+	self.m249.lor = -9
 
 	self.hk21.caliber = "7.62x51"
 	self.hk21.action = "roller_delayed"
@@ -2051,7 +2081,9 @@ local butt_ts = {
 	self.hk51b.bolt_release_ratio = { 1.0, 0.5 }
 	self.hk51b.custom_cycle = { "r_reach_for_old_mag", "r_mag_out", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release_1", "r_bolt_release_2" }
 	self.hk51b.custom_cycle_2 = { "r_reach_for_old_mag", "r_bolt_release_1", "r_reach_for_old_mag", "r_get_new_mag_in", "r_bolt_release_2" }
-	self.hk51b.eq_fr = {1,8,12}
+	self.hk51b.eq_fr = {1,11,12}
+	self.hk51b.anim_no_full = true
+	self.hk51b.lor = -6
 
 	self.m60.caliber = "7.62x51"
 	self.m60.weight = 100
@@ -2103,6 +2135,8 @@ local butt_ts = {
 	--self.kacchainsaw.timers.reload_not_empty = 4.15
 	--self.kacchainsaw.timers.reload_empty = 5.25
 	self.kacchainsaw.fire_mode_data.fire_rate = 0.109
+	self.kacchainsaw.timers.reload_not_empty = 4.85
+	self.kacchainsaw.timers.reload_empty = 5.9
 	self.kacchainsaw.reverse_rise = true
 	self.kacchainsaw.open_bolt = true
 	self.kacchainsaw.mag_safety = true
@@ -2148,6 +2182,7 @@ local butt_ts = {
 	self.msr.eq_fr = {1,12,12}
 	self.msr.r_no_bullet_clbk = true
 	self.msr.has_description = nil
+	self.msr.lor = -9
 
 	self.r93.caliber = ".338 LM"
 	self.r93.weight = 58
@@ -2206,6 +2241,7 @@ local butt_ts = {
 	self.model70.r_no_bullet_clbk = true
 	self.model70.global_value = nil
 	self.model70.has_description = nil
+	self.model70.lor = -9
 
 	self.scout.caliber = "7.62x51"
 	self.scout.weight = 30
@@ -2262,6 +2298,7 @@ local butt_ts = {
 	self.awp.eq_fr = {0,19,17}
 	self.awp.has_description = nil
 	self.awp.butt_t = 9
+	self.awp.lor = -12
 
 	self.bessy.caliber = ".71 Ball"
 	self.bessy.weight = 48
@@ -2287,6 +2324,7 @@ local butt_ts = {
 	self.b682.custom_cycle_2 = { "r_bolt_release_1", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release_2" }
 	self.b682.always_empty = false
 	self.b682.eq_fr = {1,13,12}
+	self.b682.lor = -8
 
 	self.huntsman.caliber = "12 gauge"
 	self.huntsman.weight = 20
@@ -2297,6 +2335,9 @@ local butt_ts = {
 	self.huntsman.bolt_release_ratio = { 1, 0.5 }
 	self.huntsman.custom_cycle = { "r_bolt_release_1", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release_2" }
 	self.huntsman.eq_fr = {1,14,13}
+	self.huntsman.shot_anim_hands_offset = 1/30
+	self.huntsman.shot_anim_hands = 1.25
+	self.huntsman.lor = -6
 
 	self.coach.caliber = "12 gauge"
 	self.coach.weight = 20
@@ -2308,6 +2349,7 @@ local butt_ts = {
 	self.coach.eq_fr = {0,13,23}
 	self.coach.shot_anim_hands_offset = 3/30
 	self.coach.shot_anim_hands = 0.8
+	self.coach.lor = -6
 
 	self.boot.caliber = "12 gauge"
 	self.boot.weight = 36
@@ -2327,6 +2369,8 @@ local butt_ts = {
 	self.boot.custom_enter = 11/30
 	self.boot.eq_fr = self.m1897.eq_fr
 	self.boot.use_shotgun_reload = true
+	self.boot.ghostloadable = true
+	self.boot.lor = -9
 
 	self.r870.caliber = "12 gauge"
 	self.r870.weight = 34
@@ -2341,6 +2385,8 @@ local butt_ts = {
 	self.r870.eq_fr = {0,11,12}
 	self.r870.use_shotgun_reload = true
 	self.r870.butt_t = butt_ts.slap
+	self.r870.ghostloadable = true
+	self.r870.lor = -12
 
 	self.serbu.caliber = "12 gauge"
 	self.serbu.weight = 23
@@ -2355,6 +2401,8 @@ local butt_ts = {
 	self.serbu.eq_fr = self.r870.eq_fr
 	self.serbu.use_shotgun_reload = true
 	self.serbu.butt_t = self.r870.butt_t
+	self.serbu.ghostloadable = true
+	self.serbu.lor = -12
 
 	self.m590.caliber = "12 gauge"
 	self.m590.weight = 26+2+2 --stock and adapter
@@ -2375,12 +2423,13 @@ local butt_ts = {
 	self.m1897.action = "pump_action"
 	self.m1897.feed_system = "tube_fed"
 	self.m1897.fire_mode_data.fire_rate = 0.6
-	self.m1897.shot_anim_hands = 18
+	self.m1897.shot_anim_hands = 17
 	self.m1897.r_can_doubleload = true
 	self.m1897.r_enter = 20
 	self.m1897.r_shell = 13
 	self.m1897.eq_fr = {0,23,12}
 	self.m1897.use_shotgun_reload = true
+	self.m1897.lor = -9
 
 	self.m37.caliber = "12 gauge"
 	self.m37.weight = 29
@@ -2394,6 +2443,7 @@ local butt_ts = {
 	self.m37.r_shell = self.m1897.r_shell
 	self.m37.eq_fr = self.m1897.eq_fr
 	self.m37.use_shotgun_reload = true
+	self.m37.lor = -7
 
 	self.supernova.caliber = "12 gauge"
 	self.supernova.weight = 34
@@ -2411,6 +2461,7 @@ local butt_ts = {
 	self.supernova.eq_fr = self.m1897.eq_fr
 	self.supernova.use_shotgun_reload = true
 	self.supernova.butt_t = 6
+	self.supernova.lor = -6
 
 	self.ksg.caliber = "12 gauge"
 	self.ksg.weight = 32
@@ -2441,8 +2492,10 @@ local butt_ts = {
 	self.spas12.shot_anim_mul = 0.6
 	--self.spas12.weapon_hold = self.r870.weapon_hold
 	self.spas12.use_shotgun_reload = true
-	self.spas12.shot_anim_hands = 1.2
-	self.spas12.shot_anim_hands_offset = 2/30
+	self.spas12.shot_anim_hands = 1.1
+	self.spas12.shot_anim_hands_offset = 4/30
+	self.spas12.ghostloadable = true
+	self.spas12.lor = -12
 
 	self.benelli.caliber = "12 gauge"
 	self.benelli.weight = 35
@@ -2465,8 +2518,10 @@ local butt_ts = {
 		}
 	}]]
 	self.benelli.use_shotgun_reload = true
-	self.benelli.shot_anim_hands = 1.2
-	self.benelli.shot_anim_hands_offset = 2/30
+	self.benelli.shot_anim_hands = 1.1
+	self.benelli.shot_anim_hands_offset = 4/30
+	self.benelli.ghostloadable = true
+	self.benelli.lor = -9
 
 	self.ultima.caliber = "12 gauge"
 	self.ultima.weight = 42
@@ -2482,8 +2537,11 @@ local butt_ts = {
 	self.ultima_orig.r_shell = 24
 	self.ultima_orig.r_redienter = 0.3
 	self.ultima.eq_fr = self.m1897.eq_fr
-	self.ultima.shot_anim_hands_offset = 4/30
+	self.ultima.shot_anim_hands = 0.9
+	self.ultima.shot_anim_hands_offset = 3/30
 	self.ultima.butt_t = 8
+	self.ultima.ghostloadable = true
+	self.ultima.lor = -6
 
 	self.striker.caliber = "12 gauge"
 	self.striker.weight = 42 --not_sure
@@ -2519,6 +2577,7 @@ local butt_ts = {
 	self.saiga.r_no_bullet_clbk = true
 	self.saiga.anim_no_semi = true
 	self.saiga.shot_anim_hands = 0.8
+	self.saiga.lor = -6
 
 	self.basset.caliber = "12 gauge"
 	self.basset.caliber = "12 gauge"
@@ -2539,12 +2598,15 @@ local butt_ts = {
 	self.sko12.CAN_TOGGLE_FIREMODE = false
 	self.sko12.fire_mode_data.fire_rate = 0.15
 	self.sko12.weight = 35
+	self.sko12.timers.reload_not_empty = 2.95
+	self.sko12.timers.reload_empty = 3.4
 	self.sko12.bolt_release = "half"
 	self.sko12.eq_fr = {0,9,13}
 	self.sko12.r_ass = 1/30
 	--self.sko12.shell_ejection = "effects/payday2/particles/weapons/shells/shell_slug"
-	self.sko12.shot_anim_hands_offset = 3/30
+	self.sko12.shot_anim_hands_offset = 6/30
 	self.sko12.butt_t = 8
+	self.sko12.lor = -8
 
 	self.aa12.caliber = "12 gauge"
 	self.aa12.weight = 48
@@ -2556,6 +2618,34 @@ local butt_ts = {
 	self.aa12.eq_fr = {0,13,13}
 	self.aa12.r_no_bullet_clbk = true
 	self.aa12.CAN_TOGGLE_FIREMODE = false
+
+	self.bleckert.caliber = "12 gauge"
+	self.bleckert.weight = 44
+	self.bleckert.feed_system = "cylinder_fixed"
+	self.bleckert.r_enter = 20
+	self.bleckert.r_enter2 = 14
+	self.bleckert.r_get_new_mag_in = 1.0
+	self.bleckert.custom_cycle = { "r_bolt_release", "r_keep_old_mag", "r_get_new_mag_in" }
+	self.bleckert.timers = {
+		equip = 0.6,
+		unequip = 0.6,
+
+		shotgun_reload_exit_empty = 30/30,
+		shotgun_reload_enter = 21/30,
+		shotgun_reload_exit_not_empty = 17/30,
+		shotgun_reload_first_shell_offset = 0,
+		shotgun_reload_shell = 27/30
+	}
+	self.bleckert.fire_mode_data.fire_rate = 0.15
+	self.bleckert.eq_fr = {0,9,13}
+	self.bleckert.use_shotgun_reload = true
+	self.bleckert.anim_without_lockback = true
+	self.bleckert.shot_anim_mul = 1.75
+	self.bleckert.shot_anim_hands = 1
+	self.bleckert.shot_anim_hands_offset = 6/30
+	self.bleckert.shell_ejection = "effects/payday2/particles/weapons/shells/shell_slug"
+	--self.bleckert.shot_anim_steelsight = true
+	self.bleckert.lor = -9
 
 
 
@@ -2572,6 +2662,7 @@ local butt_ts = {
 	self.coal.shot_anim_mul = 1.25
 	self.coal.shot_anim_hands_offset = 1/30
 	self.coal.anim_no_semi = true
+	self.coal.lor = -6
 
 	self.new_mp5.caliber = "9x19"
 	self.new_mp5.weight = 27
@@ -2581,10 +2672,12 @@ local butt_ts = {
 	self.new_mp5.mag_release = "paddle"
 	self.new_mp5.bolt_release = "none"
 	self.new_mp5.bolt_release_ratio = { 0.8, 0.5 }
-	self.new_mp5.custom_cycle = { "r_bolt_release_1", "r_reach_for_old_mag", "r_mag_out", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release_2" }
+	self.new_mp5.custom_cycle_2 = { "r_bolt_release_1", "r_reach_for_old_mag", "r_mag_out", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release_2" }
 	self.new_mp5.eq_fr = {1,12,13}
 	self.new_mp5.shot_anim_mul = 1.25
 	self.new_mp5.anim_no_semi = true
+	self.new_mp5.r_no_bullet_clbk = true
+	self.new_mp5.lor = -3
 
 	self.uzi.caliber = "9x19"
 	self.uzi.weight = 35
@@ -2599,6 +2692,9 @@ local butt_ts = {
 	self.uzi.anim_no_full = true
 	self.uzi.shot_anim_hands_offset = 4/30 --31/30
 	self.uzi.butt_t = 9
+	self.uzi.weapon_hold = "scorpion"
+	self.uzi.force_anim_reload_transition = true
+	self.uzi.lor = -3
 
 	self.sterling.caliber = "9x19"
 	self.sterling.weight = 27
@@ -2614,6 +2710,7 @@ local butt_ts = {
 	self.sterling.eq_fr = {1,16,13}
 	self.sterling.r_ass = 1/30
 	self.sterling.anim_no_full = true
+	self.sterling.lor = -6
 
 	self.sub2000.caliber = "9x19"
 	self.sub2000.weight = 19
@@ -2631,10 +2728,11 @@ local butt_ts = {
 	self.sub2000.desc_id = "bm_w_folding_gun_desc"
 	self.sub2000.shot_anim_hands_offset = 2/30
 	--self.sub2000.shot_anim_hands = 1.2
+	self.sub2000.folding = { 0.6, 1 }
+	self.sub2000.unfolding = { 0.6, 1.2 }
 
 	self.speen.caliber = "9x19"
 	self.speen.weight = 23
-	self.speen.rise_factor = 2
 	self.speen.action = "blowback"
 	self.speen.bolt_release = "none"
 	self.speen.bolt_release_ratio = { 0.7, 0.7 }
@@ -2651,6 +2749,8 @@ local butt_ts = {
 	self.speen.custom_cycle_2 = { "r_bolt_release_1", "r_reach_for_old_mag", "r_mag_out", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release_2" }
 	--self.speen.has_description = true
 	--self.speen.desc_id = "bm_w_folding_gun_desc"
+	self.speen.folding = { 1.1, 1.0, nil, "unequip", 1.1 }
+	self.speen.unfolding = { 1.1, 1.2 }
 
 	self.vityaz.caliber = "9x19"
 	self.vityaz.weight = 29
@@ -2675,6 +2775,7 @@ local butt_ts = {
 	self.m45.r_ass = 1/30
 	self.m45.anim_no_semi = true
 	self.m45.butt_t = 9
+	self.m45.lor = -3
 
 	self.shepheard.caliber = "9x19"
 	self.shepheard.weight = 27
@@ -2695,6 +2796,7 @@ local butt_ts = {
 	self.erma.eq_fr = {0,16,12}
 	self.erma.r_ass = 1/30
 	self.erma.anim_no_semi = true
+	self.erma.lor = -6
 
 	self.schakal.caliber = ".45 ACP"
 	self.schakal.weight = 25
@@ -2710,6 +2812,7 @@ local butt_ts = {
 	self.schakal.eq_fr = {0,15,13}
 	self.schakal.shot_anim_mul = 1.25
 	self.schakal.anim_no_semi = true
+	self.schakal.lor = -6
 
 	self.m1928.caliber = ".45 ACP"
 	self.m1928.weight = 50
@@ -2727,6 +2830,7 @@ local butt_ts = {
 	self.m1928.r_no_bullet_clbk = true
 	self.m1928.r_ass = 1/30
 	self.m1928.anim_no_full = true
+	self.m1928.lor = -8
 
 	self.polymer.caliber = ".45 ACP"
 	self.polymer.weight = 27
@@ -2736,12 +2840,15 @@ local butt_ts = {
 	self.polymer.bolt_release = "half"
 	self.polymer.timers.reload_not_empty = 1.95
 	self.polymer.timers.reload_empty = 2.5
-	self.polymer.stancemod = { trn = Vector3(0, -5, 0), rot = Vector3(0, 0, 3) }
+	--self.polymer.stancemod = { trn = Vector3(0, -5, 0), rot = Vector3(0, 0, 3) }
 	self.polymer.eq_fr = {2,11,11}
 	self.polymer.BURST_COUNT = 2
+	self.polymer.fire_mode_data.fire_rate = 0.04
 	self.polymer.fire_mode_data.burst_cooldown = 0.1
+	self.polymer.fire_mode_data.burst_fire_rate = 0.03
 	self.polymer.fire_mode_data.toggable = { "single", "burst", "auto" }
 	self.polymer.burst = { fire_rate = 1 }
+	self.polymer.lor = -6
 
 	self.p90.caliber = "5.7x28"
 	self.p90.weight = 26
@@ -2767,6 +2874,7 @@ local butt_ts = {
 	self.mp7.shot_anim_mul = 1.75
 	self.mp7.anim_no_full = true
 	self.mp7.butt_t = 9
+	self.mp7.lor = -3
 
 
 
@@ -2781,9 +2889,10 @@ local butt_ts = {
 	self.scorpion.timers.reload_not_empty = 1.95
 	self.scorpion.timers.reload_empty = 2.7
 	self.scorpion.eq_fr = {0,10,18}
-	self.scorpion.shot_anim_mul = 1.75
+	self.scorpion.shot_anim_mul = 1.5
 	self.scorpion.anim_no_full = true
 	self.scorpion.butt_t = 9
+	self.scorpion.lor = -3
 
 	self.mac10.caliber = ".380 ACP"
 	self.mac10.weight = 16
@@ -2801,8 +2910,10 @@ local butt_ts = {
 	self.mac10.r_ass = 1/30
 	self.mac10.weapon_hold = "glock"
 	self.mac10.force_anim_reload_transition = true
-	self.mac10.shot_anim_hands_offset = 3/30
+	self.mac10.shot_anim_hands = 1.2
+	self.mac10.shot_anim_hands_offset = 2/30
 	self.mac10.butt_t = 9
+	self.mac10.lor = -3
 
 	self.baka.caliber = "9x19"
 	self.baka.weight = 19
@@ -2823,8 +2934,9 @@ local butt_ts = {
 	self.baka.r_no_bullet_clbk =  true
 	self.baka.anim_no_full = true
 	self.baka.force_anim_reload_transition = true
-	self.baka.shot_anim_hands_offset = 3/30
-	self.baka.butt_t = 9
+	self.baka.shot_anim_hands = self.mac10.shot_anim_hands
+	self.baka.shot_anim_hands_offset = self.mac10.shot_anim_hands_offset
+	self.baka.butt_t = self.mac10.butt_t
 
 	self.pm9.caliber = "9x19"
 	self.pm9.weight = 26
@@ -2845,7 +2957,10 @@ local butt_ts = {
 	self.pm9.r_no_bullet_clbk =  true
 	self.pm9.anim_no_full = true
 	self.pm9.force_anim_reload_transition = true
-	self.pm9.shot_anim_hands_offset = 3/30
+	self.pm9.shot_anim_hands = self.mac10.shot_anim_hands
+	self.pm9.shot_anim_hands_offset = self.mac10.shot_anim_hands_offset
+	self.pm9.butt_t = self.mac10.butt_t
+	self.pm9.lor = 5
 
 	self.mp9.caliber = "9x19"
 	self.mp9.weight = 14
@@ -2857,6 +2972,7 @@ local butt_ts = {
 	self.mp9.r_no_bullet_clbk = true
 	self.mp9.anim_no_full = true
 	self.mp9.butt_t = 9
+	self.mp9.lor = -6
 
 	self.tec9.caliber = "9x19"
 	self.tec9.weight = 15
@@ -2868,6 +2984,7 @@ local butt_ts = {
 	self.tec9.timers.reload_not_empty = 2.3
 	self.tec9.timers.reload_empty = 3.2
 	self.tec9.eq_fr = {0,10,13}
+	--self.tec9.lor = 3
 
 	self.fmg9.caliber = "9x19"
 	self.fmg9.weight = 17
@@ -2886,6 +3003,8 @@ local butt_ts = {
 	self.fmg9.has_description = true
 	self.fmg9.desc_id = "bm_w_folding_gun_desc"
 	self.fmg9.anim_no_full = true
+	self.fmg9.folding = { 1.4, 0.8 }
+	self.fmg9.unfolding = { 0.6, 1.4, 0.55 }
 
 	self.sr2.caliber = "9x21"
 	self.sr2.weight = 18
@@ -2897,6 +3016,7 @@ local butt_ts = {
 	self.sr2.eq_fr = {5,16,14}
 	self.sr2.shot_anim_mul = 1.25
 	self.sr2.anim_no_semi = true
+	self.sr2.lor = -6
 
 	self.cobray.caliber = "9x19"
 	self.cobray.weight = 18
@@ -2907,10 +3027,11 @@ local butt_ts = {
 	self.cobray.timers.reload_not_empty = 1.9
 	self.cobray.timers.reload_empty = 3.9
 	self.cobray.eq_fr = {1,16,13}
-	self.cobray.anim_no_full = true
+	--self.cobray.anim_no_full = true
 	self.cobray.bolt_speed = 1.75
-	self.cobray.shot_anim_hands_offset = 2/30
+	self.cobray.shot_anim_hands_offset = 1/30
 	self.cobray.butt_t = 9
+	self.cobray.lor = -12
 
 
 
@@ -3101,7 +3222,7 @@ local butt_ts = {
 	self.packrat.action = "moving_barrel"
 	self.packrat.timers.reload_not_empty = 1.5
 	self.packrat.timers.reload_empty = 2.2
-	self.packrat.shot_anim_hands = 1.25
+	--self.packrat.shot_anim_hands = 1.25
 	self.packrat.eq_fr = {3,15,12}
 	self.packrat.r_ass = 1/30
 	self.packrat.weapon_hold = "glock"
@@ -3625,6 +3746,7 @@ local butt_ts = {
 	self.gre_m79.bolt_release_ratio = { 0.7, 0.5 }
 	self.gre_m79.custom_cycle = { "r_bolt_release_1", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release_2" }
 	self.gre_m79.butt_t = 9
+	self.gre_m79.lor = -6
 	--11 13
 
 	self.m32.weight = 53
@@ -3646,6 +3768,7 @@ local butt_ts = {
 	self.m32.fire_mode_data.fire_rate = 0.3
 	self.m32.eq_fr = {0,14,11}
 	self.m32.use_shotgun_reload = true
+	self.m32.lor = -3
 	--self.m32.custom_enter = 11/30
 
 	self.slap.weight = 22
@@ -3695,6 +3818,7 @@ local butt_ts = {
 	self.ms3gl.r_get_new_mag_in = 0.7
 	self.ms3gl.shot_anim_hands_offset = 6/30
 	self.ms3gl.eq_fr = {0,9,17}
+	self.ms3gl.lor = 3
 
 	self.arbiter.weight = 64
 	self.arbiter.caliber = "25x40mm"
@@ -4234,8 +4358,8 @@ function WeaponTweakData:nqr_rise(ammotype_data, barrel, weight, name)
 	local barrel = barrel or 1
 	local action_factor = wep_tweak.action and (
 		(wep_tweak.action=="gatling" and 1)
-		or (wep_tweak.action=="blowback" and 2)
-		or (wep_tweak.action~="moving_barrel" and wep_tweak.action~="roller_delayed" and 3)
+		or (wep_tweak.action=="blowback" and 1.5)
+		or (wep_tweak.action~="moving_barrel" and wep_tweak.action~="roller_delayed" and 2)
 	) or 1
 	local secondary_factor = ((wep_tweak.use_data.selection_index==1) and 1 or 0.75)
 	local rise_factor = wep_tweak.rise_factor or 1
@@ -4268,7 +4392,7 @@ function WeaponTweakData:nqr_kick(ammotype_data, barrel, weight, name)
 
 	local recoil = (0.1
 		* ((self:nqr_energy(ammotype_data, barrel) / weight) * 0.25)
-		--* (self._current_stats.shouldered and 1 or 0.5)
+		--* (self._shouldered and 1 or 0.5)
 		* ((wep_tweak.action and wep_tweak.action~="moving_barrel" and wep_tweak.action~="blowback" and wep_tweak.action~="roller_delayed") and 1 or 0.5)
 		* (wep_tweak.rise_factor and 1-wep_tweak.rise_factor*0.2 or 1)
 		--* md_flash * md_brake * md_can

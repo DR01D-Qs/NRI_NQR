@@ -1,0 +1,7 @@
+<dynamic_object>
+    <diesel materials="units/payday2/weapons/wpn_fps_shot_r870_pts/wpn_fps_shot_r870_s_folding" orientation_object="rp_wpn_fps_shot_r870_s_folding"/>
+    <graphics>
+        <object enabled="true" name="g_folding" />
+        <object enabled="true" name="g_folding_unfolded" />
+    </graphics>
+</dynamic_object>

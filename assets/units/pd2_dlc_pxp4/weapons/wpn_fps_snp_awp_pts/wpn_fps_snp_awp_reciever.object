@@ -1,0 +1,16 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_reciever" orientation_object="rp_wpn_fps_snp_awp_reciever" />
+	<graphics>
+		<object name="g_trigger" enabled="true" />
+		<object name="g_grip" enabled="true" />
+		<object name="g_grip_hinge" enabled="true" />
+		<object name="g_chassi" inherit_bounding_volume="co_culling" enabled="true" />
+		<object name="g_seals" inherit_bounding_volume="co_culling" enabled="true" />
+		<object name="g_receiver" enabled="true" />
+	</graphics>
+	<animations>
+		<animation_group name="recoil" >
+			<object name="anim_trigger_recoil" enabled="true" />
+		</animation_group>
+	</animations>
+</dynamic_object>

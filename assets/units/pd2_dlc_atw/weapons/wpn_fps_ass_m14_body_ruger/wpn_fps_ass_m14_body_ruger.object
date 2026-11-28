@@ -1,0 +1,9 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_atw/weapons/wpn_fps_ass_m14_body_ruger/wpn_fps_ass_m14_body_ruger" orientation_object="rp_wpn_fps_ass_m14_body_ruger" />
+	<graphics>
+		<object name="g_ruger_body" enabled="true" />
+		<object name="g_ruger_stock" enabled="true" />
+		<object name="g_ruger_stock_folded" enabled="true" />
+		<object name="g_side_rail" enabled="true" />
+	</graphics>
+</dynamic_object>

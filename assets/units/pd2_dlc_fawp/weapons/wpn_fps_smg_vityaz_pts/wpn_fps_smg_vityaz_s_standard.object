@@ -1,0 +1,7 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_fawp/weapons/wpn_fps_smg_vityaz_pts/wpn_fps_smg_vityaz_s_standard" orientation_object="rp_wpn_fps_smg_vityaz_s_standard" />
+	<graphics>
+		<object name="g_stock" enabled="true" />
+		<object name="g_stock_hinge" enabled="true" />
+	</graphics>
+</dynamic_object>

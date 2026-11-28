@@ -1,0 +1,7 @@
+<dynamic_object>
+    <diesel orientation_object="rp_wpn_fps_ass_galil_s_skeletal" materials="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_skeletal" />
+    <graphics>
+        <object enabled="true" name="g_s2_lod0" />
+        <object enabled="true" name="g_s2_hinge" />
+    </graphics>
+</dynamic_object>

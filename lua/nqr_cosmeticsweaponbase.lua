@@ -238,6 +238,8 @@ function NewRaycastWeaponBase:set_mag_visibility(visibility)
 			if k.unit:get_object(Idstring(l)) then k.unit:get_object(Idstring(l)):set_visibility(visibility) end
 		end
 	end
+
+	self.no_mag = not visibility
 end
 function NewRaycastWeaponBase:set_loader_visibility(visibility)
 	local mag_list = managers.weapon_factory:get_parts_from_weapon_by_type_or_perk("loader", self._factory_id, self._blueprint)

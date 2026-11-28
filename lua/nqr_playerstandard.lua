@@ -18,6 +18,30 @@ function PlayerStandard:get_animation(anim)
 	local wep_base = self._equipped_unit:base()
 	local wep_tweak = wep_base:weapon_tweak_data()
 
+	if wep_base.folding and not wep_base._shouldered then
+		local lookup = {
+			--start_running = "",
+			--stop_running = "",
+			--equip = "",
+			--unequip = "",
+			idle = "",
+			cash_inspect = "",
+		}
+		if lookup[anim] then
+			return Idstring(lookup[anim])
+		else
+			lookup = {
+				equip = true,
+			}
+			if lookup[anim] then
+				anim = "unequip"
+			elseif anim=="unequip" then
+				self._ext_camera:play_redirect(Idstring("equip"), 0)
+				return Idstring("")
+			end
+		end
+	end
+
 	if anim=="unequip" and wep_tweak.anim_unequip_swap then
 		self:_play_running_enter_anim(managers.player:player_timer():time()) return Idstring("")
 	elseif anim=="equip" then
@@ -48,31 +72,37 @@ function PlayerStandard:_check_action_cash_inspect(t, input)
 	or self:shooting()
 	or self:_is_cash_inspecting(t)
 	or not self._movement_equipped
-	or not self._wall_equipped
+	or self._reequip_gadget_expire_t
+	or self._reequip_stock_expire_t
+
 	if action_forbidden then return end
 
-	self._state_data.reload_exit_expire_t = nil
+	if self._wall_equipped then
+		self._state_data.reload_exit_expire_t = nil
 
-	self._ext_camera:play_redirect(self:get_animation("cash_inspect"), 1.6)
-	managers.player:send_message(Message.OnCashInspectWeapon)
+		self._ext_camera:play_redirect(self:get_animation("cash_inspect"), 1.6)
+		managers.player:send_message(Message.OnCashInspectWeapon)
+	end
 
 	local wep_base = self._equipped_unit:base()
+	local wep_tweak = wep_base:weapon_tweak_data()
+	local length2 = wep_base._stock_shoulderable and (" ("..tostring(wep_base._max_length - (wep_base._shouldered and wep_base._stock_length or 0))..")") or ""
 	--managers.mission._fading_debug_output:script().log(tostring("Noise: ")..tostring(wep_base._alert_size),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Shouldered: ")..tostring(wep_base._current_stats.shouldered),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Magazine Weight: ")..tostring(wep_base._current_stats.mag_weight*0.1)..tostring(" Kg"),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Fire rate: ")..tostring(math.round(60/(wep_base:weapon_fire_rate()/wep_base:fire_rate_multiplier())))..tostring(" RPM"),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Kick: ")..tostring(wep_base._kick),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Rise: ")..tostring(wep_base._recoil),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Spread: ")..tostring(wep_base._spread),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Penetration: ")..tostring(wep_base._penetration),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Damage: ")..tostring(math.round(wep_base._damage)),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Barrel: ")..tostring(wep_base._barrel_length)..tostring(" inches"),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Ammo Type: ")..tostring(wep_base._ammotype),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Caliber: ")..tostring(wep_base._caliber),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Length: ")..tostring(wep_base._length),  Color.white)
-	managers.mission._fading_debug_output:script().log(tostring("Weight: ")..tostring(wep_base._current_stats.weight*0.1)..tostring(" Kg"),  Color.white)
-	if wep_base.chamber_state then managers.mission._fading_debug_output:script().log(tostring(wep_base.chamber_state==0 and "EMPTY" or wep_base.chamber_state==-1 and "SPENT CASING IN THE")..tostring(" CHAMBER"),  Color.white) end
-	managers.mission._fading_debug_output:script().log(tostring("---STATS---"),  Color.red)
+	managers.mission._fading_debug_output:script().log("Shouldered: "..tostring(wep_base._shouldered),  Color.white)
+	managers.mission._fading_debug_output:script().log("Magazine Weight: "..tostring(wep_base._current_stats.mag_weight*0.1).." Kg",  Color.white)
+	managers.mission._fading_debug_output:script().log("Fire rate: "..tostring(math.round(60/(wep_base:weapon_fire_rate()/wep_base:fire_rate_multiplier()))).." RPM",  Color.white)
+	managers.mission._fading_debug_output:script().log("Kick: "..tostring(wep_base._kick),  Color.white)
+	managers.mission._fading_debug_output:script().log("Rise: "..tostring(wep_base._recoil),  Color.white)
+	managers.mission._fading_debug_output:script().log("Spread: "..tostring(wep_base._spread),  Color.white)
+	managers.mission._fading_debug_output:script().log("Penetration: "..tostring(wep_base._penetration),  Color.white)
+	managers.mission._fading_debug_output:script().log("Damage: "..tostring(math.round(wep_base._damage)),  Color.white)
+	managers.mission._fading_debug_output:script().log("Barrel: "..tostring(wep_base._barrel_length).." inches",  Color.white)
+	managers.mission._fading_debug_output:script().log("Ammo Type: "..tostring(wep_base._ammotype),  Color.white)
+	managers.mission._fading_debug_output:script().log("Caliber: "..tostring(wep_base._caliber),  Color.white)
+	managers.mission._fading_debug_output:script().log("Length: "..tostring(wep_base._length)..length2,  Color.white)
+	managers.mission._fading_debug_output:script().log("Weight: "..tostring(wep_base._current_stats.weight*0.1).." Kg",  Color.white)
+	if wep_base.chamber_state then managers.mission._fading_debug_output:script().log((wep_base.chamber_state==0 and "EMPTY" or wep_base.chamber_state==-1 and "SPENT CASING IN THE").." CHAMBER",  Color.white) end
+	managers.mission._fading_debug_output:script().log(tostring("---STATS: "..managers.localization:text(wep_tweak.name_id).."---"),  Color.red)
 end
 
 
@@ -370,7 +400,12 @@ function PlayerStandard:update(t, dt)
 	--managers.mission._fading_debug_output:script().log(tostring(self._controller:get_input_pressed("nqr_key_stocktoggle")), Color.white)
 
 	local weight = wep_base._current_stats.weight or 10
-	local shouldered = wep_base._current_stats.shouldered
+	local shouldered = wep_base._shouldered
+	local shake_mul_cheek_rot = self._cheekweld and (
+		(self._cheekweld<1.1) and 3
+		or (self._cheekweld<2.1) and 2.4
+		or (self._cheekweld<4.1) and 1.8
+	) or 1.5
 	local weight_mod = (0.1 + (weight/200/(shouldered and 3 or 1)))
 	local crouched_mod = self._camera_unit:base()._head_stance.translation.z/145
 	local shake = (1 + ((75 - (self._ext_movement.stamina_breath or 75)) * 0.008))
@@ -439,8 +474,8 @@ end
 
 --CHECK SWITCH: BOLTING INTERUPT, IS SHOOTING CHECK
 function PlayerStandard:_check_change_weapon(t, input)
-	local new_action = nil
-	local action_wanted = input.btn_switch_weapon_press
+	--[[local new_action = nil
+	local action_wanted = nil --input.btn_switch_weapon_press
 
 	if action_wanted then
 		local action_forbidden = nil --self._unequip_weapon_expire_t --self:_changing_weapon()
@@ -462,9 +497,7 @@ function PlayerStandard:_check_change_weapon(t, input)
 		or self:shooting()
 
 		if not action_forbidden then
-			local data = {
-				next = true
-			}
+			local data = { next = true }
 			self._change_weapon_pressed_expire_t = t + 0.33
 
 			self:_start_action_unequip_weapon(t, data)
@@ -476,11 +509,22 @@ function PlayerStandard:_check_change_weapon(t, input)
 		end
 	end
 
-	return new_action
+	return new_action]]
 end
 function PlayerStandard:_check_action_equip(t, input)
 	local new_action = nil
 	local selection_wanted = self._nqr_key_melee or input.btn_primary_choice
+
+	if input.btn_switch_weapon_press then
+		local selection = self._equipped_unit:base():selection_index()
+
+		if not self._unequip_weapon_expire_t and not self._schedule_unequip then
+			selection_wanted = (not self._state_data.meleeing) and (3 - selection)
+		else
+			selection_wanted = (not self._state_data.meleeing) and selection
+		end
+	end
+
 	if selection_wanted then
 		local action_forbidden = self:chk_action_forbidden("equip")
 		action_forbidden = action_forbidden
@@ -493,6 +537,11 @@ function PlayerStandard:_check_action_equip(t, input)
 		or (not self._movement_equipped and self._move_dir)
 
 		if not action_forbidden then
+			if self._equip_mask_expire_t then
+				self._selection_index_buffer = selection_wanted
+				return
+			end
+			
 			if selection_wanted==3 then
 				if not self._state_data.meleeing then
 					self._change_weapon_data = { melee = true }
@@ -508,7 +557,9 @@ function PlayerStandard:_check_action_equip(t, input)
 			elseif self._ext_inventory:is_equipped(selection_wanted)
 			and not self._state_data.meleeing
 			and self._unequip_weapon_expire_t
-			and self._change_weapon_data and self._change_weapon_data.selection_wanted~=selection_wanted then
+			and self._change_weapon_data and self._change_weapon_data.selection_wanted~=selection_wanted
+			and not input.btn_switch_weapon_press
+			then
 				self:_start_action_equip_weapon0(t)
 			elseif self._ext_inventory:is_equipped(selection_wanted) then
 				self._change_weapon_data = { none = true }
@@ -516,6 +567,8 @@ function PlayerStandard:_check_action_equip(t, input)
 					self:_start_action_unequip_weapon(t, self._change_weapon_data)
 				end
 			end
+
+			self._selection_index_buffer = nil
 		end
 	end
 
@@ -533,14 +586,19 @@ end
 function PlayerStandard:nqr_eq_speed(is_unequip)
 	local wep_base = self._equipped_unit:base()
 	local wep_tweak = wep_base:weapon_tweak_data()
+
+	if wep_base.folding and not wep_base._shouldered then
+		return 0, 0, 1
+	end
+
 	local wep_length = wep_base._length
 	local wep_weight = wep_base._current_stats.weight
 	local length_pnlt = (math.max(0, wep_length*0.025 - 0.15))
 	local weight_pnlt = wep_base:selection_index()==1 and (math.max(0, (wep_weight*0.015)^1)-0.1 + length_pnlt*0.5) or ((math.max(0, wep_weight-20)*0.005)^0.8 + length_pnlt*0.2)
-	local eq_t = (wep_base._current_stats.shouldered and 0.4 or 0.2) + (is_unequip and 0 or (weight_pnlt))
+	local eq_t = (is_unequip and 0.2 or ((wep_base._shouldered and 0.3 or 0.1) + weight_pnlt))
 	local eq_tt_mod = (
 		wep_base:selection_index()==1
-		and (length_pnlt + (is_unequip and 0.5 or 0.3) + (wep_base._current_stats.shouldered and 0.5 or 0))
+		and (length_pnlt + (is_unequip and 0.5 or 0.3))
 		or (is_unequip and 0 or 0.25)
 	)
 	local eq_tt = (
@@ -557,12 +615,27 @@ function PlayerStandard:nqr_eq_speed(is_unequip)
 	return eq_t, eq_tt, anim_spd
 end
 function PlayerStandard:_start_action_unequip_weapon(t, data, mul)
+	local wep_base = self._equipped_unit:base()
+	local wep_tweak = wep_base:weapon_tweak_data()
+
+	if not (data and data.reequip) and (wep_base:selection_index()==1 and wep_base._shouldered) then
+		self._schedule_unequip = data or {}
+
+		if not (self._reequip_stock_expire_t and self._do_the_stock) then
+			self:_stock_reequip(t)
+		end
+
+		return
+	end
+
+	--self:_interupt_changing_weapon(t)
 	self:_interupt_action_running(t)
 	self:_interupt_action_charging_weapon(t)
 	self:_interupt_action_reload(t)
 	self:_interupt_action_steelsight(t)
 	self:_interupt_action_bagthrow(t)
 	self._running_enter_end_t = nil
+	self._magdrop_t = nil
 
 	if self._state_data.meleeing then
 		self:_start_action_melee(t, input, nil, self._camera_unit:base().custom_melee)
@@ -570,29 +643,30 @@ function PlayerStandard:_start_action_unequip_weapon(t, data, mul)
 	end
 
 	self._change_weapon_data = data
-	local wep_base = self._equipped_unit:base()
-	local wep_tweak = wep_base:weapon_tweak_data()
 	local speed_multiplier = self:_get_swap_speed_multiplier() * (mul or 1)
 	local eq_t, eq_tt, anim_spd = self:nqr_eq_speed(true)
 	eq_t = (eq_t or 0.5) / speed_multiplier
 	eq_tt = (eq_tt or 0) / speed_multiplier
 	anim_spd = (anim_spd or 1) * speed_multiplier
 
-	wep_base:tweak_data_anim_stop(wep_tweak.anim_equip_swap or "equip")
-	wep_base:tweak_data_anim_play(wep_tweak.anim_unequip_swap or "unequip", anim_spd)
+	wep_base:tweak_data_anim_stop("equip")
+	wep_base:tweak_data_anim_stop("unequip")
+	--wep_base:tweak_data_anim_play(wep_tweak.anim_unequip_swap or "unequip", anim_spd)
 
 	self._unequip_weapon_expire_t = t + eq_t + eq_tt
 	if eq_tt~=0 then self._unequip_weapon_expire_t0 = t + eq_t end
 	--self._unequip_weapon_expire_t = t + (wep_tweak.timers.unequip or 0.5) / speed_multiplier
 
 	if not self._equip_weapon_expire_t0 then
-		self._ext_camera:play_redirect(self:get_animation("unequip"), anim_spd)
+		self._ext_camera:play_redirect(self:get_animation("unequip"), anim_spd, self._schedule_unequip and 0.15 or 0)
 	else
 		self._unequip_weapon_expire_t = 0
+		self._unequip_weapon_expire_t0 = 0
 	end
 
 	self._equip_weapon_expire_t = nil
 	self._equip_weapon_expire_t0 = nil
+	self._schedule_unequip = nil
 
 	self._ext_network:send("switch_weapon", (wep_tweak.timers.unequip / eq_t) * speed_multiplier, 1)
 end
@@ -647,6 +721,11 @@ function PlayerStandard:_start_action_equip_weapon(t)
 	end
 
 	self._ext_camera:play_redirect(self:get_animation("equip"), 0)
+
+	if wep_base.folding and not wep_base._shouldered then
+		wep_base:tweak_data_anim_stop("unequip") --wep_tweak.anim_unequip_swap or 
+		wep_base:tweak_data_anim_play(wep_base.folding[4] or "equip", 0, wep_base.folding[5] or 0.1, true) --wep_tweak.anim_equip_swap or , anim_spd, (wep_tweak.eq_fr and wep_tweak.eq_fr[1] or 0)/30
+	end
 end
 function PlayerStandard:_start_action_equip_weapon0(t)
 	self._unequip_weapon_expire_t = nil
@@ -675,8 +754,11 @@ function PlayerStandard:_start_action_equip_weapon0(t)
 	end
 
 	self._ext_camera:play_redirect(self:get_animation("equip"), anim_spd, (wep_tweak.eq_fr and wep_tweak.eq_fr[1] or 0)/30)
-	wep_base:tweak_data_anim_stop(wep_tweak.anim_unequip_swap or "unequip")
-	wep_base:tweak_data_anim_play(wep_tweak.anim_equip_swap or "equip", anim_spd, (wep_tweak.eq_fr and wep_tweak.eq_fr[1] or 0)/30)
+
+	if wep_base.folding and not wep_base._shouldered then
+		--wep_base:tweak_data_anim_stop("unequip") --wep_tweak.anim_unequip_swap or 
+		--wep_base:tweak_data_anim_play(wep_base.folding[4] or "equip", 0, wep_base.folding[5] or 0.1, true) --wep_tweak.anim_equip_swap or , anim_spd, (wep_tweak.eq_fr and wep_tweak.eq_fr[1] or 0)/30
+	end
 end
 function PlayerStandard:_start_action_equip(redirect, extra_time)
 	local wep_base = self._equipped_unit:base()
@@ -686,12 +768,16 @@ function PlayerStandard:_start_action_equip(redirect, extra_time)
 	eq_t = (eq_t or 0.5) / speed_multiplier
 	anim_spd = (anim_spd or 1) / speed_multiplier
 
-	self._equip_weapon_expire_t = managers.player:player_timer():time() + eq_t + (extra_time or 0)
+	if redirect==self:get_animation("mask_equip") then
+		self._equip_mask_expire_t = managers.player:player_timer():time() + 2
+	else
+		self._equip_weapon_expire_t = managers.player:player_timer():time() + eq_t + (extra_time or 0)
+	end
 
-	if redirect == self:get_animation("equip") then
+	--[[if redirect == self:get_animation("equip") then
 		wep_base:tweak_data_anim_stop("unequip")
 		wep_base:tweak_data_anim_play("equip", anim_spd)
-	end
+	end]]
 
 	local result = self._ext_camera:play_redirect(redirect or self:get_animation("equip"))
 end
@@ -703,6 +789,7 @@ function PlayerStandard:_check_use_item(t, input)
 		local action_forbidden =
 		self._use_item_expire_t
 		or self:_interacting()
+		or self._state_data.interact_redirect_t
 		--or self:_changing_weapon()
 		or self:_is_throwing_projectile()
 		--or self:_is_meleeing()
@@ -730,8 +817,9 @@ function PlayerStandard:_start_action_use_item(t)
 	self:_interupt_action_charging_weapon(t)
 	self._running_enter_end_t = nil
 	self._running_exit_start_t = nil
+	self._magdrop_t = nil
 
-	if not self._unequip_weapon_expire_t then self:_start_action_unequip_weapon(t) end
+	if not self._unequip_weapon_expire_t and not self:_is_meleeing() then self:_start_action_unequip_weapon(t) end
 
 	local eq_t, eq_tt, anim_spd = self:nqr_eq_speed(true)
 	local deploy_timer = managers.player:selected_equipment_deploy_timer() + (self._equip_weapon_expire_t0 and 0 or (eq_t + eq_tt))
@@ -823,6 +911,7 @@ function PlayerStandard:_nqr_force_reequip(t)
 	self:_interupt_action_throw_grenade(t)
 	self:_interupt_action_ladder(t)
 	self:_interupt_action_bagthrow(t)
+	self._magdrop_t = nil
 
 	local speed_multiplier = 2
 	self._change_weapon_data = { reequip = true }
@@ -863,7 +952,7 @@ function PlayerStandard:_update_equip_weapon_timers(t, input)
 		self._change_weapon_data = nil
 		if input.btn_steelsight_state then self._steelsight_wanted = true end
 
-		if wep_base._current_stats.shouldered then
+		if wep_base._shouldered then
 			wep_base:play_sound("wp_foley_generic_back_in_hand")
 			self._ext_camera:play_shaker("fire_weapon_kick", 0.1)
 			self._ext_camera:play_shaker("fire_weapon_rot", 0.01)
@@ -890,14 +979,18 @@ function PlayerStandard:_update_equip_weapon_timers(t, input)
 		TestAPIHelper.on_event("mask_up")
 	end
 	if not self._equip_weapon_expire_t and self._equipping_mask then self._equipping_mask = nil end
+
+	if self._equip_mask_expire_t and self._equip_mask_expire_t < t then self._equip_mask_expire_t = nil end
 end
 --CHECK ACTION GADGET: RERUN ON GADGET
 function PlayerStandard:_check_action_weapon_gadget(t, input)
 	local wep_base = self._equipped_unit:base()
+	local wep_tweak = wep_base:weapon_tweak_data()
 	local action_forbidden =
 		   self:_interacting()
 		or self:is_deploying()
 		or self._unequip_weapon_expire_t
+		or self._equip_weapon_expire_t0
 		or self:_is_throwing_projectile()
 		or self:_is_meleeing()
 		or self:_is_reloading()
@@ -905,24 +998,44 @@ function PlayerStandard:_check_action_weapon_gadget(t, input)
 		or self._reequip_on_second_sight
 		or (wep_base.next_fire_allowed and wep_base.next_fire_allowed < t)
 		or not self._movement_equipped
-		or not self._wall_equipped
+		--or not self._wall_equipped
 
-	if not action_forbidden and input.btn_weapon_gadget_press then
-		self:_interupt_action_running(t)
+	if not action_forbidden then
+		if input.btn_weapon_gadget_press and not (self._reequip_stock_expire_t and self._do_the_stock) then
+			--self:_interupt_action_running(t)
 
-		if self._reequip_gadget_expire_t and self._do_the_thing then
-			self:_toggle_gadget(wep_base)
-		end
-
-		if (wep_base.toggle_second_sight and self:in_steelsight() and wep_base:has_second_sight() and wep_base:toggle_second_sight(self)) then
-			if tweak_data.weapon.factory.parts[wep_base._second_sights[1].part_id].stats.zoom then
-				self:_gadget_reequip(t, true)
-			else
-				self:_toggle_second_sight()
+			if self._reequip_gadget_expire_t and self._do_the_gadget then
+				self:_toggle_gadget(wep_base)
 			end
-		else
-			if wep_base:has_gadget() then
-				self:_gadget_reequip(t, false)
+
+			if (wep_base.toggle_second_sight and self:in_steelsight() and wep_base:has_second_sight() and wep_base:toggle_second_sight(self)) then
+				if tweak_data.weapon.factory.parts[wep_base._second_sights[1].part_id].stats.zoom then
+					self:_gadget_reequip(t, true)
+				else
+					self:_toggle_second_sight()
+				end
+			else
+				if wep_base:has_gadget() then
+					self:_gadget_reequip(t, false)
+				end
+			end
+		elseif self._nqr_key_stock and not (self._reequip_stock_expire_t and self._do_the_stock) then
+			--self:_interupt_action_running(t)
+
+			if wep_base._has_stock then
+				if wep_base._stock_shoulderable then
+					if wep_base.nofold_0 and not wep_base.no_mag then
+						managers.hint:show_hint("nofold_0", 2, nil, { PART_TYPE = managers.localization:text("bm_menu_"..wep_base.nofold_0) })
+					else
+						self:_stock_reequip(t)
+					end
+				elseif wep_base.nofold_1 then
+					managers.hint:show_hint("nofold_1", 2, nil, { PART_TYPE = managers.localization:text("bm_menu_"..wep_base.nofold_1) })
+				else
+					managers.hint:show_hint("stock_not_foldable", 2)
+				end
+			else
+				managers.hint:show_hint("no_stock", 2)
 			end
 		end
 	end
@@ -930,7 +1043,7 @@ function PlayerStandard:_check_action_weapon_gadget(t, input)
 
 
 	if self._reequip_gadget_expire_t and t >= self._reequip_gadget_expire_t-0.05 then
-		if self._do_the_thing then
+		if self._do_the_gadget then
 			if not self._reequip_on_second_sight then
 				self:_toggle_gadget(self._equipped_unit:base())
 			else
@@ -938,15 +1051,59 @@ function PlayerStandard:_check_action_weapon_gadget(t, input)
 				self._reequip_on_second_sight = false
 			end
 
-			self._do_the_thing = nil
+			self._do_the_gadget = nil
 		end
+	end
+	if self._reequip_gadget_expire_t and self._reequip_gadget_expire_t<=t then
+		self._reequip_gadget_expire_t = nil
 
-		if t >= self._reequip_gadget_expire_t then
-			self._reequip_gadget_expire_t = nil
-			if not self:_is_meleeing() then
+		if not self:_is_meleeing() and not (wep_base.folding and not wep_base._shouldered) then
+			if self._wall_equipped then
 				self._ext_camera:play_redirect(self:get_animation("stop_running"), 1.2)
-				self._equip_weapon_expire_t = t + 0.2
 			end
+			self._equip_weapon_expire_t = t + 0.2
+		end
+	end
+
+	if self._reequip_stock_expire_t and t >= self._reequip_stock_expire_t-0.05 then
+		if self._do_the_stock then
+
+			self:_toggle_stock(self._equipped_unit:base())
+
+			if self._schedule_unequip then
+				self:_start_action_unequip_weapon(t, self._schedule_unequip)
+				self._schedule_unequip = nil
+
+				self._reequip_stock_expire_t = nil
+				self._do_the_stock = nil
+				return
+			end
+
+			self._do_the_stock = nil
+		end
+	end
+	if self._reequip_stock_expire_t and self._reequip_stock_expire_t<=t then
+		self._reequip_stock_expire_t = nil
+
+		if wep_base.folding then
+			if not wep_base._shouldered then
+				wep_base:tweak_data_anim_stop("equip")
+				wep_base:tweak_data_anim_stop("unequip")
+				wep_base:tweak_data_anim_play(wep_base.folding[4] or "equip", 0, wep_base.folding[5] or 0.1, true)
+				--self:_play_running_enter_anim(t, 2)
+				--self._running_enter_end_t = 0
+				--self._ext_camera:play_redirect(Idstring("unequip"), nil, 0.99)
+			else
+				if self._wall_equipped then
+					--self._ext_camera:play_redirect(self:get_animation("stop_running"), 1.2)
+				end
+				self._equip_weapon_expire_t = t + (wep_tweak.unfolding[3] or 0.2)
+			end
+		elseif not self:_is_meleeing() then
+			if self._wall_equipped then
+				self._ext_camera:play_redirect(self:get_animation("stop_running"), wep_base._shouldered and 0.9 or 1.3)
+			end
+			self._equip_weapon_expire_t = t + (wep_base._shouldered and 0.5 or 0.3)
 		end
 	end
 
@@ -966,42 +1123,52 @@ function PlayerStandard:_gadget_reequip(t, second_sight)
 	self:_check_stop_shooting()
 	self:_interupt_action_running(t)
 	self:_interupt_action_steelsight(t)
+	self._magdrop_t = nil
+	self._state_data.reload_exit_expire_t = nil
 
-	self._ext_camera:play_redirect(self:get_animation("start_running"), 1.4)
+	if self._wall_equipped then
+		self._ext_camera:play_redirect(self:get_animation("start_running"), 1.4)
+	end
 
 	self._reequip_on_second_sight = second_sight
 	self._reequip_gadget_expire_t = t + 0.2
-	self._do_the_thing = true
+	self._do_the_gadget = true
 end
---NEW FUNCTION: UPDATE REEQUIP ON GADGET
-function PlayerStandard:_update_reequip_gadget_timers(t, input)
-	if self._reequip_gadget_expire_t and t >= self._reequip_gadget_expire_t-0.05 then
-		if self._do_the_thing then
-			if not self._reequip_on_second_sight then
-				self:_toggle_gadget(self._equipped_unit:base())
-			else
-				self:_toggle_second_sight()
-				self._reequip_on_second_sight = false
-			end
+function PlayerStandard:_stock_reequip(t)
+	if self:shooting() then return end
+	local wep_base = self._equipped_unit:base()
+	local wep_tweak = wep_base:weapon_tweak_data()
 
-			self._do_the_thing = nil
-		end
+	self._camera_unit:base():stop_shooting()
+	self:stop_shooting()
+	self:_check_stop_shooting()
+	self:_interupt_action_running(t)
+	self:_interupt_action_steelsight(t)
+	self._magdrop_t = nil
+	self._state_data.reload_exit_expire_t = nil
 
-		if t >= self._reequip_gadget_expire_t then
-			self._reequip_gadget_expire_t = nil
-			if not self:_is_meleeing() then
-				self._ext_camera:play_redirect(self:get_animation("stop_running"), 1.2)
-				self._equip_weapon_expire_t = t + 0.2
-			end
+	if wep_base.folding then
+		if wep_base._shouldered then
+			wep_base:tweak_data_anim_stop("equip")
+			wep_base:tweak_data_anim_play("unequip", wep_base.folding[2])
+			self._ext_camera:play_redirect(Idstring("unequip"), wep_base.folding[2])
+			self._reequip_stock_expire_t = t + wep_base.folding[1]/wep_base.folding[2]
+		else
+			wep_base:tweak_data_anim_stop("unequip")
+			wep_base:tweak_data_anim_play("equip", wep_tweak.unfolding[2])
+			self._ext_camera:play_redirect(Idstring("equip"), wep_tweak.unfolding[2])
+			self._reequip_stock_expire_t = t + wep_tweak.unfolding[1]/wep_tweak.unfolding[2]
 		end
+	else
+		if self._wall_equipped then
+			self._ext_camera:play_redirect(self:get_animation("start_running"), wep_base._shouldered and 0.9 or 1.1)
+		end
+		self._reequip_stock_expire_t = t + (wep_base._shouldered and 0.6 or 0.4)
 	end
 
-	if self._equip_weapon_expire_t and self._equip_weapon_expire_t <= t then
-		self._equip_weapon_expire_t = nil
+	self._do_the_stock = true
 
-		TestAPIHelper.on_event("load_weapon")
-		TestAPIHelper.on_event("mask_up")
-	end
+	self._running_enter_end_t = nil
 end
 --NEW FUNCTION: _TOGGLE_SECOND_SIGHT
 function PlayerStandard:_toggle_second_sight()
@@ -1016,7 +1183,7 @@ function PlayerStandard:_toggle_second_sight()
 end
 --IS CHANGING WEAPON: ADD REEQUIP FACTOR
 function PlayerStandard:_changing_weapon()
-	return self._unequip_weapon_expire_t or self._equip_weapon_expire_t or self._reequip_gadget_expire_t --or self._state_data.interact_redirect_t
+	return self._unequip_weapon_expire_t or self._equip_weapon_expire_t or self._equip_mask_expire_t --or self._state_data.interact_redirect_t
 end
 --UPDATE ACTIONS: REEQUIP ON GADGET CHECK, MOVEMENT UNEQUIP CHECK
 function PlayerStandard:_update_check_actions(t, dt, paused)
@@ -1096,6 +1263,7 @@ function PlayerStandard:_update_check_actions(t, dt, paused)
 	self:_find_pickups(t)
 
 	self._nqr_key_melee = nil
+	self._nqr_key_stock = nil
 end
 --TOGGLE_GADGET: JUST A COMPAT FIX
 function PlayerStandard:_toggle_gadget(wep_base)
@@ -1106,6 +1274,7 @@ function PlayerStandard:_toggle_gadget(wep_base)
 	end
 
 	if wep_base.toggle_gadget and wep_base:has_gadget() and wep_base:toggle_gadget(self) then
+		self:_stance_entered()
 		gadget_index = wep_base:current_gadget_index()
 
 		self._unit:network():send("set_weapon_gadget_state", wep_base._gadget_on)
@@ -1127,6 +1296,18 @@ function PlayerStandard:_toggle_gadget(wep_base)
 		end
 
 		wep_base._last_gadget_idx = wep_base._gadget_on
+	end
+end
+function PlayerStandard:_toggle_stock(wep_base)
+	if wep_base.toggle_stock and wep_base:toggle_stock() then
+		if not wep_base:weapon_tweak_data().folding then
+			wep_base:play_sound(wep_base._shouldered and "wp_aug_clip_in_hit" or "wp_aug_clip_in_contact")
+		end
+
+		self:_stance_entered()
+
+		--self._unit:network():send("set_weapon_gadget_state", wep_base._gadget_on)
+		--self._unit:network():send("set_weapon_gadget_color", rgb.r * 255, rgb.g * 255, rgb.b * 255)
 	end
 end
 --CHECK BIPODS: BIPODLESS BIPODS
@@ -1169,9 +1350,9 @@ function PlayerStandard:_check_action_weapon_firemode(t, input)
 	)
 
 	if input.btn_weapon_firemode_press and not action_forbidden and not self._camera_unit:base().custom_melee then
-		local melee_tweak = melee_td[self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon()]
-		local animset = (self._ext_movement.m_akimbo and melee_tweak.twohanded and melee_tweak.animset=="sword") and "knife" or melee_tweak.animset
 		if self:_is_meleeing() then
+			local melee_tweak = melee_td[self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon()]
+			local animset = melee_tweak and ((self._ext_movement.m_akimbo and melee_tweak.twohanded and melee_tweak.animset=="sword") and "knife" or melee_tweak.animset)
 			if m_animsets[(animset or "").."_reversed"] and not self._state_data.melee_expire_t then
 				self._ext_movement.m_reverse = not self._ext_movement.m_reverse
 				self:_start_action_melee(t, input, nil, self._camera_unit:base().custom_melee)
@@ -1212,6 +1393,9 @@ function PlayerStandard:_check_action_primary_attack(t, input)
 		or (wep_base.r_stage and wep_base.r_cycle[1]=="r_bolt_release_1" and wep_base.r_cycle[wep_base.r_stage-1]~="r_bolt_release_1" and wep_base.r_cycle[wep_base.r_stage]~="r_bolt_release_2")
 		or not self._movement_equipped
 		or not self._wall_equipped
+		or self._reequip_gadget_expire_t
+		or self._reequip_stock_expire_t
+		or wep_base.folding and not wep_base._shouldered
 	local action_wanted = input.btn_primary_attack_state or input.btn_primary_attack_release
 	action_wanted = action_wanted or self:is_shooting_count()
 	action_wanted = action_wanted or self:_is_charging_weapon()
@@ -1224,6 +1408,8 @@ function PlayerStandard:_check_action_primary_attack(t, input)
 	if not wep_base.force_fire_t then wep_base.force_fire_t = -1 end
 	local quick_onehanded = self._state_data.interact_redirect_t
 	local onehanded = quick_onehanded or wep_base.AKIMBO or self._state_data.on_ladder
+	local mechanical = wep_tweak.action=="pump_action" or wep_tweak.action=="bolt_action" or wep_tweak.action=="lever_action"
+	local in_steelsight = self._state_data.in_steelsight
 
 	if not action_forbidden and action_wanted
 	and not (wep_base:use_shotgun_reload() and not wep_base.r_stage)
@@ -1233,6 +1419,7 @@ function PlayerStandard:_check_action_primary_attack(t, input)
 		wep_base.r_stage = #wep_base.r_cycle
 		if wep_tweak.action=="bolt_action" and self._state_data.in_steelsight then
 			self:_interupt_action_steelsight(t)
+			self._magdrop_t = nil
 		end
 		self:_start_action_reload(t)
 		return
@@ -1311,27 +1498,35 @@ function PlayerStandard:_check_action_primary_attack(t, input)
 				local fire_mode = wep_base:fire_mode()
 				local fire_on_release = wep_base:fire_on_release()
 
-				if (wep_base.chamber_state or wep_base.clip_empty and wep_base:clip_empty()) and wep_base:start_shooting_allowed() then
+				if (wep_base.chamber_state or wep_base.clip_empty and wep_base:clip_empty()) then
 					if input.btn_primary_attack_press and not delayed then
-						wep_base:dryfire()
-						if wep_base.chamber_state then self:do_bolting(t) return end
-						if self:_is_using_bipod() then wep_base:tweak_data_anim_stop("fire") end
+						if wep_base:start_shooting_allowed() then
+							wep_base:dryfire()
+							if wep_base.chamber_state then self:do_bolting(t) return end
+							if self:_is_using_bipod() then wep_base:tweak_data_anim_stop("fire") end
+						end
 					end
 
-					if wep_tweak.action=="gatling" and input.btn_primary_attack_state then
-						if not self._shooting_fake then
-							if wep_base._next_fire_allowed <= t then
+					if wep_tweak.action=="gatling" then
+						if input.btn_primary_attack_state then
+							if not self._shooting_fake then
+								self:_check_stop_shooting()
 								self._shooting_fake = true
-							else
-								return false
+
+								self._unit:camera():play_redirect(self:get_animation("recoil_enter"))
 							end
-						end
 
-						new_action = true
+							if wep_base:start_shooting_allowed() then
+								wep_base._next_fire_allowed = math.max(wep_base._next_fire_allowed, t) + wep_base:weapon_fire_rate()
+								wep_base:tweak_data_anim_play("fire")
+								wep_base:play_tweak_data_sound("stop_fire")
+								wep_base:dryfire()
+							end
 
-						if wep_base._next_fire_allowed <= t then
-							wep_base:tweak_data_anim_play("fire")
-							wep_base._next_fire_allowed = math.max(wep_base._next_fire_allowed, t) + wep_base:weapon_fire_rate()
+							new_action = true
+						else
+							self:_check_stop_shooting()
+							return false
 						end
 					end
 				elseif self._running and not wep_base:run_and_shoot_allowed() then
@@ -1398,9 +1593,9 @@ function PlayerStandard:_check_action_primary_attack(t, input)
 					end
 
 					if wep_base.manages_steelsight and wep_base:manages_steelsight() then
-						if wep_base:wants_steelsight() and not self._state_data.in_steelsight then
+						if wep_base:wants_steelsight() and not in_steelsight then
 							self:_start_action_steelsight(t)
-						elseif not wep_base:wants_steelsight() and self._state_data.in_steelsight then
+						elseif not wep_base:wants_steelsight() and in_steelsight then
 							self:_end_action_steelsight(t)
 						end
 					end
@@ -1424,30 +1619,43 @@ function PlayerStandard:_check_action_primary_attack(t, input)
 
 						managers.rumble:play("weapon_fire")
 
-						local shake_multiplier = wep_base._kick or 1
-						self._ext_camera:play_shaker("fire_weapon_rot", 1 * shake_multiplier * (self._state_data.in_steelsight and 1.5 or 1))
-						self._ext_camera:play_shaker("fire_weapon_kick", 1 * shake_multiplier * (self._state_data.in_steelsight and 0.4 or 1), 1, 0.15)
+						local shake_mul = (wep_base._kick or 1)*1.5
+						local shake_mul_stock_rot = wep_base._shouldered and 1 or 0.5
+						local shake_mul_cheek_rot = self._cheekweld and (
+							(self._cheekweld<1.1) and 2.0
+							or (self._cheekweld<2.1) and 1.6
+							or (self._cheekweld<4.1) and 1.2
+						) or 1
+						local shake_mul_stock_kick = wep_base._shouldered and 0.5 or 1
+						local shake_mul_cheek_kick = self._cheekweld and (
+							(self._cheekweld<1.1) and 0.5
+							or (self._cheekweld<2.1) and 0.7
+							or (self._cheekweld<4.1) and 0.9
+						) or 1
+						self._ext_camera:play_shaker("fire_weapon_rot", 1 * shake_mul * shake_mul_stock_rot * shake_mul_cheek_rot)
+						self._ext_camera:play_shaker("fire_weapon_kick", 1 * shake_mul * shake_mul_stock_kick * shake_mul_cheek_kick, 1, 0.15)
 						wep_base:tweak_data_anim_stop("unequip")
 						wep_base:tweak_data_anim_stop("equip")
 
 						local hands_mul = nil
-						if wep_tweak.shot_anim_hands and (wep_tweak.action=="pump_action" or wep_tweak.action=="bolt_action" or wep_tweak.action=="lever_action") then
+						if wep_tweak.shot_anim_hands and mechanical then
 							hands_mul = (wep_tweak.shot_anim_hands/30) / wep_tweak.fire_mode_data.fire_rate
 						end
 
 						if not (is_revolver and not wep_tweak.dao_delayed) and not is_openbolt then
-							--if not self._state_data.in_steelsight or not wep_base:tweak_data_anim_play(wep_tweak.anim_shoot_stop and "" or "fire_steelsight", wep_base:fire_rate_multiplier()) then
+							--if not in_steelsight or not wep_base:tweak_data_anim_play(wep_tweak.anim_shoot_stop and "" or "fire_steelsight", wep_base:fire_rate_multiplier()) then
 							wep_base:tweak_data_anim_play(wep_tweak.anim_shoot_stop and "" or (wep_tweak.shot_anim_hip and "fire" or "fire_steelsight"), wep_base:fire_rate_multiplier() * (hands_mul or wep_tweak.shot_anim_mul or 1))
 							--end
 						end
 
 						local dont_fire = quick_onehanded
-						if (wep_tweak.action=="bolt_action" or wep_tweak.ads_reset) then
+						if mechanical then
 							if onehanded then
 								wep_base:interupt_bolting(true, true)
 								dont_fire = true
-							elseif self._state_data.in_steelsight then
+							elseif (wep_tweak.action=="bolt_action" or wep_tweak.ads_reset) and in_steelsight then
 								self:_interupt_action_steelsight(t)
+								self._magdrop_t = nil
 								self._steelsight_wanted = true
 							end
 						end
@@ -1459,11 +1667,21 @@ function PlayerStandard:_check_action_primary_attack(t, input)
 							end
 						end
 
-						local recoil_multiplier = (wep_base:recoil()) * (onehanded and 1.75 or 1) -- + wep_base:recoil_addend()) * wep_base:recoil_multiplier()
-						local up, down, left, right = 1.6, 1.2, -0.1, 1.0 --unpack(wep_tweak.kick[self._state_data.in_steelsight and "steelsight" or self._state_data.ducking and "crouching" or "standing"])
+						local recoil_cheek_mul = self._cheekweld and in_steelsight and (
+							(self._cheekweld<1.1) and 1
+							or (self._cheekweld<2.1) and 1.1
+							or (self._cheekweld<4.1) and 1.2
+						) or 1.25
+						local recoil_mul = (
+							wep_base:recoil()
+							* (onehanded and 1.75 or 1)
+							* (wep_base._shouldered and 1 or 2)
+							* recoil_cheek_mul
+						) -- + wep_base:recoil_addend()) * wep_base:recoil_multiplier()
+						local up, down, left, right = 1.6, 1.2, -0.1, 1.0 --unpack(wep_tweak.kick[in_steelsight and "steelsight" or self._state_data.ducking and "crouching" or "standing"])
 						if wep_tweak.reverse_rise then up, down, left, right = -1, -1.2, -0.1, 1.0 end
-						self._camera_unit:base():recoil_kick(up * recoil_multiplier, down * recoil_multiplier, left * recoil_multiplier, right * recoil_multiplier)
-						if not wep_base._current_stats.shouldered then self:recoil_kick(up * recoil_multiplier, up * recoil_multiplier, left * recoil_multiplier, right * recoil_multiplier) end
+						self._camera_unit:base():recoil_kick(up * recoil_mul, down * recoil_mul, left * recoil_mul, right * recoil_mul)
+						if not wep_base._shouldered then self:recoil_kick(up * recoil_mul, up * recoil_mul, left * recoil_mul, right * recoil_mul) end
 
 						if wep_base.set_recharge_clbk then wep_base:set_recharge_clbk(callback(self, self, "weapon_recharge_clbk_listener")) end
 
@@ -1670,6 +1888,7 @@ function PlayerStandard:_check_action_reload(t, input)
 		or not self._movement_equipped
 		or not self._wall_equipped
 		or self._state_data.on_ladder
+		or self._reequip_stock_expire_t
 	)
 
 	if input.btn_reload_press then
@@ -1718,6 +1937,7 @@ function PlayerStandard:_start_action_reload_enter(t, magdrop)
 		self:_interupt_action_steelsight(t)
 		self:_interupt_action_charging_weapon(t)
 		self:_interupt_action_running(t)
+		self._magdrop_t = nil
 
 		self._state_data.reload_exit_expire_t = nil
 		self:_start_action_reload(t, magdrop)
@@ -1734,7 +1954,7 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 
 	local wep_tweak_orig = wep_tweak
 	local is_akimbo = wep_base.AKIMBO
-	wep_base:tweak_data_anim_stop("fire")
+	--wep_base:tweak_data_anim_stop("fire")
 	if not wep_base:use_shotgun_reload() then
 		wep_base:tweak_data_anim_stop("fire")
 		wep_base:tweak_data_anim_stop("reload")
@@ -1763,7 +1983,7 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 		and not wep_base._started_reload_empty
 		and not is_bolting
 		and not wep_base.chamber_state
-		and not wep_tweak.always_empty
+		and not wep_base.always_empty
 	)
 	is_reload_not_empty = wep_tweak.open_bolt and not (wep_base.delayed_t1==-1) or is_reload_not_empty
 	is_reload_not_empty = wep_tweak.feed_system=="ejecting_mag" and wep_base.r_not_empty or is_reload_not_empty
@@ -1778,6 +1998,7 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 	local reload_name_id = wep_tweak.r_anim_swap or wep_tweak.animations.reload_name_id or wep_base.name_id
 	local reload_anim = (is_reload_not_empty) and "reload_not_empty" or "reload"
 	local reload_ids = Idstring(string.format("%s%s_%s", reload_prefix, reload_anim, reload_name_id))
+	wep_base.reload_ids = Idstring(string.format("%s%s_%s", reload_prefix, "reload_not_empty", reload_name_id))
 	local reload_tweak = is_reload_not_empty and (wep_tweak.timers.reload_not_empty or 2.2) or (wep_tweak.timers.reload_empty or 2.6)
 	local true_enter_tweak = wep_tweak.r_enter and (wep_tweak.r_enter/30) or wep_base:_first_shell_reload_expire_t(is_reload_not_empty)
 	local ammo_to_reload = math.min(wep_base:get_ammo_total(), wep_base:get_ammo_max_per_clip() + chamber) - wep_base:get_ammo_remaining_in_clip()
@@ -1796,13 +2017,14 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 		r_keep_old_mag =   ( 0.7 + ((0.008*math.max(0, mag_size-2))^0.50) + ((0.016*math.max(0, mag_weight-1))^0.75) ) * r_multipliers,
 		r_get_new_mag_in = ( 0.4 + ((0.024*math.max(0, mag_size-2))^0.50) + ((0.048*math.max(0, mag_weight-1))^0.75) ) * r_multipliers,
 		r_bolt_release = (tweak_data.weapon.r_timings[wep_tweak.bolt_release] or 0.2) * r_multipliers,
-		r_ending = 0.05+(r_multipliers-1)*2 } --0.3 + ((r_multipliers-1)*1.5) }
-		r_steps.r_get_new_mag_in_2 = r_steps.r_get_new_mag_in * 0.5
-		r_steps.r_bolt_release_1 = r_steps.r_bolt_release * (wep_tweak.bolt_release_ratio and wep_tweak.bolt_release_ratio[1] or 0.5)
-		r_steps.r_bolt_release_2 = r_steps.r_bolt_release * (wep_tweak.bolt_release_ratio and wep_tweak.bolt_release_ratio[2] or 0.5)
-		r_steps.r_bolt_release = is_reload_not_empty and 0 or r_steps.r_bolt_release
+		r_ending = 0.05+(r_multipliers-1)*2
+	} --0.3 + ((r_multipliers-1)*1.5) }
+	r_steps.r_get_new_mag_in_2 = r_steps.r_get_new_mag_in * 0.5
+	r_steps.r_bolt_release_1 = r_steps.r_bolt_release * (wep_tweak.bolt_release_ratio and wep_tweak.bolt_release_ratio[1] or 0.5)
+	r_steps.r_bolt_release_2 = r_steps.r_bolt_release * (wep_tweak.bolt_release_ratio and wep_tweak.bolt_release_ratio[2] or 0.5)
+	r_steps.r_bolt_release = is_reload_not_empty and 0 or r_steps.r_bolt_release
 	local r_cycle = (
-		((is_reload_not_empty or wep_tweak.always_empty) and wep_tweak.custom_cycle) or
+		((is_reload_not_empty or wep_base.always_empty) and wep_tweak.custom_cycle) or
 		(not is_reload_not_empty and wep_tweak.custom_cycle_2) or
 		{ "r_reach_for_old_mag", "r_mag_out", "r_keep_old_mag", "r_get_new_mag_in", "r_bolt_release" }
 	)
@@ -1818,6 +2040,20 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 			wep_base.r_stage = math.max(2, wep_base.r_stage or 0)
 		else
 			r_steps.r_bolt_release = r_steps.r_bolt_release_2
+		end
+	end
+
+	local r_show_mag_t = 0
+	local r_nonfast = 0
+	local csc = nil
+	for i=1, #r_cycle do
+		if r_cycle[i]=="r_get_new_mag_in" then csc = true end
+
+		if not wep_base.r_stage or wep_base.r_stage<=i then
+			if not csc then
+				r_show_mag_t = r_show_mag_t + r_steps[ r_cycle[i] ]
+			end
+			r_nonfast = r_nonfast + r_steps[ r_cycle[i] ]
 		end
 	end
 
@@ -1861,7 +2097,7 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 		empty_reload = wep_base:get_ammo_max_per_clip() - wep_base:get_ammo_remaining_in_clip()
 
 		wep_base.r_amount = 1
-		wep_base.r_doubleload = ((wep_base.r_amount>1) and wep_tweak.r_can_doubleload --[[and wep_base._current_stats.shouldered]])
+		wep_base.r_doubleload = ((wep_base.r_amount>1) and wep_tweak.r_can_doubleload --[[and wep_base._shouldered]])
 		local doubleload_penalty = 0
 		if wep_base.r_doubleload then
 			if wep_base.r_amount==4 then if ammo_to_reload>=4 then doubleload_penalty = 0.0 else wep_base.r_amount = 2 end end --todo wtf is this yandere dev kinda garbage dude
@@ -1888,7 +2124,7 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 		for i=(#r_cycle), 1, -1 do
 			if (r_cycle[i]=="r_bolt_release_1" and wep_base.r_stage)
 			or (r_cycle[i]=="r_bolt_release_2" and not wep_base:clip_full() and not (wep_base.r_stage==#r_cycle))
-			or (r_cycle[i]=="r_bolt_release" and not (wep_base.r_stage==#r_cycle))
+			or (r_cycle[i]=="r_bolt_release" and not (wep_base.r_stage==#r_cycle) and r_cycle[1]~="r_bolt_release")
 			then
 				r_steps[ r_cycle[i] ] = 0
 			end
@@ -1898,14 +2134,22 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 			base_reload_time = r_steps[ r_cycle[#r_cycle] ]
 			speed_multiplier_exit = (wep_tweak.r_exit_mul or wep_tweak.timers.shotgun_reload_exit_empty or 0.7) / base_reload_time
 		else
-			r_steps.r_bolt_release = 0
+			if r_cycle[1]=="r_bolt_release" then
+				true_enter_tweak = is_reload_not_empty and wep_tweak.r_enter or wep_tweak.r_enter2
+				true_enter_tweak = true_enter_tweak/30
+			end
+			r_steps.r_bolt_release = r_cycle[1]=="r_bolt_release" and (not is_reload_not_empty and 0 or r_steps.r_bolt_release) or 0
 			r_steps.r_bolt_release_2 = 0
 			for i=(wep_base.r_stage or 1), #r_cycle do base_reload_time = base_reload_time + r_steps[ r_cycle[i] ] end
 
 			speed_multiplier_loop = (wep_tweak.timers.shotgun_reload_shell or 17/30) / (r_steps.r_keep_old_mag_orig + r_steps.r_get_new_mag_in)
-			local vanilla_r_shell = ((wep_tweak.timers.shotgun_reload_enter or 9/30) - (wep_tweak.timers.shotgun_reload_first_shell_offset or 10/30)) + (wep_tweak.timers.shotgun_reload_shell or 17/30) - true_enter_tweak
+			local vanilla_r_shell = (
+				(wep_tweak.timers.shotgun_reload_enter or 9/30)
+				- (wep_tweak.timers.shotgun_reload_first_shell_offset or 10/30))
+				+ (wep_tweak.timers.shotgun_reload_shell or 17/30
+			) - true_enter_tweak
 			local adjusted_r_shell = vanilla_r_shell / speed_multiplier_loop
-			local adjusted_r_enter = ((r_cycle[1]=="r_bolt_release_1" and true_enter_tweak or 0) + r_steps.r_keep_old_mag_orig + r_steps.r_get_new_mag_in) - adjusted_r_shell
+			local adjusted_r_enter = (((r_cycle[1]=="r_bolt_release_1" or r_cycle[1]=="r_bolt_release") and true_enter_tweak or 0) + r_steps.r_keep_old_mag_orig + r_steps.r_get_new_mag_in) - adjusted_r_shell
 			speed_multiplier_enter = adjusted_r_enter<=0 and 100 or (true_enter_tweak / adjusted_r_enter)
 		end
 		wep_base.r_offset_enter = r_cycle[1]=="r_bolt_release_1" and wep_base.r_offset_enter or 10/30 -- -0.0001
@@ -1922,7 +2166,9 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 	wep_base.r_multipliers = r_multipliers
 	wep_base._current_reload_speed_multiplier = speed_multiplier
 	wep_base._current_reload_speed_multiplier_loop = speed_multiplier_loop
-	wep_base.r_anim = wep_base.r_anim_swap=="ultima_orig" and "reload_ultima" or "reload_enter_"..(wep_base.r_anim_swap or wep_base.name_id)
+	wep_base.r_anim = wep_base.r_anim_swap=="ultima_orig" and "reload_ultima" or "reload_enter_"
+	wep_base.r_anim = is_reload_not_empty and wep_tweak.animations.reload_not_empty_enter and "reload_not_empty_enter_" or wep_base.r_anim
+	wep_base.r_anim = wep_base.r_anim..(wep_base.r_anim_swap or wep_base.name_id)
 	local r_stages = {}
 	local count = penalty
 	for i=1, #r_cycle do
@@ -1930,6 +2176,8 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 		r_stages[i] = count
 	end
 	wep_base.r_stages = r_stages
+
+	wep_base:start_reload()
 
 	if not wep_base:use_shotgun_reload() then
 		self._ext_camera:play_redirect(reload_ids, speed_multiplier, offset)
@@ -1940,15 +2188,20 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 	elseif not wep_base.r_doubleload then
 		if not self._state_data.reload_expire_t then
 			self._ext_camera:play_redirect(Idstring(wep_base.r_anim), speed_multiplier_enter, wep_base.r_stage and wep_base.r_offset_enter or 0)
+
 			if wep_tweak.custom_enter and wep_base._bolting_interupted and wep_base._is_bolting~=2 then
 				wep_base:tweak_data_anim_play("fire", speed_multiplier_enter, 3.5/30)
 				self._state_data.reload_enter_anim_expire_t = t + (wep_tweak.custom_enter or (11/30))
 			else
-				wep_base:tweak_data_anim_stop("fire_steelsight")
-				wep_base:tweak_data_anim_play("reload_enter", speed_multiplier_enter, wep_base.r_stage and wep_base.r_offset_enter or 0)
-				if wep_tweak.sao then 
-					wep_base:tweak_data_anim_play("fire", 0, 1/30)
+				if wep_tweak.animations.reload_not_empty_enter then
+					self._state_data.reload_enter_not_empty_expire = t + (true_enter_tweak/speed_multiplier_enter)
+					wep_base:tweak_data_anim_play("equip")
+					wep_base:tweak_data_anim_play("reload_not_empty_enter", speed_multiplier_enter)
+				else
+					wep_base:tweak_data_anim_stop("fire_steelsight")
+					wep_base:tweak_data_anim_play("reload_enter", speed_multiplier_enter, wep_base.r_stage and wep_base.r_offset_enter or 0)
 				end
+				if wep_tweak.sao then wep_base:tweak_data_anim_play("fire", 0, 1/30) end
 			end
 		elseif wep_base.r_stage==#r_cycle then
 			self._state_data.reload_enter_anim_expire_t = nil
@@ -2030,26 +2283,20 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 	wep_base.r_expire_t = self._state_data.reload_expire_t
 	wep_base.r_exit_expire_t = self._state_data.reload_exit_expire_t
 
-	local r_show_mag_t = 0
-	for i=1, #r_cycle do
-		if r_cycle[i]=="r_get_new_mag_in" then break end
-		if not wep_base.r_stage or wep_base.r_stage<=i then r_show_mag_t = r_show_mag_t + r_steps[ r_cycle[i] ] end
-	end
-	if wep_tweak.r_no_bullet_clbk and r_show_mag_t>0 then
+	if r_show_mag_t>0 then
 		--self._state_data.r_show_mag_t = t + math.max(r_show_mag_t, wep_base.r_time*0.0)
-		self._state_data.r_show_mag_t = t + r_show_mag_t --wep_base.r_time*0.5
+		self._state_data.r_show_mag_t = t + (r_show_mag_t * (base_reload_time/r_nonfast)) --wep_base.r_time*0.5
 	else
 		self._state_data.r_show_mag_t = nil
 	end
 
 	Application:trace("PlayerStandard:_start_action_reload( t ): ", reload_ids)
-	wep_base:start_reload()
 	self._ext_network:send("reload_weapon", empty_reload, speed_multiplier)
 	if wep_base.r_stage then
 		if r_cycle[wep_base.r_stage]=="r_get_new_mag_in" then
 			wep_base:predict_bullet_objects()
 		end
-	else
+	elseif not wep_tweak.animations.reload_not_empty_enter then
 		wep_base:check_bullet_objects()
 	end
 
@@ -2081,8 +2328,8 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 		if self._queue_reload_interupt then
 			self._queue_reload_interupt = nil
 
-			if not (wep_base.r_stage==#wep_base.r_cycle) then
-				if open_reload or (not is_reload_not_empty and (wep_base:get_ammo_remaining_in_clip()>0)) then
+			if not (wep_base.r_stage==#wep_base.r_cycle and wep_base.r_cycle[wep_base.r_stage]=="r_bolt_release") then
+				if open_reload or (not is_reload_not_empty and #wep_base.r_cycle=="r_bolt_release" and (wep_base:get_ammo_remaining_in_clip()>0)) then
 					wep_base.r_stage = #wep_base.r_cycle
 					self:_start_action_reload(t, false)
 					return
@@ -2144,8 +2391,22 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 
 		if self._state_data.r_show_mag_t and self._state_data.r_show_mag_t <= t then
 			self._state_data.r_show_mag_t = nil
-			wep_base:predict_bullet_objects()
-			if wep_base._second_gun then wep_base._second_gun:base():predict_bullet_objects() end
+
+			local btn_reload_state  = self._controller:get_any_input() and self._controller:get_input_bool("reload")
+			if btn_reload_state then
+				self:_interupt_action_reload(t, true)
+				return
+			end
+
+			if wep_tweak.r_no_bullet_clbk then
+				wep_base:predict_bullet_objects()
+				if wep_base._second_gun then wep_base._second_gun:base():predict_bullet_objects() end
+			end
+		end
+
+		if self._state_data.reload_enter_not_empty_expire and self._state_data.reload_enter_not_empty_expire<=t then
+			self._state_data.reload_enter_not_empty_expire = nil
+			wep_base:start_reload(true)
 		end
 
 		if self._state_data.reload_expire_t<=t then finish = true end
@@ -2178,10 +2439,10 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 					wep_base.chamber_state = nil
 				end
 			else
-				if wep_base.r_stage ~= #wep_base.r_cycle then
+				if not (wep_base.r_stage==#wep_base.r_cycle) or wep_tweak.animations.reload_not_empty_enter then
 					local chamber = (
 						open_reload or is_reload_not_empty or (not is_reload_not_empty and wep_base.r_doubleload and not wep_tweak.action)
-					) and not string.find(wep_tweak.feed_system, "cylinder") and 1 or 0
+					) and not string.find(wep_tweak.feed_system or "", "cylinder") and 1 or 0
 
 					if self._state_data.reload_expire_t<=t then
 						if wep_base.r_amount==4 then wep_base.r_amount = 2 wep_base.r_quad_half = true
@@ -2222,11 +2483,13 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 					end
 
 					self._ext_camera:play_redirect(self:get_animation(cam_anim), 1)
-					wep_base:tweak_data_anim_stop("reload_not_empty_exit")
-					wep_base:tweak_data_anim_stop("reload_exit")
-					wep_base:tweak_data_anim_stop("reload")
-					wep_base:tweak_data_anim_stop("reload_enter")
-					wep_base:tweak_data_anim_play(wep_anim, 1, wep_tweak.anim_r_exit and 0.2 or 0)
+					if not wep_tweak.animations.reload_not_empty_enter then
+						wep_base:tweak_data_anim_stop("reload_not_empty_exit")
+						wep_base:tweak_data_anim_stop("reload_exit")
+						wep_base:tweak_data_anim_stop("reload")
+						wep_base:tweak_data_anim_stop("reload_enter")
+						wep_base:tweak_data_anim_play(wep_anim, 1, wep_tweak.anim_r_exit and 0.2 or 0)
+					end
 				end
 	
 				wep_base.r_quad_half = nil
@@ -2250,6 +2513,7 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 			self._state_data.reload_shell_end_expire_t = nil
 			self._state_data.reload_halfed = nil
 			self._state_data.bolt_dropped = nil
+			self._state_data.reload_enter_not_empty_expire = nil
 			self._started_reload_empty = nil
 			wep_base.r_time = nil
 			wep_base.r_stage = nil
@@ -2304,7 +2568,7 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 	end
 end
 --RELOAD INTERUPT: EMPTY A MAG, DONT UPDATE BULLET OBJECTS
-function PlayerStandard:_interupt_action_reload(t)
+function PlayerStandard:_interupt_action_reload(t, dont_drop)
 	local wep_base = self._equipped_unit:base()
 	--if not self:_is_reloading() then return end
 	self._magdrop_t = nil
@@ -2320,14 +2584,18 @@ function PlayerStandard:_interupt_action_reload(t)
 	local r_stage = wep_base.r_stage
 	local r_cycle = wep_base.r_cycle
 	local r_steps = wep_base.r_steps
+	local r_speed = wep_base._current_reload_speed_multiplier
 	local anim_reload_mul = wep_tweak.anim_reload_mul or 1
 	wep_base:tweak_data_anim_stop("reload_enter")
 	wep_base:tweak_data_anim_stop("reload")
 	wep_base:tweak_data_anim_stop("reload_not_empty")
 	wep_base:tweak_data_anim_stop("reload_exit")
 	wep_base:set_loader_visibility(false)
+	self._ext_camera:play_redirect(self:get_animation("idle"))
 
 	if not wep_base:use_shotgun_reload() then
+		self._ext_camera:play_redirect(wep_base.reload_ids, r_speed, wep_tweak.timers.reload_not_empty + ((wep_base.r_steps["r_ending"]/r_speed) * 0.5))
+
 		if r_cycle[r_stage]=="r_reach_for_old_mag" or r_cycle[r_stage]=="r_mag_out" then
 			r_stage = r_cycle[r_stage]=="r_reach_for_old_mag" and r_stage or (r_stage-1) --table.get_vector_index(r_cycle, "r_reach_for_old_mag")
 			wep_base._magdrop = nil
@@ -2335,8 +2603,12 @@ function PlayerStandard:_interupt_action_reload(t)
 
 		if (r_cycle[r_stage]=="r_keep_old_mag" and r_cycle[r_stage-1]=="r_mag_out") or r_cycle[r_stage]=="r_get_new_mag_in" then
 			if wep_base:can_magdrop() and not wep_base._magdrop then
-				managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"..(r_cycle[r_stage]=="r_get_new_mag_in" and " (full mag)" or "(partial mag)")),  Color.red)
-				wep_base:do_magdrop(r_cycle[r_stage]=="r_get_new_mag_in")
+				if dont_drop then
+					managers.mission._fading_debug_output:script().log(tostring("reload interrupted"), Color.white)
+				else
+					managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"..(r_cycle[r_stage]=="r_get_new_mag_in" and " (full mag)" or "(partial mag)")),  Color.red)
+				end
+				wep_base:do_magdrop(r_cycle[r_stage]=="r_get_new_mag_in", dont_drop)
 			end
 			if r_cycle[r_stage]==r_cycle[r_stage-4] then
 				if wep_base._second_gun then wep_base._second_gun:base():set_mag_visibility(false) end
@@ -2385,15 +2657,25 @@ function PlayerStandard:_interupt_action_reload(t)
 
 		if r_stage and (r_cycle[r_stage]=="r_keep_old_mag" and r_cycle[r_stage-1]=="r_mag_out") or r_cycle[r_stage]=="r_get_new_mag_in" then
 			--if wep_base:can_magdrop() and not wep_base._magdrop then
-				managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"),  Color.red)
-				wep_base:do_magdrop()
+			if dont_drop then
+				managers.mission._fading_debug_output:script().log(tostring("reload interrupted"), Color.white)
+			else
+				managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"), Color.red)
+			end
+			wep_base:do_magdrop(nil, dont_drop)
 			--end
 
-			for i, k in pairs(r_cycle) do
-				if k=="r_keep_old_mag" then
-					r_stage = i>1 and i or nil
+			if not wep_base:started_reload_empty() then
+				for i, k in pairs(r_cycle) do
+					if k=="r_keep_old_mag" then
+						r_stage = i>1 and i or nil
+					end
 				end
 			end
+		end
+
+		if r_stage and wep_tweak.animations.reload_not_empty_enter then
+			r_stage = nil
 		end
 
 		if r_stage and r_cycle[1]=="r_bolt_release_1" then
@@ -2404,7 +2686,10 @@ function PlayerStandard:_interupt_action_reload(t)
 			wep_base.r_offset = wep_base.r_offset_enter
 		end
 
-		if wep_base:started_reload_empty() and ((r_cycle[#r_cycle]=="r_bolt_release" or r_cycle[#r_cycle]=="r_bolt_release_2") and (wep_tweak.action=="bolt_action" or wep_tweak.action=="pump_action" or wep_tweak.action=="lever_action")) then
+		if wep_base:started_reload_empty()
+		and ((r_cycle[#r_cycle]=="r_bolt_release" or r_cycle[#r_cycle]=="r_bolt_release_2")
+		and (wep_tweak.action=="bolt_action" or wep_tweak.action=="pump_action" or wep_tweak.action=="lever_action"))
+		then
 			wep_base:interupt_bolting()
 			r_stage = nil --#r_cycle
 		end
@@ -2417,6 +2702,7 @@ function PlayerStandard:_interupt_action_reload(t)
 	self._state_data.reload_exit2_expire_t = nil
 	self._state_data.reload_halfed = nil
 	self._state_data.magdrop_t = nil
+	self._state_data.reload_enter_not_empty_expire = nil
 	wep_base._magdrop_shotgun = nil
 
 	wep_base.r_offset = r_stage and wep_base.r_offset
@@ -2444,6 +2730,7 @@ function PlayerStandard:do_bolting(t)
 
 	if self._state_data.in_steelsight and (wep_tweak.action=="bolt_action" or wep_tweak.ads_reset) then
 		self:_interupt_action_steelsight(t)
+		self._magdrop_t = nil
 		self._steelsight_wanted = not wep_base.r_stage
 	end
 
@@ -2457,15 +2744,15 @@ function PlayerStandard:do_bolting(t)
 			self:_start_action_reload(t, false)
 			return
 		end
-	else
-		wep_base:update_next_shooting_time(offset)
-
-		local hands_mul = wep_tweak.shot_anim_hands and ((wep_tweak.shot_anim_hands/30) / wep_tweak.fire_mode_data.fire_rate)
-		wep_base:tweak_data_anim_stop("fire")
-		wep_base:tweak_data_anim_stop("fire_steelsight")
-		wep_base:tweak_data_anim_play(wep_tweak.shot_anim_mul and "fire" or "fire_steelsight", hands_mul or wep_tweak.shot_anim_mul or 1, offset*2)
-		self._ext_camera:play_redirect(self:get_animation(wep_tweak.shot_anim_steelsight and "recoil_steelsight" or "recoil"), hands_mul or wep_tweak.shot_anim_mul or 1, offset)
 	end
+
+	wep_base:update_next_shooting_time(offset)
+
+	local hands_mul = wep_tweak.shot_anim_hands and ((wep_tweak.shot_anim_hands/30) / wep_tweak.fire_mode_data.fire_rate)
+	wep_base:tweak_data_anim_stop("fire")
+	wep_base:tweak_data_anim_stop("fire_steelsight")
+	wep_base:tweak_data_anim_play(wep_tweak.shot_anim_mul and "fire" or "fire_steelsight", hands_mul or wep_tweak.shot_anim_mul or 1, offset*1.5)
+	self._ext_camera:play_redirect(self:get_animation(wep_tweak.shot_anim_steelsight and "recoil_steelsight" or "recoil"), hands_mul or wep_tweak.shot_anim_mul or 1, offset)
 
 	wep_base._started_reload_empty = nil
 	wep_base._bolting_interupted = nil
@@ -2514,6 +2801,7 @@ function PlayerStandard:_start_action_throw_grenade(t, input)
 	self:_interupt_action_running(t)
 	self:_interupt_action_charging_weapon(t)
 	self:_interupt_changing_weapon(t)
+	self._magdrop_t = nil
 
 	local equipped_grenade = managers.blackmarket:equipped_grenade()
 	local projectile_tweak = tweak_data.blackmarket.projectiles[equipped_grenade]
@@ -2621,6 +2909,7 @@ function PlayerStandard:_start_action_throw_projectile(t, input)
 	self:_interupt_action_running(t)
 	self:_interupt_action_charging_weapon(t)
 	self:_interupt_changing_weapon(t)
+	self._magdrop_t = nil
 
 	self._state_data.projectile_idle_wanted = nil
 	self._state_data.throwing_projectile = true
@@ -2672,8 +2961,8 @@ function PlayerStandard:_interupt_action_throw_projectile(t)
 	self._camera_unit_anim_data.throwing = nil
 
 	self._ext_camera:play_redirect(self:get_animation("equip"))
-	wep_base:tweak_data_anim_stop("unequip")
-	wep_base:tweak_data_anim_play("equip")
+	--wep_base:tweak_data_anim_stop("unequip")
+	--wep_base:tweak_data_anim_play("equip")
 	self._camera_unit:base():unspawn_grenade()
 	self._camera_unit:base():show_weapon()
 	self:_stance_entered()
@@ -2892,6 +3181,7 @@ function PlayerStandard:_check_action_melee(t, input)
 	local action_forbidden = (
 		self._use_item_expire_t
 		or (self._equip_weapon_expire_t and self._equip_weapon_expire_t0)
+		or self._equip_mask_expire_t
 		or self:_interacting()
 		or self:_is_throwing_projectile()
 		or self:_is_using_bipod()
@@ -2952,6 +3242,8 @@ function PlayerStandard:_check_action_melee(t, input)
 	end
 	self._wall_melee_block = nil
 
+	if self._state_data.melee_expire_t then return end
+
 	local has_melee = managers.blackmarket:equipped_melee_weapon()
 	local melee_wep_btn = self._nqr_key_melee and has_melee
 	if melee_wep_btn
@@ -2970,11 +3262,33 @@ function PlayerStandard:_check_action_melee(t, input)
 		or self._state_data.melee_charge_wanted
 	)
 
+	if input.btn_switch_weapon_press and self._state_data.meleeing then
+		if self._camera_unit:base().custom_melee then
+			self:_start_action_melee(t, input)
+			return true
+		elseif managers.blackmarket:equipped_melee_weaponx2()
+		and self._state_data.meleeing
+		and not melee_tweak.large
+		and not self._ext_movement.m_akimbo
+		then
+			self._ext_movement.m_akimbo = true
+			self:_start_action_melee(t, input)
+			return true
+		else
+			self:_interupt_action_melee(t)
+			self._change_weapon_data = { selection_wanted = 2 }
+			self:_start_action_equip_weapon(t)
+			return true
+		end
+	end
+
 	if not action_wanted then return end
 	if melee_wep_btn and self._camera_unit:base().custom_melee then self:_interupt_action_melee(t) end
 	if action_forbidden then return end
 
-	if managers.blackmarket:equipped_melee_weaponx2() and melee_wep_btn and self._state_data.meleeing and not melee_tweak.large then self._ext_movement.m_akimbo = not self._ext_movement.m_akimbo end
+	if melee_wep_btn and managers.blackmarket:equipped_melee_weaponx2() and self._state_data.meleeing and not melee_tweak.large then
+		self._ext_movement.m_akimbo = not self._ext_movement.m_akimbo
+	end
 
 	self._unequip_weapon_expire_t = nil
 	self:_start_action_melee(t, input, input.btn_melee_press and not self._state_data.meleeing, self._camera_unit:base().custom_melee)
@@ -3022,6 +3336,7 @@ function PlayerStandard:_start_action_melee(t, input, instant, custom_wep)
 	self:_interupt_action_steelsight(t)
 	--self:_interupt_action_running(t)
 	self:_interupt_action_charging_weapon(t)
+	self._magdrop_t = nil
 
 	self._state_data.melee_charge_wanted = nil
 	self._state_data.meleeing = not instant --true
@@ -3043,9 +3358,8 @@ function PlayerStandard:_start_action_melee(t, input, instant, custom_wep)
 		self._camera_unit:anim_state_machine():set_global(self._state_data.melee_global_value, 0)
 	end
 	self._state_data.melee_global_value = (
-		melee_anims[self.nqr_offset]
 		--or "melee_wing"
-		or (attack_animdata and attack_animdata[1])
+		(attack_animdata and attack_animdata[1])
 		or melee_tweak.anim_global_param
 	)
 	self._camera_unit:anim_state_machine():set_global(self._state_data.melee_global_value, 1)
@@ -3071,6 +3385,10 @@ end
 function PlayerStandard:_do_action_melee(t, input, skip_damage, instant, custom_wep, attack_data)
 	self:_interupt_action_reload(t)
 	self:_interupt_action_steelsight(t)
+	self:_interupt_changing_weapon(t)
+	self:_interupt_weapon_toggling(t)
+	self:_interupt_action_running(t)
+	self._magdrop_t = nil
 
 	self._state_data.melee_charge_wanted = nil
 	self._state_data.melee_last_attack_data = nil
@@ -3150,8 +3468,8 @@ function PlayerStandard:_do_action_melee(t, input, skip_damage, instant, custom_
 
 		local animset_orig = (self._ext_movement.m_akimbo and melee_tweak_orig.twohanded and melee_tweak_orig.animset=="sword") and "knife" or melee_tweak_orig.animset
 		local animset = (self._ext_movement.m_akimbo and melee_tweak.twohanded and melee_tweak.animset=="sword") and "knife" or melee_tweak.animset
-		local animset_data_orig = not melee_anims[self.nqr_offset] and animset_orig and (m_animsets[animset_orig..(is_reversed and "_reversed" or "")] or m_animsets[animset_orig])
-		local animset_data = not melee_anims[self.nqr_offset] and animset and (m_animsets[animset..(is_reversed and "_reversed" or "")] or m_animsets[animset])
+		local animset_data_orig = animset_orig and (m_animsets[animset_orig..(is_reversed and "_reversed" or "")] or m_animsets[animset_orig])
+		local animset_data = animset and (m_animsets[animset..(is_reversed and "_reversed" or "")] or m_animsets[animset])
 		local attack_animdata_orig = animset_data_orig and animset_data_orig[attack_id]
 		local attack_animdata = animset_data and animset_data[attack_id]
 		--log(melee_tweak.animset)
@@ -3396,11 +3714,11 @@ function PlayerStandard:_calc_melee_hit_ray(t, sphere_cast_radius, melee_entry, 
 	local melee_entry = melee_entry or managers.blackmarket:equipped_melee_weapon()
 	local wep_base = self._equipped_unit:base()
 	local range = (
-		(melee_entry=="weapon" and wep_base:get_bayonet()) and (wep_base._length+(wep_base._current_stats.shouldered and 5 or 30))
+		(melee_entry=="weapon" and wep_base:get_bayonet()) and (wep_base._length+(wep_base._shouldered and 5 or 30))
 		or (melee_entry=="fists" and self._arms_length)
 		or (
 			self._arms_length + (
-				melee_entry=="weapon" and (wep_base._current_stats.shouldered and 5 or 1)
+				melee_entry=="weapon" and (wep_base._shouldered and 5 or 1)
 				or (attack_data and attack_data.swing_id==5 and 0)
 				or ((melee_td[melee_entry].stats.length or 1))
 			)
@@ -3504,11 +3822,11 @@ function PlayerStandard:_fire_melee_raycast(attack_data, sweep_data, just_check)
 	local melee_tweak = melee_td[melee_entry]
 	local wep_base = self._equipped_unit:base()
 	local range = (
-		(melee_entry=="weapon" and wep_base:get_bayonet()) and (wep_base._length+(wep_base._current_stats.shouldered and 5 or 30))
+		(melee_entry=="weapon" and wep_base:get_bayonet()) and (wep_base._length+(wep_base._shouldered and 5 or 30))
 		or (melee_entry=="fists" and self._arms_length)
 		or (
 			self._arms_length + (
-				melee_entry=="weapon" and (wep_base._current_stats.shouldered and 5 or 1)
+				melee_entry=="weapon" and (wep_base._shouldered and 5 or 1)
 				or (attack_data.swing_id==5 and 0)
 				or ((melee_td[melee_entry].stats.length or 1))
 			)
@@ -3702,8 +4020,8 @@ function PlayerStandard:_interupt_action_melee(t)
 	self:_play_melee_sound(self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon(), "hit_air", 1)
 	--self:_play_melee_sound(self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon(), "hit_air", self._melee_attack_var)
 	self._ext_camera:play_redirect(self:get_animation("equip"))
-	self._equipped_unit:base():tweak_data_anim_stop("unequip")
-	self._equipped_unit:base():tweak_data_anim_play("equip")
+	--self._equipped_unit:base():tweak_data_anim_stop("unequip")
+	--self._equipped_unit:base():tweak_data_anim_play("equip")
 	self._camera_unit:base():unspawn_melee_item()
 
 	if self._state_data.melee_charge_shake then
@@ -3785,8 +4103,10 @@ end
 function PlayerStandard:_start_action_jump(t, action_start_data)
 	if self._running and not self.RUN_AND_RELOAD and not self._equipped_unit:base():run_and_shoot_allowed() and not self:_is_meleeing() then
 		self:_interupt_action_reload(t)
-		self._ext_camera:play_redirect(self:get_animation("stop_running"), self._equipped_unit:base():exit_run_speed_multiplier())
-		self._ext_network:send("set_stance", 3, false, false)
+		if self._wall_equipped then
+			self._ext_camera:play_redirect(self:get_animation("stop_running"), self._equipped_unit:base():exit_run_speed_multiplier())
+			self._ext_network:send("set_stance", 3, false, false)
+		end
 	end
 
 	self:_interupt_action_running(t)
@@ -3871,6 +4191,13 @@ function PlayerStandard:_start_action_running(t)
 	if managers.player:get_player_rule("no_run") then return end
 	if not self._unit:movement():is_above_stamina_threshold() then return end
 
+	--if not self.RUN_AND_RELOAD then self:_interupt_action_reload(t) end
+	self:_interupt_action_reload(t)
+	self:_interupt_action_steelsight(t)
+	self:_interupt_action_ducking(t)
+	self:_interupt_weapon_toggling(t)
+	self._magdrop_t = nil
+
 	if (not self._state_data.shake_player_start_running or not self._ext_camera:shaker():is_playing(self._state_data.shake_player_start_running)) and managers.user:get_setting("use_headbob") then
 		self._state_data.shake_player_start_running = self._ext_camera:play_shaker("player_start_running", 0.75)
 	end
@@ -3881,24 +4208,22 @@ function PlayerStandard:_start_action_running(t)
 	self._start_running_t = t
 	self._play_stop_running_anim = nil
 
-	if not self:_is_reloading() or not self.RUN_AND_RELOAD then
-		if not self._equipped_unit:base():run_and_shoot_allowed() then
-			if self._wall_equipped and not self:_is_meleeing() then
-				if not self:_is_meleeing() then self._ext_camera:play_redirect(self:get_animation("start_running")) end
-				self._ext_network:send("set_stance", 2, false, false)
-			end
-		else
-			self._ext_camera:play_redirect(self:get_animation("idle"))
+	--if not self:_is_reloading() or not self.RUN_AND_RELOAD then
+	--	if not self._equipped_unit:base():run_and_shoot_allowed() then
+	if self._wall_equipped and not self:_is_meleeing() then
+		local wep_base = self._equipped_unit:base()
+		local wep_tweak = wep_base:weapon_tweak_data()
+
+		if not self:_is_meleeing() and not (wep_base.folding and not wep_base._shouldered) then
+			self._ext_camera:play_redirect(self:get_animation("start_running"))
 		end
-	end
 
-	if not self.RUN_AND_RELOAD then
-		self:_interupt_action_reload(t)
+		self._ext_network:send("set_stance", 2, false, false)
 	end
-
-	local wep_base = self._equipped_unit:base()
-	self:_interupt_action_steelsight(t)
-	self:_interupt_action_ducking(t)
+	--	else
+	--		self._ext_camera:play_redirect(self:get_animation("idle"))
+	--	end
+	--end
 end
 function PlayerStandard:_end_action_running(t)
 	if not self._end_running_expire_t then
@@ -3906,10 +4231,11 @@ function PlayerStandard:_end_action_running(t)
 		self._end_running_expire_t = t + 0.4 / speed_multiplier
 		local stop_running = not self._equipped_unit:base():run_and_shoot_allowed() and (not self.RUN_AND_RELOAD or not self:_is_reloading())
 
-		if stop_running and self._wall_equipped and not self:_is_meleeing() then
-			local wep_base = self._equipped_unit:base()
+		local wep_base = self._equipped_unit:base()
+		local wep_tweak = wep_base:weapon_tweak_data()
+		if stop_running and self._wall_equipped and not self:_is_meleeing() and not (wep_base.folding and not wep_base._shouldered) then
 			local eq_t, eq_tt, anim_spd = self:nqr_eq_speed()
-			self._ext_camera:play_redirect(self:get_animation("stop_running"), 1-(1-anim_spd)*(wep_base._current_stats.shouldered and 0.8 or 0.2))
+			self._ext_camera:play_redirect(self:get_animation("stop_running"), 1-(1-anim_spd)*(wep_base._shouldered and 0.8 or 0.2))
 			self._ext_network:send("set_stance", 3, false, false)
 			self._equip_weapon_expire_t = t + (eq_t*0.8)
 		end
@@ -4119,7 +4445,13 @@ function PlayerStandard:_determine_move_direction()
 	end
 
 	self._stick_move = self._controller:get_input_axis("move")
-	if mvector3.length(self._stick_move) < PlayerStandard.MOVEMENT_DEADZONE or self:_interacting() or self:_does_deploying_limit_movement() then
+	if mvector3.length(self._stick_move) < PlayerStandard.MOVEMENT_DEADZONE
+	or self:_interacting()
+	or (not self._movement_equipped and (
+		self._state_data.interact_redirect_t
+	))
+	or self:_does_deploying_limit_movement()
+	then
 		self._move_dir = nil
 		self._normal_move_dir = nil
 	else
@@ -4329,6 +4661,7 @@ end
 --NEW FUNCTION: MOVEMENT UNEQUIP
 function PlayerStandard:_check_movement_equipped(t)
 	if self:_interacting()
+	or self._state_data.interact_redirect_t
 	or self._state_data.melee_expire_t
 	or managers.player:current_state()=="driving"
 	then
@@ -4343,6 +4676,7 @@ function PlayerStandard:_check_movement_equipped(t)
 
 	local new_action = nil
 	local wep_base = self._equipped_unit:base()
+	local wep_tweak = wep_base:weapon_tweak_data()
 
 	local lying_moving = self._move_dir and self._state_data.lying
 	local ladder_with_primary = self._state_data.on_ladder and wep_base:selection_index()==2
@@ -4352,7 +4686,7 @@ function PlayerStandard:_check_movement_equipped(t)
 		if self._movement_equipped then
 			self._movement_equipped = nil
 			wep_base:tweak_data_anim_stop("fire")
-			wep_base:tweak_data_anim_stop("equip")
+			--wep_base:tweak_data_anim_stop("equip")
 			self._camera_unit:base():stop_shooting()
 			self:stop_shooting()
 			self:_check_stop_shooting()
@@ -4363,6 +4697,8 @@ function PlayerStandard:_check_movement_equipped(t)
 			self:_interupt_action_throw_projectile(t)
 			self:_interupt_action_throw_grenade(t)
 			self:_interupt_action_use_item(t)
+			self:_interupt_weapon_toggling(t)
+			self._magdrop_t = nil
 			self._ext_network:send("set_stance", 2, false, false)
 
 			if not (self._equip_weapon_expire_t0 or (self._unequip_weapon_expire_t and not self._unequip_weapon_expire_t0)) then
@@ -4387,22 +4723,25 @@ function PlayerStandard:_check_movement_equipped(t)
 	or self:_is_throwing_grenade()
 	or self:_is_throwing_projectile()
 	or not self._movement_equipped
+	or self._reequip_stock_expire_t
 	--or self._running
 	then
 		self._wall_equipped = true
 		self._wall_unequip_t = nil
 		self._wall_unequip = nil
 		self._running_enter_end_t = self:is_deploying() and self._running_enter_end_t or nil
-		self._running_exit_start_t = nil	
+		self._running_exit_start_t = nil
 		return
 	end
 
 	if self._wall_unequip_t and self._wall_unequip_t < t then self._wall_unequip_t = nil end
 
-	if self._wall_unequip or (self._state_data.on_ladder and self._move_dir) then
+	if self._wall_unequip or (self._state_data.on_ladder and self._move_dir)
+	or (wep_base.folding and not wep_base._shouldered and not self._reequip_gadget_expire_t and not self._reequip_stock_expire_t)
+	then
 		if self._wall_equipped and self._movement_equipped then
 			self._wall_equipped = nil
-			wep_base:tweak_data_anim_stop("equip")
+			--wep_base:tweak_data_anim_stop("equip")
 			self._camera_unit:base():stop_shooting()
 			self:stop_shooting()
 			self:_check_stop_shooting()
@@ -4410,16 +4749,17 @@ function PlayerStandard:_check_movement_equipped(t)
 			self:_interupt_action_steelsight(t)
 			self:_interupt_action_charging_weapon(t)
 			self:_interupt_action_use_item(t)
+			self._magdrop_t = nil
 			self._ext_network:send("set_stance", 2, false, false)
 
 			self:_play_running_enter_anim(t, 2)
 		end
 	else
-		if not self._wall_equipped then
+		if not self._wall_equipped and not self._reequip_gadget_expire_t and not self._reequip_stock_expire_t then
 			local eq_t, eq_tt, anim_spd = self:nqr_eq_speed()
 			self._wall_equipped = true
 			self._wall_unequip_t = t + (eq_t*0.8)
-			self:_play_running_exit_anim(t, 1-(1-anim_spd)*(wep_base._current_stats.shouldered and 0.8 or 0.2))
+			self:_play_running_exit_anim(t, 1-(1-anim_spd)*(wep_base._shouldered and 0.8 or 0.2))
 			self._ext_network:send("set_stance", 3, false, false)
 		end
 	end
@@ -4467,6 +4807,9 @@ function PlayerStandard:_start_action_ducking(t, cooldown)
 
 	self:_interupt_action_running(t)
 
+	self._ext_camera:play_shaker("player_land", -0.1)
+	self._ext_camera:play_shaker("player_throw_bag", -0.05)
+
 	self._state_data.ducking = true
 
 	self._state_data.getup_t = t + (cooldown or 0.2)*self:_armor_penalty_mul()
@@ -4510,6 +4853,9 @@ function PlayerStandard:_end_action_ducking(t, skip_can_stand_check)
 		return
 	end
 	self._unit:movement():subtract_stamina(tweak_data.player.movement_state.stamina.JUMP_STAMINA_DRAIN * 0.5 / managers.player:body_armor_value("stamina"))
+
+	self._ext_camera:play_shaker("player_land", 0.2)
+	self._ext_camera:play_shaker("player_throw_bag", 0.1)
 
 	self._state_data.ducking = false
 
@@ -4561,6 +4907,9 @@ end
 function PlayerStandard:_armor_penalty_mul(param)
 	return 1 + ( 1 - managers.player:body_armor_value(param or "stamina", nil, 1) )
 end
+
+
+
 --NQVM, LAYING STANCE POS
 function PlayerStandard:_stance_entered(unequipped)
 	local wep_base = self._equipped_unit:base()
@@ -4584,18 +4933,42 @@ function PlayerStandard:_stance_entered(unequipped)
 
 	local stances = (self:_is_meleeing() or self:_is_throwing_projectile()) and tweak_data.player.stances.default or tweak_data.player.stances[stance_id] or tweak_data.player.stances.default
 	local misc_attribs = deep_clone(stances.steelsight) --(not self:_is_using_bipod() or self:_is_throwing_projectile() or stances.bipod) and (self._state_data.in_steelsight and stances.steelsight or self._state_data.ducking and stances.crouched or stances.standard)
-	local stock = wep_base._current_stats.shouldered
+	local stock = wep_base._shouldered
+	local stock_diff = (wep_base._stock_diff or 0) * 2.54
+	local stock_height = wep_base._stock_height or 0
+	local stock_cheek = wep_base._stock_cheek or 0
 	local smol = wep_base:selection_index()==1 --(wep_base:is_category("pistol") or wep_base:is_category("revolver") or wep_base:is_category("machine_pistol"))
 	local sightheight_mod = (wep_factory.sightheight_mod or 0)
 	local nqr_stancemod = not in_steelsight and wep_tweak.stancemod or { trn = Vector3(0, 0, 0), rot = Vector3(0, 0, 0) }
 
-	local trn_x = in_steelsight and 0 or (stock and 6 or 3)
+	local trn_x = (in_steelsight or wep_base.AKIMBO) and 0 or (stock and 6 or 3)
 	local trn_y = in_steelsight and (stock and -2 or (smol and 10 or 6)) or (ducking and (stock and -2 or 1) or (stock and 0 or 4))
+	trn_y = trn_y - (stock and stock_diff or 0) + (not stock and wep_base._lor or 0)
+	--log("trn_y", trn_y)
 	local trn_z = in_steelsight and 0 or (ducking and (stock and 0 or -1) or (stock and -1 or -2)) --self._state_data.in_steelsight and 0 or self._state_data.ducking and (stock and -2 or -3) or (stock and -3 or -4)
-	if wep_base.AKIMBO then trn_x = 0 end
+	trn_z = trn_z - (stock and stock_height or 0)
+	--managers.mission._fading_debug_output:script().log(tostring(trn_y), Color.white)
+
 	local z_ads = stances.steelsight.shoulders.translation.z + sightheight_mod + stance_mod2.translation.z
-	local z_hip = stances.standard.shoulders.translation.z + trn_z
-	--z_ads = (z_ads-z_hip)>6 and z_ads or math.min(z_ads, z_hip - trn_z + 3)
+	local x_ads = stance_mod2.translation.x
+
+	local z_hip = stances.standard.shoulders.translation.z
+	local armpit_hold = (z_ads-z_hip)>8
+	z_hip = (not stock and not armpit_hold and (stances.steelsight.shoulders.translation.z - 3) or z_hip) + trn_z
+
+	--z_ads = stock and (armpit_hold and z_ads or (math.min(z_ads, z_hip - trn_z + 3))) or z_ads
+	local sight_to_stock = 3 - ((z_ads + x_ads) - (z_hip - trn_z) + stock_cheek)
+	local cheekweld_z = 3.5 - stock_cheek
+	local saved_z_ads = z_ads
+	--[[z_ads = stock and (
+		armpit_hold and z_ads
+		or ( ((z_ads + x_ads)<(z_hip - trn_z + cheekweld_z)) and z_ads or (z_hip - trn_z + cheekweld_z) )
+	) or z_ads]]
+	z_ads = z_ads + (in_steelsight and stock and not armpit_hold and math.min(0, sight_to_stock) or 0)
+	--self._cheekweld = (in_steelsight and stock and ((z_hip - trn_z + cheekweld_z) - saved_z_ads)) or nil
+	self._cheekweld = (in_steelsight and stock) and sight_to_stock or nil
+	wep_base._cheekweld = self._cheekweld
+	log(self._cheekweld)
 
 	misc_attribs.shoulders.translation = deep_clone(stances.steelsight.shoulders.translation) + Vector3(trn_x, trn_y, trn_z) + nqr_stancemod.trn -- + nqr_pos
 	misc_attribs.shoulders.translation = Vector3(
@@ -4603,6 +4976,7 @@ function PlayerStandard:_stance_entered(unequipped)
 		misc_attribs.shoulders.translation.y + stance_mod2.translation.y,
 		in_steelsight and z_ads or z_hip
 	)
+	--misc_attribs.shoulders.translation = Vector3(misc_attribs.shoulders.translation.x, 0, misc_attribs.shoulders.translation.z)
 
 	local nqr_rot = in_steelsight and math.rot_to_vec(stance_mod2.rotation) or ducking and Vector3(0, 0, stock and -2 or -6) or Vector3(0, 0, stock and -4 or -8)
 	if wep_base.AKIMBO then nqr_rot = Vector3(0, 0, 0) end
@@ -4636,7 +5010,7 @@ function PlayerStandard:_stance_entered(unequipped)
 	local rot_res = Vector3(rot_a1, misc_attribs.shoulders.translation.y, rot_b1)
 	if math.abs(math.rot_to_vec(stance_mod2.rotation).z)>0 then misc_attribs.shoulders.translation = rot_res end
 
-	local overshot = math.max(0.5, ((ducking and 3 or 1) + (wep_base._current_stats.weight * (stock and 0.5 or 1) * (smol and 1.2 or 1) * 0.4)) - 3)
+	local overshot = math.max(0.5, ((ducking and 3 or 1) + (wep_base._current_stats.weight * (stock and 0.75 or 1) * 0.4)) - 3)
 	if self:_is_meleeing() then
 		local melee_entry = self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon()
 		misc_attribs.shoulders.translation = Vector3(0,-8,-1)
@@ -4653,6 +5027,8 @@ function PlayerStandard:_stance_entered(unequipped)
 	self._camera_unit:base():clbk_stance_entered(misc_attribs.shoulders, head_stance, misc_attribs.vel_overshot, new_fov, misc_attribs.shakers, stance_mod, duration_multiplier, duration, head_duration_multiplier, head_duration)
 	managers.menu:set_mouse_sensitivity(self:in_steelsight())
 end
+
+
 
 --ADS CHECK: SECONDS SIGHT RESET, INTERUPT SHOTGUN RELOAD
 function PlayerStandard:_check_action_steelsight(t, input)
@@ -4749,32 +5125,13 @@ function PlayerStandard:_start_action_steelsight(t, gadget_state)
 		end
 	end
 
-	if not self._movement_equipped then return end
-
-	if wep_base:is_category("revolver")
-	and not wep_base.AKIMBO
-	and not wep_base.delayed_t1
-	and not wep_base.r_offset
-	and not wep_tweak.dao
-	and not self._cock_t
-	then
-		self:_interupt_action_running(t)
-		self._cock_t = t + 0.2
-		self:set_animation_weapon_hold("model3")
-		wep_base:tweak_data_anim_play("fire", (wep_tweak.bolt_speed or 1)*0.4, wep_tweak.sao and 0.035 or nil)
-		self._ext_camera:play_redirect(self:get_animation("recoil"), 0.7, 0.035)
-		if wep_tweak.sao then
-			self._steelsight_wanted = false
-			return
-		end
-	end
+	if not self._movement_equipped or not self._wall_equipped then return end
 
 	if self:_changing_weapon()
 	or self:_interacting()
 	or self:_is_meleeing()
 	or self._use_item_expire_t
 	or self:_is_throwing_projectile()
-	or self._reequip_gadget_expire_t
 	or self._equip_weapon_expire_t
 	or self:_on_zipline()
 	or self._wall_unequip_t
@@ -4801,15 +5158,41 @@ function PlayerStandard:_start_action_steelsight(t, gadget_state)
 	and not self._state_data.reload_exit_expire_t
 	then
 		self:_interupt_action_reload(t)
+
 		self._ext_camera:play_redirect(self:get_animation("idle"))
-		wep_base:tweak_data_anim_stop("reload")
-		wep_base:tweak_data_anim_stop("reload_not_empty")
-		wep_base:tweak_data_anim_stop("reload_exit")
+
+		self:_interupt_weapon_toggling(t)
+		if self._reequip_stock_expire_t then
+			self._steelsight_wanted = true
+			return
+		end
+
+		--wep_base:tweak_data_anim_stop("reload")
+		--wep_base:tweak_data_anim_stop("reload_not_empty")
+		--wep_base:tweak_data_anim_stop("reload_exit")
 	end
 
 	if (self._state_data.on_ladder and wep_base:selection_index()==2)
 	or wep_tweak.reverse_rise
 	then self._steelsight_wanted = false return end
+
+	if wep_base:is_category("revolver")
+	and not wep_base.AKIMBO
+	and not wep_base.delayed_t1
+	and not wep_base.r_offset
+	and not wep_tweak.dao
+	and not self._cock_t
+	then
+		self:_interupt_action_running(t)
+		self._cock_t = t + 0.2
+		self:set_animation_weapon_hold("model3")
+		wep_base:tweak_data_anim_play("fire", (wep_tweak.bolt_speed or 1)*0.4, wep_tweak.sao and 0.035 or nil)
+		self._ext_camera:play_redirect(self:get_animation("recoil"), 0.7, 0.035)
+		if wep_tweak.sao then
+			self._steelsight_wanted = false
+			return
+		end
+	end
 
 	self._steelsight_wanted = false
 	self._state_data.in_steelsight = true
@@ -4862,12 +5245,19 @@ function PlayerStandard:_end_action_steelsight(t)
 
 	self._ext_network:send("set_stance", 3, false, false)
 end
+function PlayerStandard:_interupt_action_steelsight(t)
+	self._steelsight_wanted = false
+
+	if self._state_data.in_steelsight then
+		self:_end_action_steelsight(t)
+	end
+end
 --GET ADS MOD
-function PlayerStandard:in_steelsight()
+function PlayerStandard:in_steelsight(get_ads_mod)
 	if not (alive(self._equipped_unit) and self._equipped_unit:base()) then return end
 	local wep_base = self._equipped_unit:base()
 	local wep_tweak = wep_base:weapon_tweak_data()
-	local ads_mod = wep_base:_ads_mod()
+	local ads_mod = get_ads_mod and wep_base:_ads_mod() or 0
 
 	return self._state_data.in_steelsight and ads_mod
 end
@@ -4882,6 +5272,9 @@ end
 
 
 
+function PlayerStandard:_interacting()
+	return self._interact_expire_t ~= nil
+end
 function PlayerStandard:_check_action_interact(t, input)
 	local keyboard = self._controller.TYPE == "pc" or managers.controller:get_default_wrapper_type() == "pc"
 	local pressed, released, holding = nil
@@ -5032,19 +5425,25 @@ function PlayerStandard:_play_interact_redirect(t, hold_melee)
 	self._camera_unit:base().interact_redirect_t = self._state_data.interact_redirect_t
 
 	self._ext_camera:play_redirect(self:get_animation("use"))
+
+	self._ext_camera:play_shaker("player_throw_bag", 0.1)
 end
 function PlayerStandard:_start_action_interact(t, input, timer, interact_object)
 	self:_interupt_action_reload(t)
 	self:_interupt_action_steelsight(t)
 	self:_interupt_action_running(t)
 	self:_interupt_action_charging_weapon(t)
+	self:_interupt_weapon_toggling(t)
 	self._running_enter_end_t = nil
 	self._running_exit_start_t = nil
 
 	self._interact_orig_timer = timer
+	local wep_base = self._equipped_unit:base()
 	local eq_t, eq_tt, anim_spd = self:nqr_eq_speed(true)
 	local final_timer = timer
-	final_timer = managers.modifiers:modify_value("PlayerStandard:OnStartInteraction", final_timer, interact_object) + (self:_is_meleeing() and 0 or (self._equip_weapon_expire_t0 and 0 or (eq_t + eq_tt))) --todo melee_unequip
+	final_timer = managers.modifiers:modify_value("PlayerStandard:OnStartInteraction", final_timer, interact_object) + (
+		self:_is_meleeing() and 0 or (self._equip_weapon_expire_t0 and 0 or (eq_t + eq_tt + ((wep_base:selection_index()==1 and wep_base._shouldered) and 0.5 or 0)))
+	) --todo melee_unequip
 	self._interact_expire_t = final_timer
 	local start_timer = 0
 	self._interact_params = {
@@ -5092,10 +5491,17 @@ function PlayerStandard:_interupt_action_interact(t, input, complete)
 		self._unit:network():send("sync_interaction_anim", false, "")
 
 		if not self._movement_equipped then return end
+
 		if self:_is_meleeing() then
 			self:_start_action_melee(t, input, nil, self._camera_unit:base().custom_melee)
 			return
 		end
+
+		if self._reequip_stock_expire_t then
+			self:_interupt_weapon_toggling(t)
+			return
+		end
+
 		if self._unequip_weapon_expire_t then
 			self:_start_action_equip_weapon0(t)
 		else
@@ -5328,4 +5734,30 @@ function PlayerStandard:_interupt_changing_weapon()
 	self._equip_weapon_expire_t = nil
 	self._unequip_weapon_expire_t0 = nil
 	self._unequip_weapon_expire_t = nil
+
+	self._reequip_gadget_expire_t = nil
+	self._reequip_stock_expire_t = nil
+	self._do_the_gadget = nil
+	self._do_the_stock = nil
+end
+
+function PlayerStandard:_interupt_weapon_toggling(t)
+	local wep_base = self._equipped_unit:base()
+
+	if self._reequip_stock_expire_t then
+		self._ext_camera:play_redirect(self:get_animation("stop_running"), wep_base._shouldered and 0.9 or 1.3)
+		self._equip_weapon_expire_t = t + (wep_base._shouldered and 0.5 or 0.3)
+	end
+
+	self._reequip_gadget_expire_t = nil
+	self._do_the_gadget = nil
+	self._reequip_stock_expire_t = nil
+	self._do_the_stock = nil
+	self._schedule_unequip = nil
+
+	wep_base:tweak_data_anim_stop("equip")
+	wep_base:tweak_data_anim_stop("unequip")
+	if wep_base.folding and not wep_base._shouldered then
+		wep_base:tweak_data_anim_play(wep_base.folding[4] or "equip", 0, wep_base.folding[5] or 0.1, true)
+	end
 end

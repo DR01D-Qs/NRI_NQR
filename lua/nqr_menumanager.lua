@@ -425,76 +425,6 @@ end
 
 MenuCustomizeGadgetInitiator = MenuCustomizeGadgetInitiator or class(MenuCrimeNetSpecialInitiator)
 local padding = 10
---[[function MenuNodeCustomizeGadgetGui:setup(node)
-	local l_hue = node:item("laser_hue")
-	local l_sat = node:item("laser_sat")
-	local l_val = node:item("laser_val")
-	local f_hue = node:item("flashlight_hue")
-	local f_sat = node:item("flashlight_sat")
-	local f_val = node:item("flashlight_val")
-	local data = node:parameters().menu_component_data
-	local part_id = data.name
-	local colors = managers.blackmarket:get_part_custom_colors(data.category, data.slot, data.name)
-
-	if colors.laser and l_hue and l_sat and l_val then
-		local h, s, v = rgb_to_hsv(colors.laser.r, colors.laser.g, colors.laser.b)
-
-		l_hue:set_value(h)
-		l_sat:set_value(s)
-		l_val:set_value(v)
-	end
-
-	if colors.flashlight and f_hue and f_sat and f_val then
-		local h, s, v = rgb_to_hsv(colors.flashlight.r, colors.flashlight.g, colors.flashlight.b)
-
-		f_hue:set_value(h)
-		f_sat:set_value(s)
-		f_val:set_value(v)
-	end
-
-	self:update_node_colors()
-end
-function MenuNodeCustomizeGadgetGui:update_node_colors(node)
-	node = node or self.node
-
-	if not node then
-		return
-	end
-
-	local colors = {}
-
-	if alive(self._laser_color) then
-		local l_hue = node:item("laser_hue")
-		local l_sat = node:item("laser_sat")
-		local l_val = node:item("laser_val")
-
-		if l_hue and l_sat and l_val then
-			local r, g, b = CoreMath.hsv_to_rgb(l_hue:value(), l_sat:value(), l_val:value())
-			local col = Color(r, g, b)
-
-			self._laser_color:set_color(col)
-
-			colors.laser = col
-		end
-	end
-
-	if alive(self._flashlight_color) then
-		local f_hue = node:item("flashlight_hue")
-		local f_sat = node:item("flashlight_sat")
-		local f_val = node:item("flashlight_val")
-
-		if f_hue and f_sat and f_val then
-			local r, g, b = CoreMath.hsv_to_rgb(f_hue:value(), f_sat:value(), f_val:value())
-			local col = Color(r, g, b)
-
-			self._flashlight_color:set_color(col)
-
-			colors.flashlight = col
-		end
-	end
-
-	return colors
-end]]
 function MenuNodeCustomizeGadgetGui:_setup_item_panel(safe_rect, res)
 	MenuNodeCustomizeGadgetGui.super._setup_item_panel(self, safe_rect, res)
 	self.item_panel:set_w(safe_rect.width * (1 - self._align_line_proportions))
@@ -533,56 +463,141 @@ function MenuNodeCustomizeGadgetGui:_setup_item_panel(safe_rect, res)
 	self.box_panel:set_layer(151)
 
 	local data = self.node:parameters().menu_component_data
+	local slot = data.slot
+	local category = data.category
+	local wep_crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
 	local part_id = data.name
 	local mod_td = tweak_data.weapon.factory.parts[part_id]
-	local show_laser = mod_td.sub_type == "laser"
-	local show_flashlight = mod_td.sub_type == "flashlight"
+	local mod_td = managers.weapon_factory:get_part_data_by_part_id_from_weapon(part_id, wep_crafted.factory_id, wep_crafted.blueprint)
 
-	if mod_td.adds then
-		for _, part_id in ipairs(mod_td.adds) do
-			local sub_type = tweak_data.weapon.factory.parts[part_id].sub_type
-			show_laser = sub_type == "laser" or show_laser
-			show_flashlight = sub_type == "flashlight" or show_flashlight
+	if mod_td.type=="gadget" then
+		local show_laser = mod_td.sub_type == "laser"
+		local show_flashlight = mod_td.sub_type == "flashlight"
+
+		if mod_td.adds then
+			for _, part_id in ipairs(mod_td.adds) do
+				local sub_type = tweak_data.weapon.factory.parts[part_id].sub_type
+				show_laser = sub_type == "laser" or show_laser
+				show_flashlight = sub_type == "flashlight" or show_flashlight
+			end
 		end
-	end
 
-	local next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 3
+		local next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 3
 
-	if show_flashlight then
-		self._flashlight_panel = self.box_panel:panel({
-			h = 32,
-			layer = 10,
-			x = padding,
-			y = next_panel_h,
-			w = self.box_panel:w() - padding * 2
-		})
+		if show_flashlight then
+			self._flashlight_panel = self.box_panel:panel({
+				h = 32,
+				layer = 10,
+				x = padding,
+				y = next_panel_h,
+				w = self.box_panel:w() - padding * 2
+			})
 
-		self:_rec_round_object(self._flashlight_panel)
+			self:_rec_round_object(self._flashlight_panel)
 
-		self._flashlight_color = self._flashlight_panel:rect({
-			alpha = 0.8,
-			blend_mode = "add",
-			color = Color.red
-		})
-		next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 6 + 64
-	end
+			self._flashlight_color = self._flashlight_panel:rect({
+				alpha = 0.8,
+				blend_mode = "add",
+				color = Color.red
+			})
+			next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 6 + 64
+		end
 
-	if show_laser then
-		self._laser_panel = self.box_panel:panel({
-			h = 32,
-			layer = 10,
-			x = padding,
-			y = next_panel_h,
-			w = self.box_panel:w() - padding * 2
-		})
+		if show_laser then
+			self._laser_panel = self.box_panel:panel({
+				h = 32,
+				layer = 10,
+				x = padding,
+				y = next_panel_h,
+				w = self.box_panel:w() - padding * 2
+			})
 
-		self:_rec_round_object(self._laser_panel)
+			self:_rec_round_object(self._laser_panel)
 
-		self._laser_color = self._laser_panel:rect({
-			alpha = 0.8,
-			blend_mode = "add",
-			color = Color.blue
-		})
+			self._laser_color = self._laser_panel:rect({
+				alpha = 0.8,
+				blend_mode = "add",
+				color = Color.blue
+			})
+		end
+	elseif mod_td.stock_data then
+		local show_fold = mod_td.stock_data.move or mod_td.stock_data.objects
+		local show_length = mod_td.stock_data.length
+		local show_height = mod_td.stock_data.height
+		local show_cheek = mod_td.stock_data.cheek
+
+		local next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 3
+
+		if show_fold then
+			self._flashlight_panel = self.box_panel:panel({
+				h = 32,
+				layer = 10,
+				x = padding,
+				y = next_panel_h,
+				w = self.box_panel:w() - padding * 2
+			})
+			self:_rec_round_object(self._flashlight_panel)
+
+			self._flashlight_color = self._flashlight_panel:rect({
+				alpha = 0,
+				blend_mode = "add",
+				color = Color.red
+			})
+			next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 6 + 64
+		end
+
+		if show_length then
+			self._laser_panel = self.box_panel:panel({
+				h = 32,
+				layer = 10,
+				x = padding,
+				y = next_panel_h,
+				w = self.box_panel:w() - padding * 2
+			})
+			self:_rec_round_object(self._laser_panel)
+
+			self._laser_color = self._laser_panel:rect({
+				alpha = 0,
+				blend_mode = "add",
+				color = Color.blue
+			})
+			next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 6 + 64
+		end
+
+		if show_height then
+			self._height_panel = self.box_panel:panel({
+				h = 32,
+				layer = 10,
+				x = padding,
+				y = next_panel_h,
+				w = self.box_panel:w() - padding * 2
+			})
+			self:_rec_round_object(self._height_panel)
+
+			self._height_color = self._height_panel:rect({
+				alpha = 0,
+				blend_mode = "add",
+				color = Color.blue
+			})
+			next_panel_h = padding + 2 + (tweak_data.menu.pd2_small_font_size + 1) * 6 + 64
+		end
+
+		if show_cheek then
+			self._cheek_panel = self.box_panel:panel({
+				h = 32,
+				layer = 10,
+				x = padding,
+				y = next_panel_h,
+				w = self.box_panel:w() - padding * 2
+			})
+			self:_rec_round_object(self._cheek_panel)
+
+			self._cheek_color = self._cheek_panel:rect({
+				alpha = 0,
+				blend_mode = "add",
+				color = Color.blue
+			})
+		end
 	end
 
 	self:update_node_colors()
@@ -620,12 +635,19 @@ function MenuCustomizeGadgetInitiator:create_choice(node, params)
 	local data_node = {
 		type = "MenuItemMultiChoice",
 	}
-	for i=1, params.options do
-		table.insert(data_node, {
-			_meta = "option",
-			text_id = "menu_cs_tier_"..i,
-			value = tonumber(string.format("%.1f", i*params.mul+params.offset)),
-		})
+	if type(params.options)=="table" then
+		for i, k in pairs(params.options) do
+			table.insert(data_node, k)
+		end
+	else
+		for i=1+(params.start_step or 0), params.options+(params.start_step or 0) do
+			table.insert(data_node, {
+				_meta = "option",
+				text_id = i,
+				localize = false,
+				value = tonumber(string.format("%.1f", i*params.mul+params.offset)),
+			})
+		end
 	end
 	local new_item = node:create_item(data_node, params)
 
@@ -637,188 +659,361 @@ function MenuCustomizeGadgetInitiator:create_choice(node, params)
 
 	return new_item
 end
+
 function MenuCustomizeGadgetInitiator:setup_node(node, data)
+	log("setup_node")
 	node:clean_items()
 
 	data = data or node:parameters().menu_component_data
-	local part_id = data.name
 	local slot = data.slot
 	local category = data.category
-	local mod_td = tweak_data.weapon.factory.parts[part_id]
-	local show_laser = mod_td.sub_type == "laser"
-	local show_flashlight = mod_td.sub_type == "flashlight"
-
-	if mod_td.adds then
-		for _, part_id in ipairs(mod_td.adds) do
-			local sub_type = tweak_data.weapon.factory.parts[part_id].sub_type
-			show_laser = sub_type == "laser" or show_laser
-			show_flashlight = sub_type == "flashlight" or show_flashlight
-		end
-	end
-
-	local colors = managers.blackmarket:get_part_custom_colors(data.category, data.slot, data.name)
-	local gadget_power = mod_td and mod_td.stats and mod_td.stats.gadget_power and mod_td.stats.gadget_power
-
-	if not node:item("divider_end") then
-		if show_flashlight then
-			self:create_slider(node, {
-				max = 360,
-				name = "flashlight_hue",
-				min = 0,
-				callback = "set_gadget_flashlight_hue",
-				step = 5,
-				text_id = "bm_menu_flashlight_hue",
-				show_value = true
-			})
-			self:create_slider(node, {
-				min = 0,
-				name = "flashlight_sat",
-				max = 1,
-				callback = "set_gadget_flashlight_sat",
-				step = 0.02,
-				text_id = "bm_menu_flashlight_sat",
-				default_value = 1,
-				show_value = true
-			})
-			--[[self:create_slider(node, {
-				min = 0,
-				name = "flashlight_val",
-				max = 1,
-				callback = "set_gadget_flashlight_val",
-				step = 0.02,
-				text_id = "bm_menu_flashlight_val",
-				default_value = 1,
-				show_value = true
-			})]]
-			local mul = 0.4
-			local offset = 0.2
-			self:create_choice(node, {
-				name = "flashlight_val",
-				options = gadget_power.flashlight or 1,
-				callback = "set_gadget_flashlight_val",
-				text_id = "bm_gadget_power_flashlight",
-				mul = mul,
-				offset = offset,
-				default_value = tonumber(string.format("%.1f", (gadget_power.flashlight or 1)*mul+offset)), --gotta do it this stupid way cuz of the float-point precision bs
-			})
-
-			self:create_divider(node, "flashlight_divider", nil, 64)
-		end
-
-		if show_laser then
-			self:create_slider(node, {
-				max = 360,
-				name = "laser_hue",
-				min = 0,
-				callback = "set_gadget_laser_hue",
-				step = 5,
-				text_id = "bm_menu_laser_hue",
-				show_value = true
-			})
-			self:create_slider(node, {
-				min = 0,
-				name = "laser_sat",
-				max = 1,
-				callback = "set_gadget_laser_sat",
-				step = 0.02,
-				text_id = "bm_menu_laser_sat",
-				default_value = 1,
-				show_value = true
-			})
-			--[[self:create_slider(node, {
-				name = "laser_val",
-				max = gadget_power.laser or 0.5, --1
-				callback = "set_gadget_laser_val",
-				step = 0.25, --0.02
-				text_id = "bm_menu_laser_val",
-				default_value = 1,
-				show_value = true,
-				min = gadget_power.laser==1 and 0 or 0.5, --tweak_data.custom_colors.defaults.laser_alpha
-			})]]
-			local mul = 0.3
-			local offset = 0
-			self:create_choice(node, {
-				name = "laser_val",
-				options = gadget_power.laser or 1,
-				callback = "set_gadget_laser_val",
-				text_id = "bm_gadget_power_laser",
-				mul = mul,
-				offset = offset,
-				default_value = tonumber(string.format("%.1f", (gadget_power.laser or 1)*mul+offset)), --gotta do it this stupid way cuz of the float-point precision bs
-			})
-
-			self:create_divider(node, "laser_divider", nil, 64)
-		end
-	end
-
-	local enabled = false
-	local params = {
-		callback = "set_gadget_customize_params",
-		name = "confirm",
-		text_id = "dialog_apply",
-		align = "right",
-		enabled = enabled,
-		disabled_color = tweak_data.screen_colors.important_1
-	}
-	local data_node = {}
-	local new_item = node:create_item(data_node, params)
-
-	node:add_item(new_item)
-
-	local params = {
-		last_item = "true",
-		name = "back",
-		text_id = "dialog_cancel",
-		align = "right",
-		previous_node = "true"
-	}
-	local data_node = {}
-	local new_item = node:create_item(data_node, params)
-
-	node:add_item(new_item)
-
-	if show_flashlight then
-		node:set_default_item_name("flashlight_hue")
-		node:select_item("flashlight_hue")
-	elseif show_laser then
-		node:set_default_item_name("laser_hue")
-		node:select_item("laser_hue")
-	end
-
-	node:parameters().menu_component_data = data
-	node:parameters().set_blackmarket_enabled = false
-	local l_hue = node:item("laser_hue")
-	local l_sat = node:item("laser_sat")
-	local l_val = node:item("laser_val")
-	local f_hue = node:item("flashlight_hue")
-	local f_sat = node:item("flashlight_sat")
-	local f_val = node:item("flashlight_val")
 	local part_id = data.name
+	local wep_crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
+	local wep_id = wep_crafted.weapon_id
+	local wep_tweak = tweak_data.weapon[wep_id]
+	local wep_selectindex = wep_tweak and wep_tweak.use_data.selection_index
+	local mod_td = tweak_data.weapon.factory.parts[part_id]
+	local mod_td = managers.weapon_factory:get_part_data_by_part_id_from_weapon(part_id, wep_crafted.factory_id, wep_crafted.blueprint)
 
-	if colors and colors.laser and l_hue and l_sat and l_val then
-		local h, s, v = rgb_to_hsv(colors.laser.r, colors.laser.g, colors.laser.b)
-		v = math.floor(v * 100 + 0.5) * 0.01
+	if mod_td.type=="gadget" then
+		local show_laser = mod_td.sub_type == "laser"
+		local show_flashlight = mod_td.sub_type == "flashlight"
 
-		l_hue:set_value(h)
-		l_sat:set_value(s)
-		l_val:set_value(v)
+		if mod_td.adds then
+			for _, part_id in ipairs(mod_td.adds) do
+				local sub_type = tweak_data.weapon.factory.parts[part_id].sub_type
+				show_laser = sub_type == "laser" or show_laser
+				show_flashlight = sub_type == "flashlight" or show_flashlight
+			end
+		end
 
-		l_sat._enabled = false
-		if gadget_power.laser==1 then l_val._enabled = false end
+		local colors = managers.blackmarket:get_part_custom_colors(data.category, data.slot, data.name)
+		local gadget_power = mod_td and mod_td.stats and mod_td.stats.gadget_power and mod_td.stats.gadget_power
+
+		if not node:item("divider_end") then
+			if show_flashlight then
+				self:create_slider(node, {
+					max = 360,
+					name = "flashlight_hue",
+					min = 0,
+					callback = "set_gadget_flashlight_hue",
+					step = 5,
+					text_id = "bm_menu_flashlight_hue",
+					show_value = true,
+				})
+				self:create_slider(node, {
+					min = 0,
+					name = "flashlight_sat",
+					max = 1,
+					callback = "set_gadget_flashlight_sat",
+					step = 0.02,
+					text_id = "bm_menu_flashlight_sat",
+					default_value = 1,
+					show_value = true,
+				})
+				--[[self:create_slider(node, {
+					min = 0,
+					name = "flashlight_val",
+					max = 1,
+					callback = "set_gadget_flashlight_val",
+					step = 0.02,
+					text_id = "bm_menu_flashlight_val",
+					default_value = 1,
+					show_value = true,
+				})]]
+				local mul = 0.4
+				local offset = 0.2
+				self:create_choice(node, {
+					name = "flashlight_val",
+					options = gadget_power.flashlight or 1,
+					callback = "set_gadget_flashlight_val",
+					text_id = "bm_gadget_power_flashlight",
+					mul = mul,
+					offset = offset,
+					default_value = tonumber(string.format("%.1f", (gadget_power.flashlight or 1)*mul+offset)), --gotta do it this stupid way cuz of the float-point precision bs
+				})
+
+				self:create_divider(node, "flashlight_divider", nil, 64)
+			end
+
+			if show_laser then
+				self:create_slider(node, {
+					max = 360,
+					name = "laser_hue",
+					min = 0,
+					callback = "set_gadget_laser_hue",
+					step = 5,
+					text_id = "bm_menu_laser_hue",
+					show_value = true
+				})
+				self:create_slider(node, {
+					min = 0,
+					name = "laser_sat",
+					max = 1,
+					callback = "set_gadget_laser_sat",
+					step = 0,
+					text_id = "bm_menu_laser_sat",
+					default_value = 1,
+					show_value = true
+				})
+				--[[self:create_slider(node, {
+					name = "laser_val",
+					max = gadget_power.laser or 0.5, --1
+					callback = "set_gadget_laser_val",
+					step = 0.25, --0.02
+					text_id = "bm_menu_laser_val",
+					default_value = 1,
+					show_value = true,
+					min = gadget_power.laser==1 and 0 or 0.5, --tweak_data.custom_colors.defaults.laser_alpha
+				})]]
+				local mul = 0.3
+				local offset = 0
+				self:create_choice(node, {
+					name = "laser_val",
+					options = gadget_power.laser or 1,
+					callback = "set_gadget_laser_val",
+					text_id = "bm_gadget_power_laser",
+					mul = mul,
+					offset = offset,
+					default_value = tonumber(string.format("%.1f", (gadget_power.laser or 1)*mul+offset)), --gotta do it this stupid way cuz of the float-point precision bs
+				})
+
+				self:create_divider(node, "laser_divider", nil, 64)
+			end
+		end
+
+		local enabled = false
+		local params = {
+			callback = "set_gadget_customize_params",
+			name = "confirm",
+			text_id = "dialog_apply",
+			align = "right",
+			enabled = enabled,
+			disabled_color = tweak_data.screen_colors.important_1
+		}
+		local data_node = {}
+		local new_item = node:create_item(data_node, params)
+
+		node:add_item(new_item)
+
+		local params = {
+			last_item = "true",
+			name = "back",
+			text_id = "dialog_cancel",
+			align = "right",
+			previous_node = "true"
+		}
+		local data_node = {}
+		local new_item = node:create_item(data_node, params)
+
+		node:add_item(new_item)
+
+		if show_flashlight then
+			node:set_default_item_name("flashlight_hue")
+			node:select_item("flashlight_hue")
+		elseif show_laser then
+			node:set_default_item_name("laser_hue")
+			node:select_item("laser_hue")
+		end
+
+		node:parameters().menu_component_data = data
+		node:parameters().set_blackmarket_enabled = false
+		local l_hue = node:item("laser_hue")
+		local l_sat = node:item("laser_sat")
+		local l_val = node:item("laser_val")
+		local f_hue = node:item("flashlight_hue")
+		local f_sat = node:item("flashlight_sat")
+		local f_val = node:item("flashlight_val")
+		local part_id = data.name
+
+		if colors and colors.laser and l_hue and l_sat and l_val then
+			local h, s, v = rgb_to_hsv(colors.laser.r, colors.laser.g, colors.laser.b)
+			v = math.floor(v * 100 + 0.5) * 0.01
+
+			l_hue:set_value(h)
+			l_sat:set_value(s)
+			l_val:set_value(v)
+
+			l_sat._enabled = false
+			if gadget_power.laser==1 then l_val._enabled = false end
+		end
+
+		if colors and colors.flashlight and f_hue and f_sat and f_val then
+			local h, s, v = rgb_to_hsv(colors.flashlight.r, colors.flashlight.g, colors.flashlight.b)
+			v = math.floor(v * 100 + 0.5) * 0.01
+
+			f_hue:set_value(h)
+			f_sat:set_value(s)
+			f_val:set_value(v)
+
+			if gadget_power.flashlight==1 then f_val._enabled = false end
+		end
+
+		return node
+	elseif mod_td.stock_data then
+		local show_fold = mod_td.stock_data.move or mod_td.stock_data.objects
+		local show_length = mod_td.stock_data.length
+		local show_height = mod_td.stock_data.height
+		local show_cheek = mod_td.stock_data.cheek
+
+		local config = managers.blackmarket:get_part_custom_config(data.category, data.slot, data.name)
+		--data._initial_config = deep_clone(config)
+
+		if not node:item("divider_end") then
+			if show_fold then
+				self:create_choice(node, {
+					name = "flashlight_val",
+					options = {
+						{ _meta = "option", value = 1, text_id = "bm_stock_folded" },
+						{ _meta = "option", value = 0, text_id = "bm_stock_unfolded" },
+					},
+					callback = "set_gadget_flashlight_val",
+					text_id = "bm_stock_fold",
+					mul = 1,
+					offset = 0,
+					default_value = 2-wep_selectindex,
+					start_step = -1,
+				})
+
+				self:create_divider(node, "flashlight_divider", wep_selectindex==1 and "bm_wp_stock_unfold_preview_desc" or nil, 16)
+				self:create_divider(node, "flashlight_divider", nil, 8)
+			end
+
+			if mod_td.nofold_1 then
+				self:create_divider(node, "flashlight_divider", "bm_nofold", 16)
+				self:create_divider(node, "flashlight_divider", nil, 16)
+			end
+
+			if show_length then
+				self:create_choice(node, {
+					name = "laser_val",
+					options = mod_td.stock_data.length.steps or 2,
+					callback = "set_gadget_laser_val",
+					text_id = mod_td.stats.adjustable and "bm_stock_length" or "bm_stock_addon_length",
+					mul = 1,
+					offset = 0,
+					default_value = 0,
+					start_step = -1,
+				})
+
+				self:create_divider(node, "laser_divider", nil, 24)
+			end
+
+			if show_height then
+				self:create_choice(node, {
+					name = "height_val",
+					options = mod_td.stock_data.height.steps or 2,
+					callback = "set_gadget_height_val",
+					text_id = "bm_stock_height",
+					mul = 1,
+					offset = 0,
+					default_value = 0,
+					start_step = -1,
+				})
+
+				self:create_divider(node, "laser_divider", nil, 24)
+			end
+
+			if show_cheek then
+				self:create_choice(node, {
+					name = "cheek_val",
+					options = mod_td.stock_data.cheek.steps or 2,
+					callback = "set_gadget_cheek_val",
+					text_id = "bm_stock_cheek",
+					mul = 1,
+					offset = 0,
+					default_value = 0,
+					start_step = -1,
+				})
+
+				self:create_divider(node, "laser_divider", nil, 24)
+			end
+		end
+
+		local enabled = false
+		local params = {
+			callback = "set_stock_customize_params",
+			name = "confirm",
+			text_id = "menu_dist_filter_close",
+			align = "right",
+			enabled = enabled,
+			disabled_color = tweak_data.screen_colors.important_1
+		}
+		local data_node = {}
+		local new_item = node:create_item(data_node, params)
+		node:add_item(new_item)
+
+		--[[local params = {
+			last_item = "true",
+			name = "back",
+			text_id = "dialog_cancel",
+			align = "right",
+			previous_node = "true"
+		}
+		local data_node = {}
+		local new_item = node:create_item(data_node, params)
+		node:add_item(new_item)]]
+
+		if show_fold then
+			node:set_default_item_name("flashlight_val")
+			node:select_item("flashlight_val")
+		elseif show_length then
+			node:set_default_item_name("laser_val")
+			node:select_item("laser_val")
+		elseif show_height then
+			node:set_default_item_name("height_val")
+			node:select_item("height_val")
+		elseif show_cheek then
+			node:set_default_item_name("cheek_val")
+			node:select_item("cheek_val")
+		end
+
+		node:parameters().menu_component_data = data
+		node:parameters().set_blackmarket_enabled = false
+		local f_hue = node:item("flashlight_hue")
+		local f_sat = node:item("flashlight_sat")
+		local f_val = node:item("flashlight_val")
+		local l_hue = node:item("laser_hue")
+		local l_sat = node:item("laser_sat")
+		local l_val = node:item("laser_val")
+		local h_hue = node:item("height_hue")
+		local h_sat = node:item("height_sat")
+		local h_val = node:item("height_val")
+		local c_hue = node:item("cheek_hue")
+		local c_sat = node:item("cheek_sat")
+		local c_val = node:item("cheek_val")
+		local part_id = data.name
+
+		if config and config.fold and f_val then
+			if f_hue then f_hue._enabled = false end
+			if f_sat then f_sat._enabled = false end
+			f_val:set_value(config.fold)
+		end
+		if config and config.length and l_val then
+			if l_hue then l_hue._enabled = false end
+			if l_sat then l_sat._enabled = false end
+			l_val:set_value(config.length)
+		end
+		if config and config.height and h_val then
+			if h_hue then h_hue._enabled = false end
+			if h_sat then h_sat._enabled = false end
+			h_val:set_value(config.height)
+		end
+		if config and config.cheek and c_val then
+			if c_hue then c_hue._enabled = false end
+			if c_sat then c_sat._enabled = false end
+			c_val:set_value(config.cheek)
+		end
+
+		return node
 	end
+end
 
-	if colors and colors.flashlight and f_hue and f_sat and f_val then
-		local h, s, v = rgb_to_hsv(colors.flashlight.r, colors.flashlight.g, colors.flashlight.b)
-		v = math.floor(v * 100 + 0.5) * 0.01
-
-		f_hue:set_value(h)
-		f_sat:set_value(s)
-		f_val:set_value(v)
-
-		if gadget_power.flashlight==1 then f_val._enabled = false end
-	end
-
-	return node
+function MenuCallbackHandler:set_gadget_height_val()
+	self:update_gadget_customization()
+end
+function MenuCallbackHandler:set_gadget_cheek_val()
+	self:update_gadget_customization()
 end
 
 function MenuCallbackHandler:set_gadget_customize_params()
@@ -848,6 +1043,183 @@ function MenuCallbackHandler:set_gadget_customize_params()
 
 	managers.blackmarket:set_part_custom_colors(category, slot, part_id, colors)
 	managers.menu:back()
+end
+function MenuCallbackHandler:set_stock_customize_params()
+	log("set_stock_customize_params")
+	if not managers.menu:active_menu() then
+		return false
+	end
+
+	if not managers.menu:active_menu().logic then
+		return false
+	end
+
+	if not managers.menu:active_menu().logic:selected_node() then
+		return false
+	end
+
+	local node = managers.menu:active_menu().logic:selected_node()
+	local data = node:parameters().menu_component_data
+	local part_id = data.name
+	local slot = data.slot
+	local category = data.category
+	local config = {}
+
+	local active_node_gui = managers.menu:active_menu().renderer:active_node_gui()
+	if active_node_gui and active_node_gui.update_node_colors then
+		config = active_node_gui:update_node_colors(nil, true)
+	end
+
+	--managers.blackmarket:set_part_custom_config(category, slot, part_id, config)
+	managers.menu:back()
+end
+
+function MenuNodeCustomizeGadgetGui:setup(node)
+	log("setup")
+	local l_hue = node:item("laser_hue")
+	local l_sat = node:item("laser_sat")
+	local l_val = node:item("laser_val")
+	local f_hue = node:item("flashlight_hue")
+	local f_sat = node:item("flashlight_sat")
+	local f_val = node:item("flashlight_val")
+	local h_hue = node:item("height_hue")
+	local h_sat = node:item("height_sat")
+	local h_val = node:item("height_val")
+	local data = node:parameters().menu_component_data
+	local slot = data.slot
+	local category = data.category
+	local wep_crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
+	local part_id = data.name
+	local mod_td = tweak_data.weapon.factory.parts[part_id]
+	local mod_td = managers.weapon_factory:get_part_data_by_part_id_from_weapon(part_id, wep_crafted.factory_id, wep_crafted.blueprint)
+
+	if mod_td.type=="gadget" then
+		local colors = managers.blackmarket:get_part_custom_colors(data.category, data.slot, data.name)
+
+		if colors.laser and l_hue and l_sat and l_val then
+			local h, s, v = rgb_to_hsv(colors.laser.r, colors.laser.g, colors.laser.b)
+
+			l_hue:set_value(h)
+			l_sat:set_value(s)
+			l_val:set_value(v)
+		end
+
+		if colors.flashlight and f_hue and f_sat and f_val then
+			local h, s, v = rgb_to_hsv(colors.flashlight.r, colors.flashlight.g, colors.flashlight.b)
+
+			f_hue:set_value(h)
+			f_sat:set_value(s)
+			f_val:set_value(v)
+		end
+
+		self:update_node_colors()
+	elseif mod_td.stock_data then
+		local config = managers.blackmarket:get_part_custom_config(data.category, data.slot, data.name)
+
+		if config.fold and f_val then
+			f_val:set_value(config.fold)
+		end
+		if config.length and l_val then
+			l_val:set_value(config.length)
+		end
+		if config.height and h_val then
+			h_val:set_value(config.height)
+		end
+		if config.cheek and c_val then
+			c_val:set_value(config.cheek)
+		end
+
+		self:update_node_colors()
+	end
+end
+
+function MenuNodeCustomizeGadgetGui:update_node_colors(node)
+	log("update_node_colors")
+	node = node or self.node
+	if not node then return end
+
+	local data = node:parameters().menu_component_data
+	local slot = data.slot
+	local category = data.category
+	local wep_crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
+	local part_id = data.name
+	local mod_td = tweak_data.weapon.factory.parts[part_id]
+	local mod_td = managers.weapon_factory:get_part_data_by_part_id_from_weapon(part_id, wep_crafted.factory_id, wep_crafted.blueprint)
+
+	if mod_td.type=="gadget" then
+		local colors = {}
+
+		if alive(self._laser_color) then
+			local l_hue = node:item("laser_hue")
+			local l_sat = node:item("laser_sat")
+			local l_val = node:item("laser_val")
+
+			if l_hue and l_sat and l_val then
+				local r, g, b = CoreMath.hsv_to_rgb(l_hue:value(), l_sat:value(), l_val:value())
+				local col = Color(r, g, b)
+
+				self._laser_color:set_color(col)
+
+				colors.laser = col
+			end
+		end
+
+		if alive(self._flashlight_color) then
+			local f_hue = node:item("flashlight_hue")
+			local f_sat = node:item("flashlight_sat")
+			local f_val = node:item("flashlight_val")
+
+			if f_hue and f_sat and f_val then
+				local r, g, b = CoreMath.hsv_to_rgb(f_hue:value(), f_sat:value(), f_val:value())
+				local col = Color(r, g, b)
+
+				self._flashlight_color:set_color(col)
+
+				colors.flashlight = col
+			end
+		end
+
+		return colors
+	elseif mod_td.stock_data then
+		local config = {}
+
+		if alive(self._flashlight_color) then
+			local f_val = node:item("flashlight_val")
+			config.fold = f_val:value()
+		end
+		if alive(self._laser_color) then
+			local l_val = node:item("laser_val")
+			config.length = l_val:value()
+		end
+		if alive(self._height_color) then
+			local h_val = node:item("height_val")
+			config.height = h_val:value()
+		end
+		if alive(self._cheek_color) then
+			local c_val = node:item("cheek_val")
+			config.cheek = c_val:value()
+		end
+
+		local node = managers.menu:active_menu().logic:selected_node()
+		local data = node:parameters().menu_component_data
+		local part_id = data.name
+		local slot = data.slot
+		local category = data.category
+		managers.blackmarket:set_part_custom_config(category, slot, part_id, config)
+
+		--[[local wep_crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
+		local wep_id = wep_crafted.weapon_id
+		local wep_tweak = tweak_data.weapon[wep_id]
+		local wep_selectindex = wep_tweak and wep_tweak.use_data.selection_index
+		local confirm = node:item("confirm")
+		if wep_selectindex==1 and config.fold==1 then
+			confirm._enabled = false
+		else
+			confirm._enabled = true
+		end]]
+
+		return config
+	end
 end
 
 function MenuComponentManager:create_weapon_mod_icon_list(weapon, category, factory_id, slot)
@@ -974,6 +1346,88 @@ function MenuComponentManager:create_weapon_mod_icon_list(weapon, category, fact
 	return icon_list
 end
 
+function MenuComponentManager:get_texture_from_mod_type(type, sub_type, gadget, silencer, is_auto, equipped, mods, types, is_a_path, weapon)
+	local texture = nil
+
+	if is_a_path then
+		texture = type
+	elseif sub_type == "remove" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_bonus"
+	elseif silencer then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_silencer"
+	elseif type == "gadget" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_" .. (gadget or "flashlight")
+	elseif type == "upper_reciever" or type == "lower_reciever" or type == "reciever" then
+		--texture = "guis/textures/pd2/blackmarket/inv_mod_custom"
+		--texture = "guis/textures/pd2/blackmarket/inv_mod_applied_to_gun"
+	elseif type == "custom" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_" .. (sub_type or is_auto and "autofire" or "singlefire")
+	elseif type == "sight" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_scope"
+	elseif type == "charm" then
+		--
+	elseif type == "bolt" then
+		--
+	elseif type == "extra" then
+		--
+	elseif type == "exclusive_set" then
+		--texture = "guis/dlcs/ja22/textures/pd2/blackmarket/inv_mod_exclusive"
+		texture = "guis/textures/pd2/blackmarket/inv_mod_applied_to_gun"
+	elseif type == "underbarrel" then
+		if equipped then
+			-- Nothing
+		elseif mods and #mods > 0 then
+			local weapon_factory_tweak_data = tweak_data.weapon.factory.parts
+			local part_id = mods[1][1]
+			type = weapon_factory_tweak_data[part_id].type
+			sub_type = weapon_factory_tweak_data[part_id].sub_type
+		end
+
+		texture = "guis/textures/pd2/blackmarket/inv_mod_" .. tostring(sub_type or type)
+	elseif type == "ammo" or type == "underbarrel_ammo" then
+		if equipped then
+			-- Nothing
+		--elseif tweak_data.weapon[weapon] and tweak_data.weapon[weapon].ammo_default_sub_type then
+		--	sub_type = tweak_data.weapon[weapon].ammo_default_sub_type
+		elseif mods and #mods > 0 then
+			local weapon_factory_tweak_data = tweak_data.weapon.factory.parts
+			local part_id = mods[1][1]
+			type = weapon_factory_tweak_data[part_id].type
+			sub_type = weapon_factory_tweak_data[part_id].sub_type
+
+			sub_type = "ammo_slug"
+		end
+
+		texture = "guis/textures/pd2/blackmarket/inv_mod_" .. tostring(sub_type or "ammo_slug")
+	elseif type == "vertical_grip" then
+		--texture = "guis/textures/pd2/blackmarket/inv_mod_vertical_grip"
+	elseif type == "weapon_cosmetics" or type == "wep_cos" then
+		--
+	elseif type == "drag_handle" then
+		--
+	elseif type == "grip" then
+		--
+	elseif type == "a_caliber" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_singlefire"
+	elseif type == "ironsights" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_second_sight"
+	elseif type == "second_sight" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_scope"
+	elseif type == "stock" and sub_type == "stock_adapter" then
+		texture = "guis/textures/pd2/blackmarket/inv_mod_custom"
+	elseif type == "stock_addon" then
+		if sub_type == "tube_stock" then
+			texture = "guis/textures/pd2/blackmarket/inv_mod_stock"
+		else
+			texture = "guis/textures/pd2/blackmarket/inv_mod_custom"
+		end
+	else
+		texture = "guis/textures/pd2/blackmarket/inv_mod_" .. type
+	end
+
+	return texture
+end
+
 
 
 function MenuManager:show_new_player_popup(params)
@@ -1098,4 +1552,8 @@ end)
 local bind = BLT.Keybinds:get_keybind("nqr_key_melee")
 if bind and not bind:Key() then
     bind:SetKey("5")
+end
+local bind = BLT.Keybinds:get_keybind("nqr_key_stock")
+if bind and not bind:Key() then
+    bind:SetKey("b")
 end

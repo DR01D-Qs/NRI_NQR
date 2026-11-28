@@ -2,6 +2,111 @@ local ids_unit = Idstring("unit")
 
 
 
+function WeaponFactoryManager:update_weapon_stock_config(factory_id, custom_configs, unit)
+	--local wep_base = unit:base()
+	--if 1 then return end
+
+	local wep_base = unit:base()
+	--if wep_base._stock_shoulderable then return end
+	--log("WeaponFactoryManager:update_weapon_stock_config")
+	if not (alive(unit) and unit:base() and unit:base()._factory_id == factory_id and unit:base()._assembly_complete) then return end
+	--Utils.PrintTable(custom_configs)
+
+	local selection_index = tweak_data.weapon[wep_base._name_id].use_data.selection_index
+	local default_config = { fold = 2-selection_index, length = 0, height = 0, cheek = 0 }
+
+	for i, k in pairs(wep_base._blueprint) do
+		local stock = wep_base._parts[k]
+		local stock_tweak = managers.weapon_factory:get_part_data_by_part_id_from_weapon(k, factory_id, wep_base._blueprint)
+		local stock_data = stock_tweak and stock_tweak.stock_data
+		if stock_data then
+			local adjustable = stock_tweak.stats.adjustable
+			local config = wep_base._stock_config or custom_configs and custom_configs[k] and managers.blackmarket:get_custom_config_from_string(custom_configs and custom_configs[k]) or default_config
+			local lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable = self:get_stock_data(stock_data, config)
+
+			if stock_data.objects then
+				local obj_unfolded = stock.unit:get_object(Idstring(stock_data.objects[1]))
+				local obj_folded = stock.unit:get_object(Idstring(stock_data.objects[2]))
+
+				obj_unfolded:set_visibility(not folded)
+				obj_folded:set_visibility(folded)
+			elseif stock_tweak.stats.foldable then
+				if managers.menu_scene then
+					if folded then
+						local wep_tweak = wep_base:weapon_tweak_data()
+						wep_base:tweak_data_anim_stop("unequip")
+						wep_base:tweak_data_anim_play(wep_tweak.folding[4] or "equip", 0, wep_tweak.folding[5] or 0.1, true)
+					else
+						wep_base:tweak_data_anim_stop("equip")
+						wep_base:tweak_data_anim_play("unequip", 0, 0.1)
+					end
+				end
+			else
+				stock.unit:set_local_rotation(stock_data.move and (folded and stock_data.move[1] or stock_data.move[3]) or Rotation(0,0,0))
+				stock.unit:set_local_position((stock_data.move and (folded and stock_data.move[2] or stock_data.move[4]) or Vector3(0,0,0)) + Vector3(0,lateral and adjustable and -length_to_add or 0,0))
+
+				local stock_addons = managers.weapon_factory:get_parts_from_weapon_by_type_or_perk("stock_addon", factory_id, wep_base._blueprint)
+				for i, k in pairs(stock_addons or {}) do
+					local stock_addon = wep_base._parts[k]
+					--stock.unit:set_local_rotation((folded and stock_data.move[1]) or stock_data.move[3] or Rotation(0,0,0))
+					stock_addon.unit:set_local_position(Vector3(0,-length_to_add,0))
+				end
+
+				if stock_tweak.adds then
+					for _, add_part_id in ipairs(stock_tweak.adds) do
+						local stock_add = wep_base._parts[add_part_id]
+						if stock_add then
+							local stock_add_tweak = managers.weapon_factory:get_part_data_by_part_id_from_weapon(add_part_id, factory_id, wep_base._blueprint)
+							if stock_add_tweak.type=="stock_butt" then
+								stock_add.unit:set_local_position(Vector3(0,-length_to_add,0))
+							elseif stock_add_tweak.type=="stock_cheek" then
+								stock_add.unit:set_local_position(Vector3(0,0,cheek_to_add))
+							end
+						end
+					end
+				end
+			end
+
+			if not managers.menu_scene or managers.blackmarket._temp_equips then
+				wep_base._stock_config = config
+				wep_base._shouldered = not folded
+				wep_base._stock_shoulderable = shoulderable
+				wep_base._stock_added_length = lateral and adjustable and added_length or 0
+				--wep_base._stock_added_height = 
+				wep_base._stock_added_cheek = cheek_to_add
+				wep_base.nofold_0 = stock_tweak.nofold_0
+				wep_base.nofold_1 = stock_tweak.nofold_1
+
+				wep_base._length = wep_base._max_length - (not wep_base._shouldered and wep_base._stock_length or 0)
+			end
+		end
+
+		wep_base._has_stock = wep_base._has_stock or (
+			(stock_tweak.stats and stock_tweak.stats.shouldered)
+			or (stock_data and (stock_data.move or stock_data.objects))
+		)
+	end
+end
+
+function WeaponFactoryManager:get_stock_data(stock_data, config)
+	config.length = config.length or 0 --failsafe
+	config.height = config.height or 0 --failsafe
+	config.cheek = config.cheek or 0 --failsafe
+	local folded = (stock_data.state or config.fold)==1
+	local length_data = stock_data.length or {}
+	local lateral = stock_data.move and stock_data.move[1]:yaw()==0
+	local start_length = length_data.start_l or 0
+	local added_length = (config.length)*(length_data.step_l or 0)
+	local length_to_add = (not (lateral and folded) and ((length_data.first_l or 0) + added_length) or 0) + start_length
+	local cheek_data = stock_data.cheek or {}
+	local cheek_to_add = (config.cheek)*(cheek_data.step_h or 0)
+	local shoulderable = not stock_data.state and (stock_data.move or stock_data.objects)
+
+	return lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable
+end
+
+
+
 --OVERRIDE SUPPORT
 function WeaponFactoryManager:get_sound_switch(switch_group, factory_id, blueprint)
 	local factory = tweak_data.weapon.factory
@@ -32,8 +137,26 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 		BTN_GADGET = managers.localization:btn_macro("weapon_gadget", true),
 		BTN_BIPOD = managers.localization:btn_macro("deploy_bipod", true)
 	}
+
 	local result = ""
-	local nl = managers.localization:text("bm_nl")
+	--[[if managers.menu:is_pc_controller() and managers.localization:exists(desc_id .. "_pc") then
+		result = managers.localization:text(desc_id .. "_pc", params).." "
+	elseif managers.localization:exists(desc_id) then
+		result = managers.localization:text(desc_id, params).." "
+	elseif Application:production_build() then
+		result = managers.localization:text(desc_id).." "
+	end]]
+
+	local stock_data = ""
+	if part.stock_data and (part.stock_data.move or part.stock_data.objects) then stock_data = stock_data..managers.localization:text("bm_wp_stock_foldable").." " end
+
+	local properties = ""
+	if part.sub_type=="stock_adapter" then properties = properties..managers.localization:text("bm_wp_stock_adapter_desc").." " end
+	if part.type=="stock" and not part.stats.shouldered then properties = properties..managers.localization:text("bm_wp_not_a_stock_desc").." " end
+
+	result = result .. (result~="" and "\n\n" or "")
+
+
 
 	local md_code_desc = ""
 	for i, k in pairs((part.stats and part.stats.md_code) or {}) do
@@ -44,8 +167,9 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 			"brake",
 			"can",
 		}
-		if k~=0 and lookup[i] then md_code_desc = md_code_desc..managers.localization:text("bm_md_"..lookup[i])..": "..k..". "..nl end
+		if k~=0 and lookup[i] then md_code_desc = md_code_desc..managers.localization:text("bm_md_"..lookup[i])..": "..k.."\n" end
 	end
+	md_code_desc = md_code_desc .. (md_code_desc~="" and "\n" or "")
 
 	local gadget_power_desc = ""
 	for i, k in pairs(part.stats.gadget_power or {}) do
@@ -53,8 +177,9 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 			laser = true,
 			flashlight = true,
 		}
-		if lookup[i] then gadget_power_desc = gadget_power_desc..managers.localization:text("bm_gadget_power_"..i)..": "..k..". "..nl end
+		if lookup[i] then gadget_power_desc = gadget_power_desc..managers.localization:text("bm_gadget_power_"..i)..": "..k.."\n" end
 	end
+	gadget_power_desc = gadget_power_desc .. (gadget_power_desc~="" and "\n" or "")
 
 	local melee_damage_desc = ""
 	local dmg_types = part.stats and part.stats.damage_types
@@ -63,24 +188,37 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 		for side, dmg_type in pairs(dmg_types) do
 			melee_damage_desc = melee_damage_desc .. managers.localization:text("bm_melee_dmg_"..dmg_type)
 		end
-		melee_damage_desc = melee_damage_desc.."\n\n"
+		melee_damage_desc = melee_damage_desc
+	end
+	melee_damage_desc = melee_damage_desc .. (melee_damage_desc~="" and "\n" or "")
+
+	local nofold = ""
+	if part.nofold_0 then
+		local params = {
+			PART_TYPE = managers.localization:text("bm_menu_"..part.type),
+			NOFOLD = managers.localization:text("bm_menu_"..part.nofold_0),
+		}
+		nofold = nofold .. managers.localization:text("bm_nofold_0", params).."\n\n"
+
+		stock_data = ""
+	elseif part.nofold_1 then
+		local params = {
+			PART_TYPE = managers.localization:text("bm_menu_"..part.type),
+			NOFOLD = managers.localization:text("bm_menu_"..part.nofold_1),
+		}
+		nofold = nofold .. managers.localization:text("bm_nofold_1", params).."\n\n"
+
+		stock_data = ""
 	end
 
-	if managers.menu:is_pc_controller() and managers.localization:exists(desc_id .. "_pc") then
-		result = managers.localization:text(desc_id .. "_pc", params)
-	elseif managers.localization:exists(desc_id) then
-		result = managers.localization:text(desc_id, params)
-	elseif Application:production_build() then
-		result = managers.localization:text(desc_id)
-	end
+
 
 	return (
-		result
-		..(result~="" and nl or "")
-		--..(result~="" and (md_code_desc~="" or gadget_power_desc~="") and nl or "")
+		result..stock_data..properties
 		..md_code_desc
 		..gadget_power_desc
 		..melee_damage_desc
+		..nofold
 	)
 end
 
@@ -119,12 +257,124 @@ function WeaponFactoryManager:get_stats(factory_id, blueprint)
 	return stats
 end
 
-function WeaponFactoryManager:_get_forbidden_parts(factory_id, blueprint, to_log)
+function WeaponFactoryManager:_get_forbidden_parts(factory_id, blueprint, parent_blueprint)
+	local key = nil
+	if self.blueprint_to_key then
+		local key = self:blueprint_to_key(factory_id, parent_blueprint or blueprint)
+		local cache = self._forbidden_parts_cache[key]
+
+		if not parent_blueprint and cache then
+			return cache
+		end
+	end
+
 	local factory = tweak_data.weapon.factory
 	local forbidden = {}
 	local override = self:_get_override_parts(factory_id, blueprint)
 
 	for _, part_id in ipairs(blueprint) do
+		if self:is_part_valid(part_id) then
+			local part = self:_part_data(part_id, factory_id, override)
+
+			if part.depends_on then
+				local part_forbidden = true
+
+				for _, other_part_id in ipairs(blueprint) do
+					local other_part = self:_part_data(other_part_id, factory_id, override)
+
+					if part.depends_on == other_part.type then
+						part_forbidden = false
+
+						break
+					end
+				end
+
+				if part_forbidden then
+					forbidden[part_id] = part.depends_on
+				end
+			end
+
+			if part.forbids then
+				for _, forbidden_id in ipairs(part.forbids) do
+					forbidden[forbidden_id] = part_id
+				end
+			end
+
+			if part.adds and #part.adds>0 then
+				local add_forbidden = self:_get_forbidden_parts2(factory_id, part.adds, blueprint)
+
+				for forbidden_id, part_id in pairs(add_forbidden) do
+					forbidden[forbidden_id] = part_id
+				end
+			end
+		else
+			Application:error("[WeaponFactoryManager:_get_forbidden_parts] Part do not exist!", part_id, "factory_id", factory_id)
+
+			forbidden[part_id] = part_id
+		end
+	end
+
+	if key then
+		self._forbidden_parts_cache[key] = forbidden
+	end
+
+	return forbidden
+end
+function WeaponFactoryManager:_get_forbidden_parts2(factory_id, blueprint, parent_blueprint)
+	local factory = tweak_data.weapon.factory
+	local forbidden = {}
+	local override = self:_get_override_parts(factory_id, blueprint)
+
+	for _, part_id in ipairs(blueprint) do
+		if self:is_part_valid(part_id) then
+			local part = self:_part_data(part_id, factory_id, override)
+
+			if part.depends_on then
+				local part_forbidden = true
+
+				for _, other_part_id in ipairs(blueprint) do
+					local other_part = self:_part_data(other_part_id, factory_id, override)
+
+					if part.depends_on == other_part.type then
+						part_forbidden = false
+
+						break
+					end
+				end
+
+				if part_forbidden then
+					forbidden[part_id] = part.depends_on
+				end
+			end
+
+			if part.forbids then
+				for _, forbidden_id in ipairs(part.forbids) do
+					forbidden[forbidden_id] = part_id
+				end
+			end
+
+			if part.adds and #part.adds>0 then
+				local add_forbidden = self:_get_forbidden_parts2(factory_id, part.adds, blueprint)
+
+				for forbidden_id, part_id in pairs(add_forbidden) do
+					forbidden[forbidden_id] = part_id
+				end
+			end
+		else
+			Application:error("[WeaponFactoryManager:_get_forbidden_parts] Part do not exist!", part_id, "factory_id", factory_id)
+
+			forbidden[part_id] = part_id
+		end
+	end
+
+	return forbidden
+end
+function WeaponFactoryManager:_get_forbidden_partsq(factory_id, blueprint)
+	local factory = tweak_data.weapon.factory
+	local forbidden = {}
+	local override = {} --self:_get_override_parts(factory_id, blueprint)
+
+	--[[for _, part_id in ipairs(blueprint) do
 		if self:is_part_valid(part_id) then
 			local part = self:_part_data(part_id, factory_id, override)
 
@@ -164,48 +414,19 @@ function WeaponFactoryManager:_get_forbidden_parts(factory_id, blueprint, to_log
 
 			forbidden[part_id] = part_id
 		end
-	end
+	end]]
 
 	return forbidden
 end
 
-function WeaponFactoryManager:_get_override_parts(factory_id, blueprint)
-	local factory = tweak_data.weapon.factory
-	local overridden = {}
-	local override_override = {}
 
-	for _, part_id in ipairs(blueprint) do
-		local part = self:_part_data(part_id, factory_id)
-
-		if part and part.override then
-			for override_id, override_data in pairs(part.override) do
-				if override_data.override then
-					override_override[override_id] = override_data
-				end
-			end
-		end
-	end
-
-	for _, part_id in ipairs(blueprint) do
-		local part = self:_part_data(part_id, factory_id, override_override)
-
-		if part and part.override then
-			for override_id, override_data in pairs(part.override) do
-				overridden[override_id] = override_data
-			end
-		end
-
-	end
-
-	return overridden
-end
 
 function WeaponFactoryManager:can_add_part(factory_id, part_id, blueprint)
 	local new_blueprint = deep_clone(blueprint)
 
 	table.insert(new_blueprint, part_id)
 
-	local forbidden = self:_get_forbidden_parts(factory_id, new_blueprint, true)
+	local forbidden = self:_get_forbidden_parts(factory_id, new_blueprint)
 
 	for forbid_part_id, forbidder_part_id in pairs(forbidden) do
 		if forbid_part_id == part_id then
@@ -242,6 +463,48 @@ function WeaponFactoryManager:_part_data(part_id, factory_id, override)
 	end
 
 	return part
+end
+
+
+
+function WeaponFactoryManager:get_assembled_blueprintq(factory_id, blueprint)
+	local assembled_blueprint = {}
+	local factory = tweak_data.weapon.factory
+	local forbidden = {} --self:_get_forbidden_parts(factory_id, blueprint)
+	local override = self:_get_override_parts(factory_id, blueprint)
+
+	for _, part_id in ipairs(blueprint) do
+		--[[if not forbidden[part_id] then
+			local part = self:_part_data(part_id, factory_id, override)
+			local original_part = factory.parts[part_id] or part
+
+			if factory[factory_id].adds and factory[factory_id].adds[part_id] then
+				--[[local add_blueprint = self:get_assembled_blueprint(factory_id, factory[factory_id].adds[part_id]) or {}
+
+				for i, d in ipairs(add_blueprint) do
+					table.insert(assembled_blueprint, d)
+				end
+			end
+
+			if part.adds_type then
+				for _, add_type in ipairs(part.adds_type) do
+					local add_id = factory[factory_id][add_type]
+
+					table.insert(assembled_blueprint, add_id)
+				end
+			end
+
+			if part.adds then
+				for _, add_id in ipairs(part.adds) do
+					table.insert(assembled_blueprint, add_id)
+				end
+			end
+
+			table.insert(assembled_blueprint, part_id)
+		end]]
+	end
+
+	return assembled_blueprint
 end
 
 

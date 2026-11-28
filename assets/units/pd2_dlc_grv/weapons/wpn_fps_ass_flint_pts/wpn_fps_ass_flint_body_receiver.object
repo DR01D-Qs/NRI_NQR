@@ -1,0 +1,7 @@
+<dynamic_object>
+	<diesel materials="units/pd2_dlc_grv/weapons/wpn_fps_ass_flint_pts/wpn_fps_ass_flint_body_receiver" orientation_object="rp_wpn_fps_ass_flint_body_receiver" />
+	<graphics>
+		<object name="g_body" enabled="true" />
+		<object name="g_body_stock" enabled="true" />
+	</graphics>
+</dynamic_object>

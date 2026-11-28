@@ -24,6 +24,8 @@
 
 	"nqr_key_melee_name" : "Melee Weapon",
 	"nqr_key_melee_desc" : "Switch to equipped Melee Weapon",
+	"nqr_key_stock_name" : "Stock Fold",
+	"nqr_key_stock_desc" : "Fold/unfold the Stock of the currently held gun, if possible",
 
 	"dialog_skip_progression_title" : "How would you like to start?",
 	"dialog_skip_progression" : "Despite NQR being in developement and many systems certainly need more polishing, I would still encourage you to start fresh, as progressing is still pretty fun!$NL;You can try out the new way of earning XP, viable lower difficulties, an actually meaningful weapons unlock path, and rebalanced economy.$NL;$NL;For now, though, if you just want to play around with the new stuff, you can choose to skip straight to level 100 and a load of cash.",
@@ -83,6 +85,13 @@
 	"hint_not_refillable" : "No ammo for your weapons",
 	"hud_action_nqr_corpse_loot" : "Looting ammo",
 	"hint_stand_up_no_stamina" : "You're too tired to stand up, stop moving!",
+	"hint_stock_not_foldable" : "This Stock can't be folded",
+	"hint_no_stock" : "No Stock to fold",
+	"hint_nofold_0" : "Your $PART_TYPE prevents folding/unfolding this Stock",
+	"hint_nofold_1" : "Your $PART_TYPE prevents folding this Stock",
+	"bm_nofold" : "Can't be folded in the current configuration.",
+	"bm_nofold_0" : "Can't be folded/unfolded with your current $NOFOLD, unless it is detached.",
+	"bm_nofold_1" : "Can't be folded with your current $NOFOLD.",
 
 
 
@@ -112,6 +121,15 @@
 
 	"bm_gadget_power_laser" : "Laser Power",
 	"bm_gadget_power_flashlight" : "Flashlight Power",
+
+	"bm_menu_btn_customize_stock" : "Customize Stock",
+	"bm_stock_fold" : "Fold",
+	"bm_stock_folded" : "Folded",
+	"bm_stock_unfolded" : "Unfolded",
+	"bm_stock_length" : "Length",
+	"bm_stock_addon_length" : "Addon Length",
+	"bm_stock_height" : "Butt Height",
+	"bm_stock_cheek" : "Cheek Height",
 
 	"bm_menu_extra2" : "Extra2",
 	"bm_menu_extra2_plural" : "Gadget Rails",
@@ -143,9 +161,12 @@
 
 	"bm_wp_not_a_stock_desc" : "Does not provide the function of a Stock.",
 	"bm_wp_stock_collapsable_desc" : "Can be collapsed.",
-	"bm_wp_stock_foldable_desc" : "Can be folded.",
+	"bm_wp_stock_foldable" : "Foldable.",
 	"bm_wp_stock_not_foldable_desc" : "Cannot be folded in the current configuration of this weapon.",
-	"bm_wp_stock_adapter_desc" : "Allows installation of Stock Addons. Does not provide the function of a Stock.",
+	"bm_wp_stock_default" : "Default Stock",
+	"bm_wp_stock_adapter_default" : "Default Stock Adapter",
+	"bm_wp_stock_unfold_preview_desc" : "For preview only!",
+	"bm_wp_stock_adapter_desc" : "Allows installation of Stock Addons.",
 	"bm_wp_stock_adapter_foldable_desc" : "Allows installation of Stock Addons. Does not provide the function of a Stock. Can be folded.",
 	"bm_wp_stock_adapter_remove_desc" : "To remove a Stock Adapter, a Stock Addon needs to be removed first.",
 	"bm_w_folding_gun_desc" : "The entire gun can be folded, becoming unusable, but almost fully concealed.",
@@ -310,7 +331,7 @@
 	"bm_wp_victor_upper_hera" : "Celestial Upper Receiver",
 	"bm_wp_victor_lower_hera" : "Celestial Lower Receiver",
 
-	"bm_wp_fps_amcar_bolt_standard" : "AMCAR Bolt",
+	"bm_wp_amcar_bolt_standard" : "AMCAR Bolt",
 	"bm_wp_upg_ass_m4_bolt_round" : "CAR Bolt",
 	"bm_wp_upg_ass_m4_bolt_ballos" : "LW Bolt",
 	"bm_wp_upg_ass_m4_bolt_core" : "THRUST Bolt",
@@ -394,6 +415,7 @@
 	"bm_wp_1911_hicapa" : "Crosskill Hi-Capa Conversion Kit",
 	"bm_wp_g26_gadgetrail" : "Chimano Compact Gadget Rail",
 	"bm_wp_maxim9_gadgetrail" : "Gecko Gadget Rail",
+	"bm_wp_mp5_download" : "Magazine Down-Load",
 
 	"bm_wp_upg_ass_74_b_legend" : "Vlad's Rodina Barrel",
 	"bm_wp_upg_ass_74_ns_legend" : "Vlad's Rodina Barrel Extension",

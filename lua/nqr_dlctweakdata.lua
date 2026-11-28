@@ -66,5 +66,7 @@ Hooks:PostHook( DLCTweakData, "init", "nqr_DLCTweakData_init", function(self)
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_o_pos_fg", },
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_o_pos_zenitco", },
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_o_pos_a_o_sm", },
+
+		{ type_items = "weapon_mods", item_entry = "wpn_fps_smg_mp5_download", },
 	}
 end)

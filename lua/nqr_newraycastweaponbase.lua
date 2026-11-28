@@ -155,11 +155,10 @@ function NewRaycastWeaponBase:clbk_assembly_complete(clbk, parts, blueprint)
 	end
 
 	local category = tweak_data.weapon[self._name_id].use_data.selection_index == 2 and "primaries" or "secondaries"
-	local slot = managers.blackmarket:equipped_weapon_slot(category)
+	local slot = managers.blackmarket.equipped_weapon_slot_temp and managers.blackmarket:equipped_weapon_slot_temp(category) or managers.blackmarket:equipped_weapon_slot(category)
 
 	for _, part_id in ipairs(blueprint) do
 		local colors = managers.blackmarket:get_part_custom_colors(category, slot, part_id, true)
-
 		if colors then
 			local mod_td = tweak_data.weapon.factory.parts[part_id]
 			local part_data = parts[part_id]
@@ -187,6 +186,9 @@ function NewRaycastWeaponBase:clbk_assembly_complete(clbk, parts, blueprint)
 			end
 		end
 	end
+
+	local crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
+	managers.weapon_factory:update_weapon_stock_config(self._factory_id, crafted.custom_configs, self._unit)
 
 	if self._setup and self._setup.user_unit then
 		self:_chk_has_charms(self._parts, self._setup)
@@ -294,7 +296,7 @@ end
 
 
 function NewRaycastWeaponBase:_default_damage_falloff()
-	local weapon_tweak = tweak_data.weapon[self._name_id]
+	local weapon_tweak = self:weapon_tweak_data() --tweak_data.weapon[self._name_id]
 	local falloff_data = weapon_tweak.damage_falloff or {
 		optimal_range = weapon_tweak.damage_near,
 		far_falloff = weapon_tweak.damage_far
@@ -447,6 +449,7 @@ function NewRaycastWeaponBase:_update_stats_values(disallow_replenish, ammo_data
 	local stats = wep_tweak.stats and deep_clone(wep_tweak.stats) or {}
 	local stats2 = deep_clone(wep_tweak)
 	local modifier_stats = wep_tweak.stats_modifiers
+	local default_blueprint = tweak_data.weapon.factory[self._factory_id] and tweak_data.weapon.factory[self._factory_id].default_blueprint or {}
 
 	--ADD .STATS VALUES
 	--[[for stat, value in pairs(stats) do
@@ -512,7 +515,7 @@ function NewRaycastWeaponBase:_update_stats_values(disallow_replenish, ammo_data
 	if modifier_stats and modifier_stats.alert_size then self._current_stats.alert_size = self._current_stats.alert_size * modifier_stats.alert_size end
 
 	for i, k in pairs(base_stats) do
-		if k.value then
+		if type(k)=="table" and k.value then
 			self._current_stats[i] = type(k.value)=="table" and 0 or (
 				(type(k.value)=="string" or i=="barrel_length") and (parts_stats[i] or k.value)
 			) or k.value+(parts_stats[i] or 0)
@@ -539,13 +542,22 @@ function NewRaycastWeaponBase:_update_stats_values(disallow_replenish, ammo_data
 
 	if parts_stats and parts_stats.spread_multi then self._current_stats.spread_multi = parts_stats.spread_multi end
 
+	self.always_empty = wep_tweak.always_empty
+
 	local length = self._current_stats.barrel_length or 0
-	local length_stock = nil
-	local length_stock_addon = nil
+	local length_stock = 0
+	local length_stock_addon = 0
+	local length_stock_adapter = 0
+	local length_stock_adapter_add = 0
+	local height_stock_add = 0
+	local height_stock_config = self._stock_added_height or 0
+	local cheek_stock_add = 0
+	local cheek_stock_config = self._stock_added_cheek or 0
 	local barrel_md = {0,0,0,0,0}
-	local barrel_md_bulk = {0,0}
-	local device_md = {0,0,0,0,0}
+	local md_bulk = nil
+	local barext_md = nil
 	local result_md = {0,0,0,0,0}
+
 	for _, part_id in ipairs(self._blueprint) do
 		local part = managers.weapon_factory:get_part_data_by_part_id_from_weapon(part_id, self._factory_id, self._blueprint)
 
@@ -556,42 +568,112 @@ function NewRaycastWeaponBase:_update_stats_values(disallow_replenish, ammo_data
 		end
 
 		if part.type~="second_sight" and part.stats.zoom then self._current_stats.zoom = part.stats.zoom end
-		--if part.stats.zoom then self._current_stats.zoom = part.stats.zoom end
 
-		if part.stats.shouldered then self._current_stats.shouldered = true end
+		self._shouldered = self._shouldered==nil and part.stats.shouldered or self._shouldered
 
 		if part.stats.md_code then
-			--[[if part.type=="barrel" then
-				barrel_md = part.stats.md_code
-				barrel_md_bulk = part.stats.md_bulk or barrel_md_bulk
+			if part.type=="barrel_ext" then
+				barext_md = part.stats.md_code
 			else
-				device_md = part.stats.md_code
-			end]]
-			result_md = part.stats.md_code
+				md_bulk = part.stats.md_bulk or md_bulk
+				result_md = part.stats.md_code
+			end
 		end
 
 		if part.stats.length then
-			length = length + part.stats.length
-
-			if part.type=="stock" then
-				length_stock = part.stats.length
+			if part.sub_type=="stock_adapter" then
+				length_stock_adapter = part.stats.length or 0
+				length_stock_adapter_add = part.stats.addon_start_length or 0
 			elseif part.type=="stock_addon" then
 				length_stock_addon = part.stats.length
+			elseif part.stats.shouldered then
+				length_stock = part.stats.length
+			else
+				length = length + part.stats.length
 			end
+		end
+		if part.stats.height then
+			height_stock_add = height_stock_add + part.stats.height
+		end
+		if part.stats.cheek then
+			cheek_stock_add = cheek_stock_add + part.stats.cheek
 		end
 
 		if part.stats.bleedoff then
 			self._bleedoff = part.stats.bleedoff
+		end
+
+		if part.stats.always_empty then
+			self.always_empty = part.stats.always_empty
 		end
 	end
 	--managers.mission._fading_debug_output:script().log(tostring(length_stock), Color.white)
 	--managers.mission._fading_debug_output:script().log(tostring(length_stock_addon), Color.white)
 	--managers.mission._fading_debug_output:script().log(tostring(length), Color.white)
 
-	if length_stock and length_stock_addon then length = length - length_stock end
-	for i, k in pairs((tweak_data.weapon.factory[self._factory_id] and tweak_data.weapon.factory[self._factory_id].default_blueprint) or {}) do
-		self._current_stats.weight = self._current_stats.weight - (tweak_data.weapon.factory.parts[k].stats.weight or 0)
+	local length_stock_config = (self._stock_added_length or 0) / 2.54
+	if length_stock_addon~=0 then
+		if length_stock_adapter~=0 then
+			length_stock_adapter = length_stock_config + length_stock_adapter_add
+			length_stock_config = 0
+		end
+	elseif not stock_adjustable then
+		length_stock_config = 0
 	end
+	self._stock_length = length_stock_adapter + length_stock_addon + length_stock + length_stock_config
+	log("self._stock_length",self._stock_length,length_stock,length_stock_adapter,length_stock_addon,length_stock_adapter_add,length_stock_config)
+	length = math.max(length + self._stock_length, self._stock_length)
+	--log(length)
+	self._stock_height = height_stock_add + height_stock_config
+	self._stock_cheek = cheek_stock_add + cheek_stock_config
+	self.folding = wep_tweak.folding
+
+	if barext_md then
+		result_md = barext_md
+	elseif md_bulk then
+		self._current_stats.weight = self._current_stats.weight + md_bulk[2]
+		length = length + md_bulk[3]
+	end
+
+	local length_stock = 0
+	local length_stock_addon = 0
+	local length_stock_adapter = 0
+	local length_stock_adapter_add = 0
+	local length_stock_config = 0
+	local rearlength = 0
+	for _, part_id in pairs(default_blueprint) do
+		local part = managers.weapon_factory:get_part_data_by_part_id_from_weapon(part_id, self._factory_id, default_blueprint)
+
+		self._current_stats.weight = self._current_stats.weight - (part.stats.weight or 0) - ((part.stats.md_bulk and part.stats.md_bulk[2]) or 0)
+
+		if part.stats.length then
+			if part.sub_type=="stock_adapter" then
+				length_stock_adapter = part.stats.length or 0
+				length_stock_adapter_add = (part.stats.addon_start_length or 0) / 2.54
+			elseif part.type=="stock_addon" then
+				length_stock_addon = part.stats.length
+			elseif part.stats.shouldered then
+				length_stock = part.stats.length
+			end
+		end
+
+		if part.stats.rearlength then
+			rearlength = rearlength + part.stats.rearlength
+		end
+	end
+	local length_stock_config = (self._stock_added_length or 0) / 2.54
+	if length_stock_addon~=0 then
+		if length_stock_adapter~=0 then
+			length_stock_adapter = length_stock_config + length_stock_adapter_add
+			length_stock_config = 0
+		end
+	elseif not stock_adjustable then
+		length_stock_config = 0
+	end
+	self._dflt_stock_length = length_stock_adapter + length_stock_addon + length_stock
+	log("self._dflt_stock_length",self._dflt_stock_length,length_stock,length_stock_adapter,length_stock_addon,length_stock_adapter_add,length_stock_config)
+	self._stock_diff = self._dflt_stock_length - ((self._stock_length~=0 and self._dflt_stock_length~=0) and self._stock_length or self._dflt_stock_length)
+	self._lor = wep_tweak.lor or 0
 
 	for i, k in pairs(managers.weapon_factory:get_assembled_blueprint(self._factory_id, self._blueprint)) do
 		--managers.mission._fading_debug_output:script().log(tostring(k), Color.white)
@@ -611,7 +693,10 @@ function NewRaycastWeaponBase:_update_stats_values(disallow_replenish, ammo_data
 	--managers.mission._fading_debug_output:script().log(tostring("result_md")..": "..tostring(result_md), Color.white)
 	--managers.mission._fading_debug_output:script().log(tostring(result_md[1])..tostring(result_md[2])..tostring(result_md[3])..tostring(result_md[4])..tostring(result_md[5]), Color.yellow)
 
+	self._max_length = length
 	self._length = length
+	self._length = self._max_length - (not self._shouldered and self._stock_length or 0)
+	self._rearlength = rearlength
 	self._caliber = self._current_stats.caliber
 	self._ammotype = self._current_stats.ammotype
 	self._ammotype_data = tweak_data.weapon:nqr_ammotype_data(self._caliber, self._ammotype)
@@ -651,24 +736,22 @@ function NewRaycastWeaponBase:_update_stats_values(disallow_replenish, ammo_data
 	--self._spread = 1 --proj_weight / barrel / (proj_type~="pointy" and 1 or 2) / (wep_tweak.action~="moving_barrel" and 3 or 1)
 	--[[self._kick = (0.1
 		* ((self._result_energy/self._current_stats.weight)/4)
-		* (self._current_stats.shouldered and 1 or 0.5)
+		* (self._shouldered and 1 or 0.5)
 		* ((wep_tweak.action and wep_tweak.action~="moving_barrel" and wep_tweak.action~="blowback" and wep_tweak.action~="roller_delayed") and 1 or 0.5)
 		* (wep_tweak.rise_factor and 1+wep_tweak.rise_factor/5 or 1)
 		* md_flash * md_brake * md_can
 	)]]
 	self._kick = tweak_data.weapon:nqr_kick(self._ammotype_data, self._barrel_length, self._weight, self._name_id)
 	self._kick = (self._kick
-		* (self._current_stats.shouldered and 1 or 0.5)
 		* md_flash * md_brake * md_can
 	)
-	local stock_factor = (self._current_stats.shouldered and 1 or 2)
 	local action_factor = wep_tweak.action and (
 		(wep_tweak.action=="gatling" and 1)
 		or (wep_tweak.action=="blowback" and 2)
 		or (wep_tweak.action~="moving_barrel" and wep_tweak.action~="roller_delayed" and 3)
 	) or 1
 	--self._recoil = ( (self._result_energy/(math.sqrt(self._weight)))*(1+(self._rise_factor/5)) ) * action_factor * stock_factor * md_comp * (1+(self._kick*0.1)) * 0.005
-	self._recoil = tweak_data.weapon:nqr_rise(self._ammotype_data, self._barrel_length, self._weight, self._name_id) * stock_factor * md_comp * (1+(self._kick*0.1))
+	self._recoil = tweak_data.weapon:nqr_rise(self._ammotype_data, self._barrel_length, self._weight, self._name_id) * md_comp * (1+(self._kick*0.1))
 	self._kick = self._kick * (2-((md_flash^2) * (md_supp~=1 and ((2-md_supp)^0.2) or md_brake) * (md_can^2)))
 	self._shake_mul = 1
 	if wep_tweak.recoilless then self._recoil = 0.5 self._kick = 0.5 end
@@ -724,8 +807,13 @@ function NewRaycastWeaponBase:get_reticle_obj()
 		local part_id = managers.weapon_factory:get_part_id_from_weapon_by_type(second_sight and "second_sight" or "sight", self._blueprint)
 		local part_tweak = tweak_data.weapon.factory.parts[part_id]
 
-		if alive(part.unit) and not part_tweak.blank_sight then
-			self._reticle_obj = part.unit:get_object(Idstring("g_reddot")) or part.unit:get_object(Idstring("g_gfx")) or part.unit:get_object(Idstring("g_reticle"))
+		if part_tweak and alive(part.unit) and not part_tweak.blank_sight then
+			self._reticle_obj = (
+				part.unit:get_object(Idstring("g_reddot"))
+				or part.unit:get_object(Idstring("g_gfx"))
+				or part.unit:get_object(Idstring("g_reticle"))
+				or part.unit:get_object(Idstring("g_reddot_1"))
+			)
 			self._reticle_holo = not part_tweak.reticle_obj
 		end
 	end
@@ -771,7 +859,19 @@ function NewRaycastWeaponBase:set_gadget_on(gadget_on, ignore_enable, gadgets, c
 
 		if gadget and alive(gadget.unit) then
 			gadget.unit:base():set_state(self._gadget_on == i, sound and self._sound_fire, current_state)
+			--gadget.unit:set_local_position(self._gadget_on==1 and Vector3(0,0,10) or Vector3(0,0,0))
 		end
+	end
+end
+function NewRaycastWeaponBase:toggle_stock(initialize)
+	if self._stock_config and self._stock_config.fold then
+		self._stock_config.fold = 1 - self._stock_config.fold
+		self._shouldered = self._stock_config.fold==0
+
+		--log("NewRaycastWeaponBase:toggle_stock, update_weapon_stock_config", self._factory_id)
+		managers.weapon_factory:update_weapon_stock_config(self._factory_id, self._stock_config, self._unit)
+
+		return true
 	end
 end
 
@@ -867,7 +967,7 @@ function NewRaycastWeaponBase:_set_parts_visible(visible, dont_touch_mag)
 		for part_id, data in pairs(self._parts) do
 			local unit = data.unit or data.link_to_unit
 
-			local is_mag = (dont_touch_mag or self._magdrop) and tweak_data.weapon.factory.parts[part_id] and (
+			local is_mag = (dont_touch_mag or self._magdrop or self.no_mag) and tweak_data.weapon.factory.parts[part_id] and (
 				tweak_data.weapon.factory.parts[part_id].type=="loader"
 				or tweak_data.weapon.factory.parts[part_id].type=="magazine"
 				or tweak_data.weapon.factory.parts[part_id].type=="magazine2"
@@ -879,7 +979,7 @@ function NewRaycastWeaponBase:_set_parts_visible(visible, dont_touch_mag)
 
 				unit:set_visible(is_visible)
 
-				if not visible and (not unit:base() or unit:base().GADGET_TYPE ~= "second_sight") then
+				if not visible and (not unit:base() or (unit:base().GADGET_TYPE ~= "second_sight" and unit:base().GADGET_TYPE ~= "simple_anim")) then
 					anim_groups = unit:anim_groups()
 
 					for _, anim in ipairs(anim_groups) do
@@ -1055,6 +1155,7 @@ function NewRaycastWeaponBase:_ads_mod()
 	local has_magnifier = nil
 	local sightpairs = nil
 
+	--local csc = managers.weapon_factory:get_assembled_blueprint(self._factory_id, self._blueprint)
 	for _, id in ipairs(managers.weapon_factory:get_assembled_blueprint(self._factory_id, self._blueprint)) do
 		local part = managers.weapon_factory:_part_data(id, self._factory_id)
 		table.insert(parts, id)
@@ -1073,13 +1174,14 @@ function NewRaycastWeaponBase:_ads_mod()
 		return self:is_second_sight_on() and (has_magnifier and 2 or 0) or 0
 	elseif not sightpairs then
 		return 0
+	elseif self._cheekweld and self._cheekweld<0 then
+		return math.max(0.5, -self._cheekweld)
 	end
 
 	local no_pair = 1.5
 	for _, id in pairs(sightpairs) do
 		if table.contains(parts, id) then no_pair = 0 break end
 	end
-
 	return no_pair
 end
 
@@ -1277,7 +1379,7 @@ function NewRaycastWeaponBase:_set_parts_enabled(enabled)
 
 		for part_id, data in pairs(self._parts) do
 			if alive(data.unit) then
-				if not enabled and (not data.unit:base() or data.unit:base().GADGET_TYPE ~= "second_sight") then
+				if not enabled and (not data.unit:base() or (data.unit:base().GADGET_TYPE ~= "second_sight" and data.unit:base().GADGET_TYPE ~= "simple_anim")) then
 					anim_groups = data.unit:anim_groups()
 
 					for _, anim in ipairs(anim_groups) do
@@ -1423,6 +1525,8 @@ function NewRaycastWeaponBase:on_enabled(...)
 	NewRaycastWeaponBase.super.on_enabled(self, ...)
 	self:_set_parts_enabled(true)
 	self:set_gadget_on(self._last_gadget_idx, false)
+	local user_unit = self._setup and self._setup.user_unit
+	if user_unit then user_unit:network():send("set_weapon_gadget_state", self._gadget_on) end
 
 	if self:clip_empty() then
 		--self:tweak_data_anim_play_at_end("magazine_empty")
@@ -1454,7 +1558,7 @@ end
 
 --ANIM PLAY: OFFSET ARGUMENT, DONT_PLAY ARGUMENT
 function NewRaycastWeaponBase:tweak_data_anim_play(anim, speed_multiplier, offsetq, dont_play, skip_sao_check)
-	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(offsetq),  Color.white)
+	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(speed_multiplier).." "..tostring(offsetq),  Color.white)
 
 	if not skip_sao_check and self:weapon_tweak_data().sao and anim=="fire" and dont_play then
 		self:tweak_data_anim_stop("fire", true)
@@ -1466,20 +1570,28 @@ function NewRaycastWeaponBase:tweak_data_anim_play(anim, speed_multiplier, offse
 	local effect_manager = World:effect_manager()
 	speed_multiplier = speed_multiplier or 1
 	local data = tweak_data.weapon.factory[self._factory_id]
-	local offset = (offsetq and offsetq~=0) and offsetq or self:_get_anim_start_offset(anim_name)
+	--local offset = (offsetq and offsetq~=0) and offsetq or self:_get_anim_start_offset(animation_data)
 
 	if self._active_animation_effects[anim] then for _, effect in ipairs(self._active_animation_effects[anim]) do World:effect_manager():kill(effect) end end
 	self._active_animation_effects[anim] = {}
 
 	if data.animations and data.animations[unit_anim] then
-		local anim_name = data.animations[unit_anim]
+		local animation_data = data.animations[unit_anim]
+		local anim_name = type(animation_data) == "table" and animation_data.anim or animation_data
 		local ids_anim_name = Idstring(anim_name)
 		local length = self._unit:anim_length(ids_anim_name)
 
 		self._unit:anim_stop(ids_anim_name)
 		if not dont_play then self._unit:anim_play_to(ids_anim_name, length, speed_multiplier) end
 
+		--local offset = (offsetq and offsetq~=0) and offsetq or self:_get_anim_start_offset(animation_data)
+		local offset = self:_get_anim_start_offset(animation_data) or (offsetq and offsetq~=0) and offsetq
 		if offset then self._unit:anim_set_time(ids_anim_name, offset) end
+
+		if type(animation_data)=="table" then
+			length = self:_get_anim_legth_modifier(animation_data, length)
+			self._unit:anim_play_to(ids_anim_name, length, speed_multiplier)
+		end
 	end
 	if data.animation_effects and data.animation_effects[unit_anim] then
 		local effect_table = data.animation_effects[unit_anim]
@@ -1495,14 +1607,22 @@ function NewRaycastWeaponBase:tweak_data_anim_play(anim, speed_multiplier, offse
 
 	for part_id, data in pairs(self._parts) do
 		if data.unit and data.animations and data.animations[unit_anim] then
-			local anim_name = data.animations[unit_anim]
+			local animation_data = data.animations[unit_anim]
+			local anim_name = type(animation_data) == "table" and animation_data.anim or animation_data
 			local ids_anim_name = Idstring(anim_name)
 			local length = data.unit:anim_length(ids_anim_name)
 
 			data.unit:anim_stop(ids_anim_name)
 			if not dont_play then data.unit:anim_play_to(ids_anim_name, length, speed_multiplier) end
 
+			--local offset = (offsetq and offsetq~=0) and offsetq or self:_get_anim_start_offset(animation_data)
+			local offset = self:_get_anim_start_offset(animation_data) or (offsetq and offsetq~=0) and offsetq
 			if offset then data.unit:anim_set_time(ids_anim_name, offset) end
+
+			if type(animation_data)=="table" then
+				length = self:_get_anim_legth_modifier(animation_data, length)
+				data.unit:anim_play_to(ids_anim_name, length, speed_multiplier)
+			end
 		end
 		if data.unit and data.animation_effects and data.animation_effects[unit_anim] then
 			local effect_table = data.animation_effects[unit_anim]
@@ -1517,14 +1637,14 @@ function NewRaycastWeaponBase:tweak_data_anim_play(anim, speed_multiplier, offse
 		end
 	end
 
-
 	self:set_reload_objects_visible(true, anim)
-	if not dont_play then NewRaycastWeaponBase.super.tweak_data_anim_play(self, orig_anim, speed_multiplier, offsetq, dont_play) end
+	--if not dont_play then NewRaycastWeaponBase.super.tweak_data_anim_play(self, orig_anim, speed_multiplier, offsetq, dont_play) end
+	NewRaycastWeaponBase.super.tweak_data_anim_play(self, orig_anim, speed_multiplier, offsetq, dont_play)
 
 	return true
 end
 function NewRaycastWeaponBase:tweak_data_anim_stop(anim, skip_sao_check)
-	--managers.mission._fading_debug_output:script().log(tostring(anim),  Color.white)
+	--managers.mission._fading_debug_output:script().log(tostring(anim),  Color.red)
 
 	if not skip_sao_check and self:weapon_tweak_data().sao and anim=="fire" then
 		self:tweak_data_anim_play("fire", 1, 0.05, true, true)
@@ -1537,14 +1657,16 @@ function NewRaycastWeaponBase:tweak_data_anim_stop(anim, skip_sao_check)
 	local data = tweak_data.weapon.factory[self._factory_id]
 
 	if data.animations and data.animations[unit_anim] then
-		local anim_name = data.animations[unit_anim]
+		local animation_data = data.animations[unit_anim]
+		local anim_name = type(animation_data) == "table" and animation_data.anim or animation_data
 
 		self._unit:anim_stop(Idstring(anim_name))
 	end
 
 	for part_id, data in pairs(self._parts) do
 		if data.unit and data.animations and data.animations[unit_anim] then
-			local anim_name = data.animations[unit_anim]
+			local animation_data = data.animations[unit_anim]
+			local anim_name = type(animation_data) == "table" and animation_data.anim or animation_data
 
 			data.unit:anim_stop(Idstring(anim_name))
 		end
@@ -1563,18 +1685,24 @@ function NewRaycastWeaponBase:tweak_data_anim_stop(anim, skip_sao_check)
 	NewRaycastWeaponBase.super.tweak_data_anim_stop(self, orig_anim)
 end
 function NewRaycastWeaponBase:tweak_data_anim_pause(anim, offset, second)
-	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(offset),  Color.white)
+	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(offset),  Color.green)
 
 	local unit_anim = anim
 	local data = tweak_data.weapon.factory[self._factory_id]
 	local selfcsc = (second and alive(self._second_gun)) and self._second_gun:base() or self
 
 	if data.animations and data.animations[unit_anim] then
-		selfcsc._unit:anim_set_time(Idstring(data.animations[unit_anim]), offset)
+		local animation_data = data.animations[unit_anim]
+		local anim_name = type(animation_data) == "table" and animation_data.anim or animation_data
+
+		selfcsc._unit:anim_set_time(Idstring(anim_name), offset)
 	end
 	for part_id, data in pairs(selfcsc._parts) do
 		if data.animations and data.animations[unit_anim] then
-			data.unit:anim_set_time(Idstring(data.animations[unit_anim]), offset)
+			local animation_data = data.animations[unit_anim]
+			local anim_name = type(animation_data) == "table" and animation_data.anim or animation_data
+
+			data.unit:anim_set_time(Idstring(anim_name), offset)
 		end
 	end
 
@@ -1610,32 +1738,63 @@ function NewRaycastWeaponBase:set_reload_objects_visible(visible, anim)
 	end
 end
 
+function NewRaycastWeaponBase:_get_anim_start_offset(anim)
+	if type(anim) ~= "table" then
+		return false
+	end
+
+	if anim.bullet_vars then
+		local ammo = self:get_ammo_remaining_in_clip()
+
+		anim = anim.bullet_vars[ammo] or anim
+	end
+
+	return anim.from
+end
+function NewRaycastWeaponBase:_get_anim_legth_modifier(anim, length)
+	if type(anim) ~= "table" then
+		return length
+	end
+
+	if anim.bullet_vars then
+		local ammo = self:get_ammo_remaining_in_clip()
+
+		anim = anim.bullet_vars[ammo] or anim
+	end
+
+	return anim.to or length
+end
+
 
 
 --NEW FUNCTION: MAGDROP
-function NewRaycastWeaponBase:do_magdrop(fresh_mag)
-	self._magdrop = true
-	
-	self:drop_magazine_object()
+function NewRaycastWeaponBase:do_magdrop(fresh_mag, dont_drop)
 	if self:use_shotgun_reload() then
 		self:set_ammo_total(math.max(self:get_ammo_total() - 1, 0))
 		managers.hud:set_ammo_amount(self:selection_index(), self:ammo_info())
 		return
 	end
-	self:set_mag_visibility(false)
-	if self._second_gun then
-		self._second_gun:base():drop_magazine_object()
-		self._second_gun:base():set_mag_visibility(false)
+
+	if not dont_drop then
+		self:drop_magazine_object()
+		self:set_mag_visibility(false)
+		if self._second_gun then
+			self._second_gun:base():drop_magazine_object()
+			self._second_gun:base():set_mag_visibility(false)
+		end
 	end
 
 	local amount_to_deduct = fresh_mag and self:get_ammo_max_per_clip() or (math.max(self:get_ammo_remaining_in_clip()-self:get_chamber(), 0))
 	local ammo_clip = math.min(self:get_chamber(), self:get_ammo_remaining_in_clip())
-	self:set_ammo_total(math.max(self:get_ammo_total()-amount_to_deduct, ammo_clip))
+	self:set_ammo_total(math.max(self:get_ammo_total()-(dont_drop and 0 or amount_to_deduct), ammo_clip))
 	self:set_ammo_remaining_in_clip(ammo_clip)
 	managers.hud:set_ammo_amount(self:selection_index(), self:ammo_info())
 
-	--managers.mission._fading_debug_output:script().log(tostring("csc"), Color.white)
+	if dont_drop then return end
 
+	self._magdrop = true
+
+	--managers.mission._fading_debug_output:script().log(tostring("csc"), Color.white)
 end
 
 --RELOAD_SPEED_MULTIPLIER: -
@@ -1864,7 +2023,9 @@ function NewRaycastWeaponBase:update_bolting(t, reloading)
 					if self._is_bolting~=2 and self.chamber_state~=0 and not (not self.chamber_state and not wep_mechanical and self:clip_empty()) then
 						if not self.chamber_state and self:get_ammo_remaining_in_clip()>0 and self._next_fire_allowed and self._next_fire_allowed<t then
 							self.chamber_state = 0
-							self:set_ammo_remaining_in_clip(self:get_ammo_remaining_in_clip()-1)
+
+							local csc = table.get_key(self.r_cycle, "r_get_new_mag_in")
+							self:set_ammo_remaining_in_clip(self:get_ammo_remaining_in_clip() - 1, csc and self.r_stage and self.r_stage>csc)
 							self:use_ammo(self, 1)
 							managers.hud:set_ammo_amount(self:selection_index(), self:ammo_info())
 						end
@@ -1888,7 +2049,8 @@ function NewRaycastWeaponBase:update_bolting(t, reloading)
 				elseif (bolting_stage_t1 < t) and (t < bolting_stage_t2) then
 					if self._is_bolting~=2 and self.chamber_state~=0 and not (not self.chamber_state and not wep_mechanical and self:clip_empty()) then
 						if not self.chamber_state and self:get_ammo_remaining_in_clip()>0 and self._next_fire_allowed and self._next_fire_allowed<t then
-							self:set_ammo_remaining_in_clip(self:get_ammo_remaining_in_clip()-1)
+							local csc = table.get_key(self.r_cycle, "r_get_new_mag_in")
+							self:set_ammo_remaining_in_clip(self:get_ammo_remaining_in_clip() - 1, csc and self.r_stage and self.r_stage>csc)
 							self:use_ammo(self, 1)
 							managers.hud:set_ammo_amount(self:selection_index(), self:ammo_info())
 						end
@@ -2127,6 +2289,12 @@ function NewRaycastWeaponBase:get_ammo_max_total()
 		+ self:calculate_ammo_max_per_clip()
 		+ (self._total_ammo_mod or 0)
 	)
+end
+
+function NewRaycastWeaponBase:set_ammo_remaining_in_clip(ammo, dont_check_bullets)
+	NewRaycastWeaponBase.super.set_ammo_remaining_in_clip(self, ammo)
+	self:update_firemode_gui_ammo()
+	if not dont_check_bullets then self:check_bullet_objects() end
 end
 
 

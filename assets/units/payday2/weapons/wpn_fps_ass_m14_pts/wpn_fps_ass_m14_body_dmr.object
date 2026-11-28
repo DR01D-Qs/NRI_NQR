@@ -1,0 +1,7 @@
+<dynamic_object>
+    <diesel materials="units/payday2/weapons/wpn_fps_ass_m14_pts/wpn_fps_ass_m14_body_dmr" orientation_object="rp_wpn_fps_ass_m14_body_dmr"/>
+    <graphics>
+        <object enabled="true" name="g_dmr" />
+        <object enabled="true" name="g_dmr_cheek" />
+    </graphics>
+</dynamic_object>

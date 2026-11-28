@@ -1,0 +1,19 @@
+<materials version="3">
+	<material name="mat_fence" render_template="generic:DIFFUSE_TEXTURE:GSMA_TEXTURE:NORMALMAP" version="2">
+		<diffuse_texture file="units/pd2_dlc_run/props/run_prop_fence_01/run_prop_fence_01_df" />
+		<bump_normal_texture file="units/pd2_dlc_run/props/run_prop_fence_01/run_prop_fence_01_nm" />
+		<material_texture file="units/pd2_dlc_run/props/run_prop_fence_01/run_prop_fence_01_gsma" />
+	</material>
+	<material name="mat_fence_lod" render_template="generic:DIFFUSE_TEXTURE:GSMA_TEXTURE:NORMALMAP" version="2">
+		<diffuse_texture file="units/pd2_dlc_run/props/run_prop_fence_01/run_prop_fence_01_df" mip="4" />
+		<bump_normal_texture file="units/pd2_dlc_run/props/run_prop_fence_01/run_prop_fence_01_nm" mip="4" />
+		<material_texture file="units/pd2_dlc_run/props/run_prop_fence_01/run_prop_fence_01_gsma" mip="4" />
+	</material>
+	<material name="mat_grill" render_template="generic:ALPHA_MASKED:DIFFUSE_TEXTURE:DOUBLE_SIDED:EXTERNAL_ALPHA_REF:NORMALMAP" version="2">
+		<diffuse_texture file="units/world/props/shared_textures/fence_tile_df"/>
+        <bump_normal_texture file="units/world/props/shared_textures/fence_tile_nm"/>
+        <variable value="0.15" type="scalar" name="alpha_ref"/>
+	</material>
+	<material name="shadow_caster" render_template="shadow_caster_only" version="2" />
+</materials>
+   

@@ -1,0 +1,7 @@
+<dynamic_object>
+    <diesel materials="units/payday2/weapons/wpn_fps_ass_g36_pts/wpn_fps_ass_g36_s_sl8" orientation_object="rp_wpn_upg_g36_s_sl8"/>
+    <graphics>
+        <object enabled="true" name="g_sl8" />
+        <object enabled="true" name="g_sl8_cheek" />
+    </graphics>
+</dynamic_object>

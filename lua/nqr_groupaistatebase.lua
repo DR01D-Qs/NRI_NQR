@@ -123,7 +123,7 @@ end
 
 --DONT DO GAMEOVER UNTIL EVERYONE IS IN CUSTODY
 function GroupAIStateBase:check_gameover_conditions()
-	if not Network:is_server() or managers.platform:presence() ~= "Playing" or setup:has_queued_exec() then
+	if not self._is_server or managers.platform:presence() ~= "Playing" or setup:has_queued_exec() then
 		return false
 	end
 
@@ -179,7 +179,7 @@ function GroupAIStateBase:check_gameover_conditions()
 		gameover = true
 	end
 
-	gameover = gameover or managers.skirmish:check_gameover_conditions()
+	gameover = false
 
 	if gameover then
 		if not self._gameover_clbk then

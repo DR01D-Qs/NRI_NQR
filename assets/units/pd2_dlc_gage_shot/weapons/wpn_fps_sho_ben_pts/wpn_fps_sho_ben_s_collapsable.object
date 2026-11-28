@@ -1,0 +1,7 @@
+<dynamic_object>
+    <diesel orientation_object="rp_wpn_fps_shot_benelli_s_collapsable" materials="units/pd2_dlc_gage_shot/weapons/wpn_fps_sho_ben_pts/wpn_fps_sho_ben_s_collapsable"/>
+    <graphics>
+        <object enabled="true" name="g_collapsable_lod0"/>
+        <object enabled="true" name="g_collapsable_butt"/>
+    </graphics>
+</dynamic_object>

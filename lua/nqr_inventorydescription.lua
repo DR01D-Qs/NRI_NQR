@@ -77,7 +77,7 @@ function WeaponDescription._get_stats(name, category, slot, blueprint)
 	end
 
 	local base_stats = WeaponDescription._get_base_stats(name)
-	local mods_stats = WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonus_stats)
+	local mods_stats = WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonus_stats, category, slot)
 	local skill_stats = WeaponDescription._get_skill_stats(name, category, slot, base_stats, mods_stats, silencer, single_mod, auto_mod, blueprint)
 	local clip_ammo, max_ammo, ammo_data = WeaponDescription.get_weapon_ammo_info(name, tweak_data.weapon[name].stats.extra_ammo--[[, base_stats.totalammo.index + mods_stats.totalammo.index]])
 
@@ -158,6 +158,19 @@ function WeaponDescription._get_base_stats(name)
 	local factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(name)
 	local default_blueprint = managers.weapon_factory:get_default_blueprint_by_factory_id(factory_id)
 
+	local stock_data = nil
+	local config = nil
+	local lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable = nil
+	local stock_adjustable = nil
+	local stock_length = 0
+	local length_stock = 0
+	local length_stock_addon = 0
+	local length_stock_adapter = 0
+	local length_stock_adapter_add = 0
+
+	local md_bulk = {0,0,0}
+	local barext = nil
+
 	for _, stat in pairs(WeaponDescription._stats_shown) do
 		base_stats[stat.name] = {}
 
@@ -210,8 +223,25 @@ function WeaponDescription._get_base_stats(name)
 
 			for i, k in pairs(default_blueprint) do
 				part_data = managers.weapon_factory:get_part_data_by_part_id_from_weapon(k, factory_id, default_blueprint)
-				if part_data.stats and (part_data.stats.length or part_data.stats.barrel_length) then
-					base_stats[stat.name].value = base_stats[stat.name].value + (part_data.stats.length or 0) + (part_data.stats.barrel_length or 0)
+				if part_data.stats then
+					if part_data.stats.length or part_data.stats.barrel_length then
+						if part_data.sub_type=="stock_adapter" then
+							length_stock_adapter = part_data.stats.length or 0
+							length_stock_adapter_add = part_data.stats.addon_start_length or 0
+						elseif part_data.type=="stock_addon" then
+							length_stock_addon = part_data.stats.length or 0
+						elseif part_data.stats.shouldered then
+							length_stock = part_data.stats.length or 0
+						else
+							base_stats.length.value = base_stats.length.value + (part_data.stats.length or 0) + (part_data.stats.barrel_length or 0)
+						end
+
+						if part_data.stock_data then
+							config = {}
+							lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable = managers.weapon_factory:get_stock_data(part_data.stock_data, config)
+							stock_adjustable = part_data.stats.adjustable
+						end
+					end
 				end
 			end
 		elseif tweak_default_stats[stat.name] then
@@ -221,23 +251,47 @@ function WeaponDescription._get_base_stats(name)
 
 	for o, l in pairs(default_blueprint) do
 		part_data = managers.weapon_factory:get_part_data_by_part_id_from_weapon(l, factory_id, default_blueprint)
+
 		if part_data.stats and part_data.stats.bleedoff then
 			base_stats.bleedoff = part_data.stats.bleedoff
 		end
+
+		if part_data.stats.md_bulk then
+			md_bulk = part_data.stats.md_bulk
+		end
+
+		if part_data.type=="barrel_ext" and part_data.sub_type~="remove" then
+			barext = true
+		end
+	end
+
+	local length_stock_config = (added_length or 0) / 2.54
+	if length_stock_addon~=0 then
+		if length_stock_adapter~=0 then
+			length_stock_adapter = length_stock_config + length_stock_adapter_add
+			length_stock_config = 0
+		end
+	elseif not stock_adjustable then
+		length_stock_config = 0
+	end
+	stock_length = length_stock_adapter + length_stock_addon + length_stock + length_stock_config
+	base_stats.stock_length = stock_length
+	base_stats.stock_shoulderable = shoulderable
+	base_stats.length.value = base_stats.length.value + stock_length
+
+	if not barext then
+		base_stats.length.value = base_stats.length.value + md_bulk[3]
 	end
 
 	return base_stats
 end
 
-function WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonus_stats)
+function WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonus_stats, category, slot)
 	local mods_stats = {}
 	local wep_tweak = tweak_data.weapon[name]
 
 	for _, stat in pairs(WeaponDescription._stats_shown) do
-		mods_stats[stat.name] = {
-			index = 0,
-			value = 0
-		}
+		mods_stats[stat.name] = { index = 0, value = 0 }
 	end
 
 	if equipped_mods then
@@ -245,8 +299,20 @@ function WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonu
 		local tweak_factory = tweak_data.weapon.factory.parts
 		local factory_id = managers.weapon_factory:get_factory_id_by_weapon_id(name)
 		local default_blueprint = managers.weapon_factory:get_default_blueprint_by_factory_id(factory_id)
-
 		local part_data = nil
+
+		local stock_data = nil
+		local config = nil
+		local lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable = nil
+		local stock_adjustable = nil
+		local stock_length = 0
+		local length_stock = 0
+		local length_stock_addon = 0
+		local length_stock_adapter = 0
+		local length_stock_adapter_add = 0
+
+		local md_bulk = {0,0,0}
+		local barext = nil
 
 		for _, mod in ipairs(equipped_mods) do
 			part_data = managers.weapon_factory:get_part_data_by_part_id_from_weapon(mod, factory_id, equipped_mods)
@@ -263,11 +329,55 @@ function WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonu
 						if part_data.custom_stats and part_data.custom_stats.fire_rate_multiplier then
 							mods_stats[stat.name].value = base_stats[stat.name].value * (part_data.custom_stats.fire_rate_multiplier - 1)
 						end
-					else						
+					elseif stat.name=="length" --[[or stat.name=="barrel_length"]] then
+						if part_data.sub_type=="stock_adapter" then
+							length_stock_adapter = part_data.stats.length or 0
+							length_stock_adapter_add = part_data.stats.addon_start_length or 0
+						elseif part_data.type=="stock_addon" then
+							length_stock_addon = part_data.stats.length or 0
+						elseif part_data.stats.shouldered then
+							length_stock = part_data.stats.length or 0
+						else
+							mods_stats.length.value = mods_stats.length.value + (part_data.stats.length or 0) --[[+ (part_data.stats.barrel_length or 0)]]
+						end
+
+						if part_data.stock_data then
+							config = managers.blackmarket:get_part_custom_config(category, slot, mod)
+							lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable = managers.weapon_factory:get_stock_data(part_data.stock_data, config)
+							stock_adjustable = part_data.stats.adjustable
+						end
+					else
 						mods_stats[stat.name].value = mods_stats[stat.name].value + (part_data.stats[stat.name] or 0)
 					end
 				end
+
+				if part_data.stats.md_bulk then
+					md_bulk = part_data.stats.md_bulk
+				end
+
+				if part_data.type=="barrel_ext" and part_data.sub_type~="remove" then
+					barext = true
+				end
 			end
+		end
+
+		local length_stock_config = (added_length or 0) / 2.54
+		if length_stock_addon~=0 then
+			if length_stock_adapter~=0 then
+				length_stock_adapter = length_stock_config + length_stock_adapter_add
+				length_stock_config = 0
+			end
+		elseif not stock_adjustable then
+			length_stock_config = 0
+		end
+		stock_length = length_stock_adapter + length_stock_addon + length_stock + length_stock_config
+		mods_stats.stock_length = stock_length
+		mods_stats.stock_shoulderable = shoulderable
+		mods_stats.length.value = mods_stats.length.value + stock_length - base_stats.stock_length
+
+		if not barext then
+			mods_stats.weight.value = mods_stats.weight.value + md_bulk[2]
+			mods_stats.length.value = mods_stats.length.value + md_bulk[3]
 		end
 
 		for o, l in pairs(default_blueprint) do
@@ -279,6 +389,12 @@ function WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonu
 							if mods_stats.barrel_length.value==base_stats.barrel_length.value then
 								mods_stats.barrel_length.value = 0
 							end
+						elseif i=="length" and (
+							part_data.sub_type=="stock_adapter"
+							or part_data.type=="stock_addon"
+							or part_data.stats.shouldered
+						) then
+							--nothing lol
 						else
 							mods_stats[i].value = mods_stats[i].value - part_data.stats[i]
 						end
@@ -289,6 +405,11 @@ function WeaponDescription._get_mods_stats(name, base_stats, equipped_mods, bonu
 					if mods_stats.magazine.value==base_stats.magazine.value then
 						mods_stats.magazine.value = 0
 					end
+				end
+
+				if part_data.stats.md_bulk then
+					mods_stats.weight.value = mods_stats.weight.value - part_data.stats.md_bulk[2]
+					mods_stats.length.value = mods_stats.length.value - part_data.stats.md_bulk[3]
 				end
 			end
 		end
@@ -386,7 +507,7 @@ function WeaponDescription.get_stats_for_mod(mod_name, weapon_name, category, sl
 	end
 
 	local base_stats = WeaponDescription._get_base_stats(weapon_name)
-	local mods_stats = WeaponDescription._get_mods_stats(weapon_name, base_stats, equipped_mods)
+	local mods_stats = WeaponDescription._get_mods_stats(weapon_name, base_stats, equipped_mods, category, slot)
 
 	local part_data = nil
 	for i, k in pairs(equipped_mods) do

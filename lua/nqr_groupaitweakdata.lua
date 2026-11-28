@@ -125,7 +125,7 @@ Hooks:PostHook(GroupAITweakData, "_init_task_data", "nqr_GroupAITweakData:_init_
 		ukrainian_job = {1.2,1}, --ukrainian job
 		fex = {1,1.5}, --buluc's mansion
 		rat = {1.4,2}, --cook off
-		sand = {1,1.5}, --the ukrainian prisoner
+		sand = {1,2}, --the ukrainian prisoner
 		help = {1,1.5}, --prison nightmare
 		rvd1 = {1.2,1.5}, --reservoir dogs 1
 		rvd2 = {1.2,2.5}, --reservoir dogs 2
@@ -151,7 +151,7 @@ Hooks:PostHook(GroupAITweakData, "_init_task_data", "nqr_GroupAITweakData:_init_
 		election_day_3_skip1 = {1.4,2}, --election day 3
 		election_day_3_skip2 = {1.4,2}, --election day 3
 		bex = {1.3,2}, --san martin
-		chas = {1.2,1.5}, --dragon heist
+		chas = {1.8,2.0}, --dragon heist
 		escape_cafe = {0.5,1.5}, --escape cafe
 		escape_cafe_day = {0.5,1.5}, --escape cafe
 		escape_park = {0.5,1.5}, --escape park

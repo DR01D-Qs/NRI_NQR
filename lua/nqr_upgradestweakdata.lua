@@ -246,8 +246,9 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 		}, [16] = {
 			"m1897",
 		}, [17] = {
-		}, [18] = {
 			"serbu",
+		}, [18] = {
+			"bleckert",
 		}, [19] = {
 			"m590",
 		}, [20] = {
@@ -479,6 +480,7 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 			"nin",
 		}, [3] = {
 			"shillelagh",
+			"order",
 			"barbedwire",
 			"push",
 		}, [4] = {

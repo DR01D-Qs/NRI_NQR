@@ -24,6 +24,8 @@
 
 	"nqr_key_melee_name" : "Оружие Ближнего Боя",
 	"nqr_key_melee_desc" : "Достать имеющееся оружие Ближнего Боя",
+	"nqr_key_stock_name" : "Складывание Приклада",
+	"nqr_key_stock_desc" : "Сложить/разложить Приклад текущего оружия, если возможно",
 
 	"dialog_skip_progression_title" : "Как вы предпочитаете начать?",
 	"dialog_skip_progression" : "Несмотря на то, что NQR ещё в разработке и многие системы определённо требуют доработки, я всё же рекомендую начать с нуля, так как прокачиваться всё равно довольно весело!$NL;Вы можете попробовать новый способ зарабатывания очков опыта, бросающие вызов низкие сложности, осмысленную прогрессию оружия и перебалансированную экономику.$NL;$NL;Впрочем, пока что, если вы просто хотите поиграться с новыми штуками, то вы можете сразу получить 100 уровень и кучу денег.",
@@ -83,6 +85,13 @@
 	"hint_not_refillable" : "Нет патронов для вашего оружия",
 	"hud_action_nqr_corpse_loot" : "Сбор патронов",
 	"hint_stand_up_no_stamina" : "Ты слишком устал, чтобы подняться. Перестань двигаться!",
+	"hint_stock_not_foldable" : "Этот Приклад нельзя сложить",
+	"hint_no_stock" : "Нет приклада",
+	"hint_nofold_0" : "Твой $PART_TYPE не даёт сложить/разложить этот Приклад",
+	"hint_nofold_1" : "Твой $PART_TYPE не даёт сложить этот Приклад",
+	"bm_nofold" : "Нельзя сложить в текущей конфигурации.",
+	"bm_nofold_0" : "$NOFOLD не позволит сложить/разложить, если его не извлечь.",
+	"bm_nofold_1" : "$NOFOLD не позволит сложить.",
 
 
 
@@ -110,6 +119,15 @@
 
 	"bm_gadget_power_laser" : "Мощность Лазера",
 	"bm_gadget_power_flashlight" : "Мощность Фонарика",
+
+	"bm_menu_btn_customize_stock" : "Настроить Приклад",
+	"bm_stock_fold" : "Складывание",
+	"bm_stock_folded" : "Сложен",
+	"bm_stock_unfolded" : "Разложен",
+	"bm_stock_length" : "Длина",
+	"bm_stock_addon_length" : "Длина Модуля",
+	"bm_stock_height" : "Высота Тыльника",
+	"bm_stock_cheek" : "Высота Щеки",
 
 	"bm_menu_extra" : "Доп",
 	"bm_menu_extra_plural" : "Планки Прицелов",
@@ -143,9 +161,12 @@
 
 	"bm_wp_not_a_stock_desc" : "Не выполняет функцию Приклада.",
 	"bm_wp_stock_collapsable_desc" : "Можно сложить.",
-	"bm_wp_stock_foldable_desc" : "Можно сложить.",
+	"bm_wp_stock_foldable" : "Складываемый.",
 	"bm_wp_stock_not_foldable_desc" : "Нельзя сложить при текущей конфигурации оружия.",
-	"bm_wp_stock_adapter_desc" : "Позволяет устанавливать Модули Приклада. Не выполняет функцию Приклада.",
+	"bm_wp_stock_default" : "Стандартный Приклад",
+	"bm_wp_stock_adapter_default" : "Стандартный Адаптер Приклада",
+	"bm_wp_stock_unfold_preview_desc" : "Только предпросмотр!",
+	"bm_wp_stock_adapter_desc" : "Позволяет установить Модуль Приклада.",
 	"bm_wp_stock_adapter_foldable_desc" : "Позволяет устанавливать Модули Приклада. Не выполняет функцию Приклада. Можно сложить.",
 	"bm_wp_stock_adapter_remove_desc" : "Чтобы убрать Адаптер Приклада, требуется сначала убрать Модуль Приклада.",
 	"bm_w_folding_gun_desc" : "Оружие способно складываться целиком, становясь нефункциональным, но почти полностью скрытным.",
@@ -310,7 +331,7 @@
 	"bm_wp_victor_upper_hera" : "Верхний Ресивер Celestial",
 	"bm_wp_victor_lower_hera" : "Нижний Ресивер Celestial",
 
-	"bm_wp_fps_amcar_bolt_standard" : "Затвор AMCAR",
+	"bm_wp_amcar_bolt_standard" : "Затвор AMCAR",
 	"bm_wp_upg_ass_m4_bolt_round" : "Затвор CAR",
 	"bm_wp_upg_ass_m4_bolt_ballos" : "Затвор LW",
 	"bm_wp_upg_ass_m4_bolt_core" : "Затвор THRUST",
@@ -394,6 +415,7 @@
 	"bm_wp_1911_hicapa" : "Конверсия Crosskill Hi-Capa",
 	"bm_wp_g26_gadgetrail" : "Планка Гаджета Chimano Compact",
 	"bm_wp_maxim9_gadgetrail" : "Планка Гаджета Gecko",
+	"bm_wp_mp5_download" : "Недозарядка Магазина",
 
 	"bm_wp_upg_ass_74_b_legend" : "Ствол Vlad's Rodina",
 	"bm_wp_upg_ass_74_ns_legend" : "Насадка Vlad's Rodina",

@@ -1,9 +1,9 @@
 <table directory="assets">
-	<!--<animation path="anims/fps/jowi/jowi_recoil_heavy" force="true"/>
+	<animation path="anims/fps/jowi/jowi_recoil_heavy" force="true"/>
 	<animation path="anims/fps/ksg/ksg_reload" force="true"/>
 	<animation path="anims/fps/ksg/ksg_reload_enter" force="true"/>
 	<animation path="anims/fps/ksg/ksg_reload_exit" force="true"/>
-	<animation path="anims/fps/ksg/ksg_reload_not_empty_exit" force="true"/>-->
+	<animation path="anims/fps/ksg/ksg_reload_not_empty_exit" force="true"/>
 	<effect path="effects/particles/weapons/sniper_glint_marshal" force="true"/>
 	<object path="units/payday2/characters/ene_acc_shield_lights/ene_acc_shield_lights" force="true"/>
 	<model path="units/payday2/characters/ene_acc_shield_lights/ene_acc_shield_lights" force="true"/>
@@ -184,6 +184,7 @@
 	<material_config path="units/pd2_dlc2/csgo_models/props_urban/fence001_64" force="true"/>
 	<material_config path="units/pd2_dlc2/csgo_models/props_urban/fence002_128" force="true"/>
 	<material_config path="units/world/props/street/plywood_fence/plywood_fence" force="true"/>	
+	<material_config path="units/pd2_dlc_run/props/run_prop_fence_01/run_prop_fence_3x3_01" force="true"/>	
 
 	<effect path="effects/particles/weapons/sniper_glint_marshal" force="true"/>
 	<effect path="effects/payday2/particles/weapons/shotgun/sho_muzzleflash_hornet" force="true"/>
@@ -278,7 +279,7 @@
 
 	<!-- <unit path="units/pd2_dlc_dinner/equipment/din_interactable_pliers/din_interactable_pliers" force="true"/> -->
 
-	<!--<animation path="anims/fps/colt_1911/colt_1911_sprint" force="true"/>
+	<animation path="anims/fps/colt_1911/colt_1911_sprint" force="true"/>
 	<animation path="anims/fps/colt_1911/colt_1911_sprint_enter" force="true"/>
 	<animation path="anims/fps/colt_1911/colt_1911_sprint_exit" force="true"/>
 	<animation path="anims/fps/deagle/deagle_sprint" force="true"/>
@@ -297,9 +298,158 @@
 	<animation path="anims/fps/type54/type54_underbarrel_sprint_enter" force="true"/>
 	<animation path="anims/fps/type54/type54_underbarrel_sprint_exit" force="true"/>
 	<animation path="anims/fps/m14/m14_sprint" force="true"/>
-	<animation path="anims/fps/m14/m14_sprint_enter" force="true"/>-->
+	<animation path="anims/fps/m14/m14_sprint_enter" force="true"/>
+
+	<object path="units/pd2_dlc_gage_snp/weapons/wpn_fps_snp_m95_pts/wpn_fps_snp_m95_magazine" force="true"/>
+	<object path="units/pd2_dlc_gage_snp/weapons/wpn_fps_snp_r93_pts/wpn_fps_snp_r93_m_std" force="true"/>
 
 	<model path="units/pd2_dlc_opera/weapons/wpn_fps_ass_tecci_pts/wpn_fps_ass_tecci_ns_special" force="true"/>
+
+	<model path="units/pd2_dlc_hotline2/weapons/wpn_fps_smg_cobray_pts/wpn_fps_smg_cobray_s_standard" force="true"/>
+	<object path="units/pd2_dlc_hotline2/weapons/wpn_fps_smg_cobray_pts/wpn_fps_smg_cobray_s_standard" force="true"/>
+
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_skeletal" force="true"/>
+	<object path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_skeletal" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_fab" force="true"/>
+	<unit path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_fab_addon" load="true"/>
+	<object path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_fab_addon" />
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_fab_addon" />
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_light" force="true"/>
+	<object path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_light" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_plastic" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_sniper" force="true"/>
+	<object path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_sniper" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_standard" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_galil_pts/wpn_fps_ass_galil_s_wood" force="true"/>
+
+	<model path="units/pd2_dlc1/weapons/wpn_fps_ass_s552_pts/wpn_fps_ass_s552_s_m4" force="true"/>
+
+	<model path="units/payday2/weapons/wpn_fps_upg_m4_reusable/wpn_fps_upg_m4_s_adapter" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_upg_m4_reusable/wpn_fps_upg_m4_s_pts" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_upg_m4_reusable/wpn_fps_upg_m4_s_standard" force="true"/>
+	<model path="units/pd2_dlc_akm4_modpack/weapons/wpn_fps_upg_m4_s_ubr/wpn_fps_upg_m4_s_ubr" force="true"/>
+	<object path="units/pd2_dlc_akm4_modpack/weapons/wpn_fps_upg_m4_s_ubr/wpn_fps_upg_m4_s_ubr" force="true"/>
+	<model path="units/pd2_dlc_gage_jobs/weapons/wpn_fps_upg_m4_s_crane/wpn_fps_upg_m4_s_crane" force="true"/>
+	<model path="units/pd2_dlc_gage_jobs/weapons/wpn_fps_upg_m4_s_mk46/wpn_fps_upg_m4_s_mk46" force="true"/>
+	<model path="units/pd2_dlc_grv/weapons/wpn_fps_ass_flint_pts/wpn_fps_ass_flint_s_standard" force="true"/>
+	<model path="units/pd2_dlc_opera/weapons/wpn_fps_ass_tecci_pts/wpn_fps_ass_tecci_s_standard" force="true"/>
+	<object path="units/pd2_dlc_opera/weapons/wpn_fps_ass_tecci_pts/wpn_fps_ass_tecci_s_standard" force="true"/>
+	<model path="units/pd2_dlc_pxp2/weapons/wpn_fps_sho_sko12_pts/wpn_fps_sho_sko12_upg_s_mfg" force="true"/>
+	<model path="units/pd2_dlc_pxp3/weapons/wpn_fps_lmg_hcar_pts/wpn_fps_lmg_hcar_s" force="true"/>
+	<model path="units/pd2_dlc_savi/weapons/wpn_fps_snp_victor_pts/wpn_fps_snp_victor_s_adapter" force="true"/>
+	<model path="units/pd2_dlc_savi/weapons/wpn_fps_snp_victor_pts/wpn_fps_snp_victor_s_mod0" force="true"/>
+	<model path="units/pd2_dlc_savi/weapons/wpn_fps_uupg_m4/wpn_fps_m4_uupg_s_zulu" force="true"/>
+	<object path="units/pd2_dlc_savi/weapons/wpn_fps_uupg_m4/wpn_fps_m4_uupg_s_zulu" force="true"/>
+	<model path="units/pd2_dlc_spa/weapons/wpn_fps_snp_tti_pts/wpn_fps_snp_tti_s_vltor" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_ass_ak5_pts/wpn_fps_ass_ak5_s_ak5a" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_ass_ak5_pts/wpn_fps_ass_ak5_s_ak5a" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_ass_ak5_pts/wpn_fps_ass_ak5_s_ak5b" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_ass_ak5_pts/wpn_fps_ass_ak5_s_ak5c" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_ass_ak5_pts/wpn_fps_ass_ak5_s_ak5c" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_ass_g36_pts/wpn_fps_ass_g36_s_kv" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_ass_g36_pts/wpn_fps_ass_g36_s_sl8" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_ass_g36_pts/wpn_fps_ass_g36_s_sl8" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_ass_m14_pts/wpn_fps_ass_m14_body_dmr" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_ass_m14_pts/wpn_fps_ass_m14_body_dmr" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_ass_m14_pts/wpn_fps_ass_m14_body_ebr" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_ass_m14_pts/wpn_fps_ass_m14_body_ebr" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_shot_r870_pts/wpn_fps_shot_r870_s_folding" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_shot_r870_pts/wpn_fps_shot_r870_s_folding" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_shot_r870_pts/wpn_fps_shot_r870_s_m4" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_smg_mp5_pts/wpn_fps_smg_mp5_s_adjust" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_smg_mp5_pts/wpn_fps_smg_mp5_s_adjust" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_upg_ak_reusable/wpn_upg_ak_s_adapter" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_upg_ak_reusable/wpn_upg_ak_s_folding" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_upg_ak_reusable/wpn_upg_ak_s_folding" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_upg_ak_reusable/wpn_upg_ak_s_folding_gold" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_upg_ak_reusable/wpn_upg_ak_s_folding_gold" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_upg_ak_reusable/wpn_upg_ak_s_skfoldable" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_upg_ak_reusable/wpn_upg_ak_s_skfoldable" force="true"/>
+	<model path="units/payday2_cash/safes/bah/weapons/wpn_fps_snp_model70_legendary_pts/wpn_fps_snp_model70_s_legend" force="true"/>
+	<object path="units/payday2_cash/safes/bah/weapons/wpn_fps_snp_model70_legendary_pts/wpn_fps_snp_model70_s_legend" force="true"/>
+	<model path="units/payday2_cash/safes/cola/weapons/wpn_fps_ass_m16_legendary/wpn_fps_ass_m16_s_legend" force="true"/>
+	<object path="units/payday2_cash/safes/cola/weapons/wpn_fps_ass_m16_legendary/wpn_fps_ass_m16_s_legend" force="true"/>
+	<model path="units/payday2_cash/safes/lones/weapons/wpn_fps_ass_m14_legendary_pts/wpn_fps_ass_m14_body_legendary" force="true"/>
+	<object path="units/payday2_cash/safes/lones/weapons/wpn_fps_ass_m14_legendary_pts/wpn_fps_ass_m14_body_legendary" force="true"/>
+	<model path="units/pd2_crimefest_2014/oct26/weapons/wpn_fps_sho_spas12_pts/wpn_fps_sho_s_spas12_unfolded" force="true"/>
+	<object path="units/pd2_crimefest_2014/oct26/weapons/wpn_fps_sho_spas12_pts/wpn_fps_sho_s_spas12_unfolded" force="true"/>
+	<model path="units/pd2_dlc1/weapons/wpn_fps_smg_m45_pts/wpn_fps_smg_m45_s_standard" force="true"/>
+	<object path="units/pd2_dlc1/weapons/wpn_fps_smg_m45_pts/wpn_fps_smg_m45_s_standard" force="true"/>
+	<model path="units/pd2_dlc_atw/weapons/wpn_fps_ass_m14_body_ruger/wpn_fps_ass_m14_body_ruger" force="true"/>
+	<object path="units/pd2_dlc_atw/weapons/wpn_fps_ass_m14_body_ruger/wpn_fps_ass_m14_body_ruger" force="true"/>
+	<model path="units/pd2_dlc_atw/weapons/wpn_fps_snp_r700_pts/wpn_fps_snp_r700_s_tactical" force="true"/>
+	<object path="units/pd2_dlc_atw/weapons/wpn_fps_snp_r700_pts/wpn_fps_snp_r700_s_tactical" force="true"/>
+	<model path="units/pd2_dlc_bbq/weapons/wpn_fps_gre_m32_pts/wpn_fps_gre_m32_stock_adapter" force="true"/>
+	<model path="units/pd2_dlc_big/weapons/wpn_fps_ass_fal_pts/wpn_fps_ass_fal_s_01" force="true"/>
+	<object path="units/pd2_dlc_big/weapons/wpn_fps_ass_fal_pts/wpn_fps_ass_fal_s_01" force="true"/>
+	<model path="units/pd2_dlc_big/weapons/wpn_fps_ass_fal_pts/wpn_fps_ass_fal_s_03" force="true"/>
+	<object path="units/pd2_dlc_big/weapons/wpn_fps_ass_fal_pts/wpn_fps_ass_fal_s_03" force="true"/>
+	<model path="units/pd2_dlc_born/weapons/wpn_fps_smg_hajk_pts/wpn_fps_smg_hajk_s_standard" force="true"/>
+	<object path="units/pd2_dlc_born/weapons/wpn_fps_smg_hajk_pts/wpn_fps_smg_hajk_s_standard" force="true"/>
+	<model path="units/pd2_dlc_coco/weapons/wpn_fps_smg_sr2_parts/wpn_fps_smg_sr2_s_unfolded" force="true"/>
+	<object path="units/pd2_dlc_coco/weapons/wpn_fps_smg_sr2_parts/wpn_fps_smg_sr2_s_unfolded" force="true"/>
+	<model path="units/pd2_dlc_dec5/weapons/wpn_fps_ass_scar_pts/wpn_fps_ass_scar_s_standard" force="true"/>
+	<object path="units/pd2_dlc_dec5/weapons/wpn_fps_ass_scar_pts/wpn_fps_ass_scar_s_standard" force="true"/>
+	<model path="units/pd2_dlc_fawp/weapons/wpn_fps_smg_vityaz_pts/wpn_fps_smg_vityaz_s_standard" force="true"/>
+	<object path="units/pd2_dlc_fawp/weapons/wpn_fps_smg_vityaz_pts/wpn_fps_smg_vityaz_s_standard" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_g3/wpn_fps_ass_g3" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_g3_pts/wpn_fps_ass_g3_s_sniper" force="true"/>
+	<object path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_g3_pts/wpn_fps_ass_g3_s_sniper" force="true"/>
+	<model path="units/pd2_dlc_gage_assault/weapons/wpn_fps_ass_g3_pts/wpn_fps_ass_g3_s_wood" force="true"/>
+	<model path="units/pd2_dlc_gage_historical/weapons/wpn_fps_smg_sterling_pts/wpn_fps_smg_sterling_s_standard" force="true"/>
+	<object path="units/pd2_dlc_gage_historical/weapons/wpn_fps_smg_sterling_pts/wpn_fps_smg_sterling_s_standard" force="true"/>
+	<model path="units/pd2_dlc_gage_lmg/weapons/wpn_fps_lmg_m249_pts/wpn_fps_lmg_m249_s_modern" force="true"/>
+	<model path="units/pd2_dlc_gage_lmg/weapons/wpn_fps_lmg_m249_pts/wpn_fps_lmg_m249_s_para" force="true"/>
+	<object path="units/pd2_dlc_gage_lmg/weapons/wpn_fps_lmg_m249_pts/wpn_fps_lmg_m249_s_para" force="true"/>
+	<model path="units/pd2_dlc_gage_shot/weapons/wpn_fps_sho_ben_pts/wpn_fps_sho_ben_s_collapsable" force="true"/>
+	<object path="units/pd2_dlc_gage_shot/weapons/wpn_fps_sho_ben_pts/wpn_fps_sho_ben_s_collapsable" force="true"/>
+	<model path="units/pd2_dlc_gage_snp/weapons/wpn_fps_snp_r93_pts/wpn_fps_snp_r93_body_standard" force="true"/>
+	<object path="units/pd2_dlc_gage_snp/weapons/wpn_fps_snp_r93_pts/wpn_fps_snp_r93_body_standard" force="true"/>
+	<model path="units/pd2_dlc_grv/weapons/wpn_fps_ass_flint_pts/wpn_fps_ass_flint_body_receiver" force="true"/>
+	<object path="units/pd2_dlc_grv/weapons/wpn_fps_ass_flint_pts/wpn_fps_ass_flint_body_receiver" force="true"/>
+	<model path="units/pd2_dlc_joy/weapons/wpn_fps_smg_shepheard_pts/wpn_fps_smg_shepheard_s_adapter" force="true"/>
+	<model path="units/pd2_dlc_joy/weapons/wpn_fps_smg_shepheard_pts/wpn_fps_smg_shepheard_s_standard" force="true"/>
+	<object path="units/pd2_dlc_joy/weapons/wpn_fps_smg_shepheard_pts/wpn_fps_smg_shepheard_s_standard" force="true"/>
+	<model path="units/pd2_dlc_miami/weapons/wpn_fps_smg_uzi_pts/wpn_fps_smg_uzi_s_unfolded" force="true"/>
+	<object path="units/pd2_dlc_miami/weapons/wpn_fps_smg_uzi_pts/wpn_fps_smg_uzi_s_unfolded" force="true"/>
+	<model path="units/pd2_dlc_old/weapons/wpn_fps_smg_erma_pts/wpn_fps_smg_erma_s_unfolded" force="true"/>
+	<object path="units/pd2_dlc_old/weapons/wpn_fps_smg_erma_pts/wpn_fps_smg_erma_s_unfolded" force="true"/>
+	<model path="units/pd2_dlc_pim/weapons/wpn_fps_snp_desertfox_pts/wpn_fps_snp_desertfox_body" force="true"/>
+	<object path="units/pd2_dlc_pim/weapons/wpn_fps_snp_desertfox_pts/wpn_fps_snp_desertfox_body" force="true"/>
+	<model path="units/pd2_dlc_pxp1/weapons/wpn_fps_lmg_hk51b_pts/wpn_fps_lmg_hk51b_s_extended" force="true"/>
+	<object path="units/pd2_dlc_pxp1/weapons/wpn_fps_lmg_hk51b_pts/wpn_fps_lmg_hk51b_s_extended" force="true"/>
+	<model path="units/pd2_dlc_pxp2/weapons/wpn_fps_sho_sko12_pts/wpn_fps_sho_sko12_s_adapter" force="true"/>
+	<model path="units/pd2_dlc_pxp3/weapons/wpn_fps_lmg_hcar/wpn_fps_lmg_hcar" force="true"/>
+	<model path="units/pd2_dlc_pxp3/weapons/wpn_fps_lmg_hcar_pts/wpn_fps_lmg_hcar_body_standard" force="true"/>
+	<model path="units/pd2_dlc_pxp3/weapons/wpn_fps_lmg_hcar_pts/wpn_fps_lmg_hcar_g" force="true"/>
+	<model path="units/pd2_dlc_pxp4/weapons/wpn_fps_sho_supernova_pts/wpn_fps_sho_supernova_g_adapter" force="true"/>
+	<model path="units/pd2_dlc_pxp4/weapons/wpn_fps_sho_supernova_pts/wpn_fps_sho_supernova_s_raven" force="true"/>
+	<object path="units/pd2_dlc_pxp4/weapons/wpn_fps_sho_supernova_pts/wpn_fps_sho_supernova_s_raven" force="true"/>
+	<model path="units/pd2_dlc_pxp4/weapons/wpn_fps_sho_supernova_pts/wpn_fps_sho_supernova_s_standard" force="true"/>
+	<object path="units/pd2_dlc_pxp4/weapons/wpn_fps_sho_supernova_pts/wpn_fps_sho_supernova_s_standard" force="true"/>
+	<model path="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_reciever" force="true"/>
+	<object path="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_reciever" force="true"/>
+	<model path="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_stock_lightweight" force="true"/>
+	<model path="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_stock_solid" force="true"/>
+	<object path="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_stock_solid" force="true"/>
+	<model path="units/pd2_dlc_tng/weapons/wpn_fps_smg_mp5_s_folding/wpn_fps_smg_mp5_s_folding" force="true"/>
+	<object path="units/pd2_dlc_tng/weapons/wpn_fps_smg_mp5_s_folding/wpn_fps_smg_mp5_s_folding" force="true"/>
+	<model path="units/pd2_dlc_turtles/weapons/wpn_fps_smg_polymer_pts/wpn_fps_smg_polymer_s_adapter" force="true"/>
+	<model path="units/pd2_dlc_turtles/weapons/wpn_fps_smg_polymer_pts/wpn_fps_smg_polymer_s_standard" force="true"/>
+	<object path="units/pd2_dlc_turtles/weapons/wpn_fps_smg_polymer_pts/wpn_fps_smg_polymer_s_standard" force="true"/>
+	<model path="units/payday2/weapons/wpn_fps_smg_mac10_pts/wpn_fps_smg_mac10_s_fold" force="true"/>
+	<object path="units/payday2/weapons/wpn_fps_smg_mac10_pts/wpn_fps_smg_mac10_s_fold" force="true"/>
+	<model path="units/pd2_dlc1/weapons/wpn_fps_ass_s552_pts/wpn_fps_ass_s552_s_standard" force="true"/>
+	<model path="units/pd2_dlc1/weapons/wpn_fps_ass_s552_pts/wpn_fps_ass_s552_s_standard_green" force="true"/>
+	<model path="units/pd2_dlc_dec5/weapons/wpn_fps_ass_scar_pts/wpn_fps_ass_scar_s_sniper" force="true"/>
+	<object path="units/pd2_dlc_dec5/weapons/wpn_fps_ass_scar_pts/wpn_fps_ass_scar_s_sniper" force="true"/>
+	<model path="units/pd2_dlc_gage_shot/weapons/wpn_fps_sho_ben_pts/wpn_fps_sho_ben_s_solid" force="true"/>
+	<model path="units/pd2_dlc_miami/weapons/wpn_fps_smg_scorpion_pts/wpn_fps_smg_scorpion_s_standard" force="true"/>
+	<object path="units/pd2_dlc_miami/weapons/wpn_fps_smg_scorpion_pts/wpn_fps_smg_scorpion_s_standard" force="true"/>
+	<model path="units/pd2_dlc_miami/weapons/wpn_fps_smg_tec9_pts/wpn_fps_smg_tec9_s_unfolded" force="true"/>
+	<object path="units/pd2_dlc_miami/weapons/wpn_fps_smg_tec9_pts/wpn_fps_smg_tec9_s_unfolded" force="true"/>
+	<model path="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_ext_shellrack" force="true"/>
+	<object path="units/pd2_dlc_pxp4/weapons/wpn_fps_snp_awp_pts/wpn_fps_snp_awp_ext_shellrack" force="true"/>
 
 
 

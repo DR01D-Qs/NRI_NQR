@@ -25,8 +25,6 @@ function RaycastWeaponBase:init(unit)
 	UnitBase.init(self, unit, false)
 
 	self._unit = unit
-	--self._name_id = self.name or self.name_id or "amcar"
-	--self.name_id = self.name or nil
 	self._name_id = self.name_id or "amcar"
 	self.name_id = nil
 	self._visible = false
@@ -428,7 +426,7 @@ end
 function RaycastWeaponBase:weapon_fire_rate()
 	local wep_tweak = self:weapon_tweak_data()
 
-	return wep_tweak.fire_mode_data and wep_tweak.fire_mode_data.fire_rate or 0
+	return wep_tweak.fire_mode_data and (self:fire_mode()=="burst" and wep_tweak.fire_mode_data.burst_fire_rate or wep_tweak.fire_mode_data.fire_rate) or 0
 end
 --ROF: GLOBAL CAP, BOLTING FACTOR
 function RaycastWeaponBase:update_next_shooting_time(bolting_factor)
@@ -586,7 +584,7 @@ function RaycastWeaponBase:_fire_raycast(user_unit, from_pos, direction, dmg_mul
 	local init_penetration = shoot_through_data and shoot_through_data.penetration or self._penetration or 0
 
 	local spread_hip = (self.AKIMBO or wep_tweak.reverse_rise) and 4 or 2
-	local ads_mod = user_unit:movement()._current_state:in_steelsight() or 1
+	local ads_mod = user_unit:movement()._current_state:in_steelsight(true) or 1
 	local theta1 = math.random() * 360
     local ax1 = math.sin(theta1) * math.random() * spread_hip * (spread_mul or 1) * ads_mod
 	local ay1 = math.cos(theta1) * math.random() * spread_hip * (spread_mul or 1) * ads_mod
@@ -618,6 +616,10 @@ function RaycastWeaponBase:_fire_raycast(user_unit, from_pos, direction, dmg_mul
 
 		local autoaim, suppression_enemies = self:check_autoaim(from_pos, direction)
 		if suppression_enemies and self._suppression then result.enemies_in_cone = suppression_enemies end
+
+		self._obj_fire:m_position(self._trail_effect_table.position)
+		mvector3.set(self._trail_effect_table.normal, vec_spread_dir)
+		local trail = World:effect_manager():spawn(self._trail_effect_table)
 
 		if col_ray and col_ray.unit and penetration~=0 then
 			hit_unit = self._bullet_class:on_collision(col_ray, self._unit, user_unit, damage, nil, nil, penetration)
@@ -1004,4 +1006,236 @@ end
 
 function RaycastWeaponBase:play_sound(event)
 	self._sound_fire:post_event(event)
+end
+
+
+
+function FlameBulletBase:bullet_slotmask()
+	return managers.slot:get_mask("bullet_impact_targets")
+end
+
+function FlameBulletBase:on_collision(col_ray, weapon_unit, user_unit, damage, blank, no_sound)
+	local hit_unit = col_ray.unit
+	user_unit = alive(user_unit) and user_unit or nil
+
+	if user_unit and self:chk_friendly_fire(hit_unit, user_unit) then return "friendly_fire" end
+
+	weapon_unit = alive(weapon_unit) and weapon_unit or nil
+	local endurance_alive_chk = false
+
+	if hit_unit:damage() then
+		local body_dmg_ext = col_ray.body:extension() and col_ray.body:extension().damage
+
+		if body_dmg_ext then
+			local sync_damage = not blank and hit_unit:id() ~= -1
+			local network_damage = math.ceil(damage * 163.84)
+			local body_damage = network_damage / 163.84
+
+			if sync_damage and managers.network:session() then
+				local normal_vec_yaw, normal_vec_pitch = self._get_vector_sync_yaw_pitch(col_ray.normal, 128, 64)
+				local dir_vec_yaw, dir_vec_pitch = self._get_vector_sync_yaw_pitch(col_ray.ray, 128, 64)
+
+				managers.network:session():send_to_peers_synched("sync_body_damage_bullet", col_ray.unit:id() ~= -1 and col_ray.body or nil, user_unit and user_unit:id() ~= -1 and user_unit or nil, normal_vec_yaw, normal_vec_pitch, col_ray.position, dir_vec_yaw, dir_vec_pitch, math.min(16384, network_damage))
+			end
+
+			local local_damage = not blank or hit_unit:id() == -1
+
+			if local_damage then
+				endurance_alive_chk = true
+				local weap_cats = weapon_unit and weapon_unit:base().categories and weapon_unit:base():categories()
+
+				body_dmg_ext:damage_bullet(user_unit, col_ray.normal, col_ray.position, col_ray.ray, 1)
+
+				if hit_unit:alive() then
+					body_dmg_ext:damage_damage(user_unit, col_ray.normal, col_ray.position, col_ray.ray, body_damage)
+				end
+
+				if weap_cats and hit_unit:alive() then
+					for _, category in ipairs(weap_cats) do
+						body_dmg_ext:damage_bullet_type(category, user_unit, col_ray.normal, col_ray.position, col_ray.ray, 1)
+					end
+				end
+			end
+		end
+	end
+
+	if endurance_alive_chk and not hit_unit:alive() then
+		return
+	end
+
+	local do_shotgun_push, result, do_push, push_mul = nil
+	local hit_dmg_ext = hit_unit:character_damage()
+	local play_impact_flesh = not hit_dmg_ext or not hit_dmg_ext._no_blood
+
+	if not blank and weapon_unit then
+		local weap_base = weapon_unit:base()
+
+		if weap_base and weap_base.chk_shield_knock then
+			weap_base:chk_shield_knock(hit_unit, col_ray, weapon_unit, user_unit, damage)
+		end
+
+		if hit_dmg_ext and hit_dmg_ext.damage_fire then
+			local was_alive = not hit_dmg_ext:dead()
+			local armor_piercing, knock_down, stagger, variant = nil
+
+			if weap_base then
+				armor_piercing = weap_base.has_armor_piercing and weap_base:has_armor_piercing()
+				knock_down = weap_base.is_knock_down and weap_base:is_knock_down()
+				stagger = weap_base.is_stagger and weap_base:is_stagger()
+				variant = weap_base.variant and weap_base:variant()
+			end
+
+			result = self:give_fire_damage(col_ray, weapon_unit, user_unit, damage, armor_piercing, false, knock_down, stagger, variant)
+
+			if result ~= "friendly_fire" then
+				local ammo_data = weap_base and weap_base.ammo_data and weap_base:ammo_data()
+
+				if ammo_data and ammo_data.push_units then
+					local has_died = hit_dmg_ext:dead()
+					do_push = true
+					push_mul = self:_get_character_push_multiplier(weapon_unit, was_alive and has_died)
+
+					if result and result.type == "death" and weap_base.should_shotgun_push and weap_base:should_shotgun_push() then
+						do_shotgun_push = true
+					end
+				end
+			else
+				play_impact_flesh = false
+			end
+		else
+			local ammo_data = weap_base and weap_base.ammo_data and weap_base:ammo_data()
+			do_push = ammo_data and ammo_data.push_units
+		end
+	elseif weapon_unit then
+		local weap_base = weapon_unit:base()
+		local ammo_data = weap_base and weap_base.ammo_data and weap_base:ammo_data()
+		do_push = ammo_data and ammo_data.push_units
+	end
+
+	if do_push then
+		managers.game_play_central:physics_push(col_ray, push_mul)
+	end
+
+	if do_shotgun_push then
+		managers.game_play_central:do_shotgun_push(col_ray.unit, col_ray.position, col_ray.ray, col_ray.distance, user_unit)
+	end
+
+	if play_impact_flesh then
+		managers.game_play_central:play_impact_flesh({
+			col_ray = col_ray,
+			no_sound = no_sound ~= false
+		})
+		self:play_impact_sound_and_effects(weapon_unit, col_ray, no_sound)
+	end
+
+	return result
+end
+
+function FlameBulletBase:start_dot_damage(col_ray, weapon_unit, dot_data, weapon_id, user_unit, defense_data)
+	local target_unit = col_ray.unit
+
+	if not alive(target_unit) then
+		return
+	end
+
+	local target_base_ext = target_unit:base()
+	local char_tweak = target_base_ext and target_base_ext.char_tweak and target_base_ext:char_tweak()
+	local flammable = char_tweak and char_tweak.flammable ~= false
+	local can_dot = flammable
+
+	if not can_dot then
+		return
+	end
+
+	can_dot = not dot_data.dot_trigger_chance or math.random() <= dot_data.dot_trigger_chance or false
+
+	if not can_dot then
+		return
+	end
+
+	local weapon = nil
+	local attacker = alive(user_unit) and user_unit or nil
+
+	if attacker then
+		local base_ext = attacker:base()
+
+		if base_ext and base_ext.thrower_unit then
+			attacker = base_ext:thrower_unit()
+			attacker = alive(attacker) and attacker or nil
+			weapon = user_unit
+		end
+	end
+
+	if dot_data.dot_trigger_max_distance then
+		if not attacker then
+			return
+		end
+
+		local distance = mvector3.distance(attacker:position(), target_unit:position())
+		can_dot = distance <= dot_data.dot_trigger_max_distance
+	end
+
+	if not can_dot then
+		return
+	end
+
+	weapon = weapon or alive(weapon_unit) and weapon_unit or nil
+
+	if not weapon_id and weapon then
+		local base_ext = weapon:base()
+		weapon_id = base_ext and base_ext.get_name_id and base_ext:get_name_id()
+	end
+
+	dot_data.dot_damage = 0.1
+
+	local data = {
+		unit = target_unit,
+		dot_data = dot_data,
+		weapon_id = weapon_id,
+		weapon_unit = weapon,
+		attacker_unit = attacker
+	}
+
+	managers.fire:add_doted_enemy(data)
+
+	if char_tweak and char_tweak.use_animation_on_fire_damage ~= false then
+		local char_dmg_ext = target_unit:character_damage()
+
+		if char_dmg_ext.get_last_time_unit_got_fire_damage and char_dmg_ext.force_hurt then
+			local last_fire_t = char_dmg_ext:get_last_time_unit_got_fire_damage()
+			local t = TimerManager:game():time()
+
+			if not last_fire_t or t - last_fire_t > (char_tweak.fire_animation_cooldown or 1) then
+				local damage_info = nil
+
+				if type(defense_data) == "table" and defense_data.attack_data then
+					damage_info = defense_data.attack_data
+					damage_info.type = "fire_hurt"
+
+					if damage_info.result then
+						damage_info.result.type = "fire_hurt"
+						damage_info.result.variant = dot_data.variant or self.VARIANT
+					else
+						damage_info.result = {
+							type = "fire_hurt",
+							variant = dot_data.variant or self.VARIANT
+						}
+					end
+				else
+					damage_info = {
+						damage = 0,
+						type = "fire_hurt",
+						variant = dot_data.variant or self.VARIANT,
+						col_ray = col_ray,
+						result = {
+							type = "fire_hurt",
+							variant = dot_data.variant or self.VARIANT
+						}
+					}
+				end
+
+				char_dmg_ext:force_hurt(damage_info)
+			end
+		end
+	end
 end

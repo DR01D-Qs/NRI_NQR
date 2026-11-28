@@ -127,7 +127,7 @@ Hooks:PostHook( InteractionTweakData, "init", "nqr_interactiontweakdata", functi
 	self.stash_server_pickup_server.timer = nil
 	self.c4_consume_x3.interact_distance = 100
 	self.corp_prop_celing_wires_cut.interact_distance = 200
-	self.hold_generator_start.interact_distance = 180
+	self.hold_generator_start.interact_distance = 210
 	self.burning_money.interact_distance = 200
 	self.cas_open_guitar_case.interact_distance = 200
 	self.cas_take_gear.interact_distance = 200
@@ -155,8 +155,9 @@ Hooks:PostHook( InteractionTweakData, "init", "nqr_interactiontweakdata", functi
 	self.sand_open_slide_gate.interact_distance = 240
 	self.sand_pickup_harddrive.timer = nil
 	self.press_insert_sample.timer = 1
-	self.generator_start.interact_distance = 180
+	self.generator_start.interact_distance = 210
 	self.bank_open_interaction.timer = nil
+	self.hold_open_door_no_axis.timer = nil
 
 	self.gold_pile.interact_distance = 180
 	self.gold_pile.timer = 2
@@ -179,6 +180,8 @@ Hooks:PostHook( InteractionTweakData, "init", "nqr_interactiontweakdata", functi
 	self.hold_grab_goat.timer = nil
 	self.goat_carry_drop.timer = nil
 	self.hold_pickup_lance.timer = nil
+	self.hostage_move.timer = nil
+	self.hostage_stay.timer = nil
 
 	self.doctor_bag.timer = 8
 	self.first_aid_kit.timer = 4
