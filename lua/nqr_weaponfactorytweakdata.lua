@@ -3955,6 +3955,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		"wpn_fps_upg_ak_g_hgrip",
 		"wpn_fps_upg_ak_g_wgrip",
 		"wpn_fps_upg_ak_g_pgrip",
+		"wpn_fps_upg_ak_g_gradus",
+		"wpn_fps_upg_ak_g_edg",
 		"wpn_fps_upg_ak_g_rk3",
 		"wpn_fps_ass_flint_g_standard",
 		"wpn_fps_smg_coal_g_standard",
@@ -5182,7 +5184,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_ass_m14_body_dmr.override = { wpn_fps_o_pos_fg = { adds = {} } }
 	self.parts.wpn_fps_ass_m14_body_dmr.stock_data = { cheek = { steps = 5, step_h = 0.9 } }
 	self.parts.wpn_fps_ass_m14_body_dmr.visibility = { { objects = { g_dmr_cheek = false } } }
-	self.parts.wpn_fps_ass_m14_body_dmr.stats = { concealment = 0, weight = 0, length = 10, cheek = 1, shouldered = true, adjustable = true }
+	self.parts.wpn_fps_ass_m14_body_dmr.stats = { concealment = 0, weight = 0, length = 10, cheek = 1, shouldered = true }
 	self.parts.wpn_fps_ass_m14_body_ebr_butt = deep_clone(self.parts.wpn_fps_ass_m14_body_ebr)
 	--self.parts.wpn_fps_ass_m14_body_ebr_butt.parent = "stock"
 	--self.parts.wpn_fps_ass_m14_body_ebr_butt.type = "stock_butt"
@@ -5671,7 +5673,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_ass_contraband_fg_standard.stats = { concealment = 0, weight = 5 }
 	self.parts.wpn_fps_ass_contraband_g_standard.pcs = {}
 	self.parts.wpn_fps_ass_contraband_g_standard.name_id = "bm_wp_fps_ass_contraband_g_standard"
-	self.parts.wpn_fps_ass_contraband_g_standard.stats = { concealment = 0, weight = 0 }
+	self.parts.wpn_fps_ass_contraband_g_standard.stats = { concealment = 0, weight = 1 }
 	self.parts.wpn_fps_ass_contraband_gl_m203.stats = { concealment = 0, weight = 1.3 }
 	self.parts.wpn_fps_ass_contraband_m_standard.stats = { concealment = 9, weight = 2, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = 20 }
 	self.parts.wpn_fps_ass_contraband_ns_standard.stats = { concealment = 1, weight = 1, md_code = {0,2,0,0,0} }
@@ -6788,6 +6790,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 				"wpn_fps_upg_ak_g_hgrip",
 				"wpn_fps_upg_ak_g_wgrip",
 				"wpn_fps_upg_ak_g_pgrip",
+				"wpn_fps_upg_ak_g_gradus",
+				"wpn_fps_upg_ak_g_edg",
 				"wpn_fps_upg_ak_g_rk3",
 				"wpn_fps_ass_flint_g_standard",
 				"wpn_upg_ak_g_standard",
@@ -7975,7 +7979,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_smg_mac10_body_ris.override = {
 		wpn_fps_gadgets_pos_a_vg = { forbids = table.without(self.nqr.all_rifle_gadgets, self.nqr.all_rifle_to_pistol_gadgets), adds = {} },
 	}
-	self.parts.wpn_fps_smg_mac10_body_ris.stats = { concealment = 0, weight = 0, sightheight = 1.8 }
+	self.parts.wpn_fps_smg_mac10_body_ris.stats = { concealment = 0, weight = 5, sightheight = 1.8 }
 	self.parts.wpn_fps_smg_mac10_body_ris_special.pcs = {}
 	self.parts.wpn_fps_smg_mac10_body_ris_special.rails = { "top" }
 	self.parts.wpn_fps_smg_mac10_body_ris_special.stance_mod = nil
@@ -8542,7 +8546,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_sho_supernova_s_standard.forbids = { "wpn_fps_sho_supernova_g_stakeout" }
 	self.parts.wpn_fps_sho_supernova_s_standard.stock_data = { move = { Rotation(0,0,0), Vector3(0,0,0) }, length = { start_l = -1, first_l = 12-6, steps = 3, step_l = 3 } }
 	self.parts.wpn_fps_sho_supernova_s_standard.visibility = { { objects = { g_stock_butt = false } } }
-	self.parts.wpn_fps_sho_supernova_s_standard.stats = { concealment = 0, weight = 5, length = 11, shouldered = true, adjustable = true }
+	self.parts.wpn_fps_sho_supernova_s_standard.stats = { concealment = 0, weight = 5, length = 11, shouldered = true }
 	self.parts.wpn_fps_sho_supernova_s_collapsed.is_a_unlockable = true
 	self.parts.wpn_fps_sho_supernova_s_collapsed.pcs = nil
 	self.parts.wpn_fps_sho_supernova_s_collapsed.forbids = { "wpn_fps_sho_supernova_g_stakeout" }
@@ -8556,7 +8560,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_sho_supernova_s_raven.visibility = { { objects = { g_stock_raven_butt = false } } }
 	self.parts.wpn_fps_sho_supernova_s_raven.forbids = { "wpn_fps_sho_supernova_g_stakeout" }
 	self.parts.wpn_fps_sho_supernova_s_raven.stock_data = { move = { Rotation(0,0,0), Vector3(0,0,0) }, length = { start_l = -1, first_l = 7-1.4, steps = 2, step_l = 1.4 } }
-	self.parts.wpn_fps_sho_supernova_s_raven.stats = { concealment = 0, weight = 6, length = 7, shouldered = true, adjustable = true }
+	self.parts.wpn_fps_sho_supernova_s_raven.stats = { concealment = 0, weight = 6, length = 7, shouldered = true }
 	self.parts.wpn_fps_sho_supernova_shell_rack.a_obj = "a_o"
 	self.parts.wpn_fps_sho_supernova_shell_rack.type = "reciever_addon"
 	self.parts.wpn_fps_sho_supernova_shell_rack.stats = { concealment = 6, weight = 1, totalammo = 6 }
@@ -8822,7 +8826,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_sho_ben_s_collapsable.adds = { "wpn_fps_sho_ben_s_collapsable_butt" }
 	self.parts.wpn_fps_sho_ben_s_collapsable.visibility = { { objects = { g_collapsable_butt = false } } }
 	self.parts.wpn_fps_sho_ben_s_collapsable.stock_data = { move = { Rotation(0,0,0), Vector3(0,0,0) }, length = { start_l = 0.5, first_l = 14.4-7.2, steps = 3, step_l = 3.6 } }
-	self.parts.wpn_fps_sho_ben_s_collapsable.stats = { concealment = 0, weight = 3, length = 11, shouldered = true, adjustable = true }
+	self.parts.wpn_fps_sho_ben_s_collapsable.stats = { concealment = 0, weight = 3, length = 11, shouldered = true }
 	self.parts.wpn_fps_sho_ben_s_collapsed.is_a_unlockable = true
 	self.parts.wpn_fps_sho_ben_s_collapsed.pcs = nil
 	self.parts.wpn_fps_sho_ben_s_collapsed.stats = { concealment = 0, weight = 3, length = 6, cheek = 1 }
@@ -10747,30 +10751,23 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		magazine_empty = "last_recoil",
 	}
 
-	table.swap(self.wpn_fps_smg_x_mac10.default_blueprint, "wpn_fps_smg_mac10_s_fold", "wpn_fps_remove_s")
 	self.wpn_fps_smg_x_mac10.override.wpn_fps_smg_mac10_body_mac10 = { animations = aki_anim_override }
 	self.wpn_fps_smg_x_mac10.override.wpn_fps_smg_mac10_body_ris = { animations = aki_anim_override }
 
-	table.delete(self.wpn_fps_smg_x_scorpion.uses_parts, "wpn_fps_smg_scorpion_s_unfolded")
 	self.wpn_fps_smg_x_scorpion.override.wpn_fps_smg_scorpion_body_standard = { animations = aki_anim_override }
 
-	table.delete(self.wpn_fps_smg_x_baka.uses_parts, "wpn_fps_smg_baka_s_unfolded")
 	self.wpn_fps_smg_x_baka.override.wpn_fps_smg_baka_body_standard = { animations = aki_anim_override }
 
-	table.swap(self.wpn_fps_smg_x_mp9.default_blueprint, "wpn_fps_smg_mp9_s_fold", "wpn_fps_remove_s")
 	table.insert(self.wpn_fps_smg_x_mp9.uses_parts, "wpn_fps_remove_vg")
 	self.wpn_fps_smg_x_mp9.override.wpn_fps_smg_mp9_body_mp9 = { animations = aki_anim_override }
 
-	table.delete(self.wpn_fps_smg_x_tec9.uses_parts, "wpn_fps_smg_tec9_s_unfolded")
 	self.wpn_fps_smg_x_tec9.override.wpn_fps_smg_tec9_b_long = { animations = aki_anim_override }
 	self.wpn_fps_smg_x_tec9.override.wpn_fps_smg_tec9_b_standard = { animations = aki_anim_override }
 
-	table.swap(self.wpn_fps_smg_x_cobray.default_blueprint, "wpn_fps_smg_cobray_s_standard", "wpn_fps_remove_s")
 	self.wpn_fps_smg_x_cobray.animations = aki_anim_override
 
-	table.delete(self.wpn_fps_smg_x_sr2.uses_parts, "wpn_fps_smg_sr2_s_unfolded")
-	table.insert(self.wpn_fps_smg_x_sr2.uses_parts, "wpn_fps_remove_vg")
-	self.wpn_fps_smg_x_sr2.override.wpn_fps_smg_sr2_body_lower = { animations = aki_anim_override }
+	--table.insert(self.wpn_fps_smg_x_sr2.uses_parts, "wpn_fps_remove_vg")
+	--self.wpn_fps_smg_x_sr2.override.wpn_fps_smg_sr2_body_lower = { animations = aki_anim_override }
 
 	self.wpn_fps_pis_x_g17.regression = "x_g17"
 	self.wpn_fps_pis_x_g17.unit = self.wpn_fps_pis_x_g18c.unit

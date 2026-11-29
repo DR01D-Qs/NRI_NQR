@@ -625,6 +625,8 @@ end
 		"x_rota",
 	------AKIMBO
 		"x_model3",
+		"x_pm9",
+		"x_sr2",
 	------SPECIAL
 		"saw",
 		"saw_secondary",
@@ -728,12 +730,10 @@ end
 		"x_judge",
 	------MACHINE PISTOL
 		"x_mac10",
-		"x_pm9",
 		"x_scorpion",
 		"x_baka",
 		"x_mp9",
 		"x_tec9",
-		"x_sr2",
 		"x_cobray",
 	------CUSTOM
 		"x_lemming",

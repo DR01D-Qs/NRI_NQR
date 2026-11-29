@@ -1226,8 +1226,7 @@ function BlackMarketManager:get_part_custom_config(category, slot, part_id)
 
 		return config
 	elseif is_stock then
-		config = { fold = 0, length = 0, height = 0, cheek = 0 }
-		if category=="secondaries" then config.fold = 0 end
+		config = { fold = category=="secondaries" and 1 or 0, length = 0, height = 0, cheek = 0 }
 		return config
 	end
 end

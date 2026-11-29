@@ -121,7 +121,6 @@ end
 
 
 
---DONT DO GAMEOVER UNTIL EVERYONE IS IN CUSTODY
 function GroupAIStateBase:check_gameover_conditions()
 	if not self._is_server or managers.platform:presence() ~= "Playing" or setup:has_queued_exec() then
 		return false
@@ -144,7 +143,7 @@ function GroupAIStateBase:check_gameover_conditions()
 	end
 
 	local plrs_alive = false
-	local plrs_disabled = true --true
+	local plrs_disabled = true
 
 	for u_key, u_data in pairs(self._player_criminals) do
 		plrs_alive = true
@@ -179,7 +178,7 @@ function GroupAIStateBase:check_gameover_conditions()
 		gameover = true
 	end
 
-	gameover = false
+	--gameover = false
 
 	if gameover then
 		if not self._gameover_clbk then

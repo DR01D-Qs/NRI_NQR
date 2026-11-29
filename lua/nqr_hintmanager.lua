@@ -33,6 +33,10 @@ function HintManager:init()
         trigger_count = 0,
 		text_id = "hint_nofold_1",
 	}
+	Global.hint_manager.hints.nofold_akimbo = {
+        trigger_count = 0,
+		text_id = "hint_nofold_akimbo",
+	}
 
 	self._cooldown = {}
 end

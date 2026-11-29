@@ -1026,6 +1026,8 @@ function PlayerStandard:_check_action_weapon_gadget(t, input)
 				if wep_base._stock_shoulderable then
 					if wep_base.nofold_0 and not wep_base.no_mag then
 						managers.hint:show_hint("nofold_0", 2, nil, { PART_TYPE = managers.localization:text("bm_menu_"..wep_base.nofold_0) })
+					elseif wep_base.AKIMBO then
+						managers.hint:show_hint("nofold_akimbo", 2)
 					else
 						self:_stock_reequip(t)
 					end

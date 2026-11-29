@@ -131,16 +131,16 @@ function MenuSceneManager:spawn_item_weapon(factory_id, blueprint, cosmetics, te
 	local new_unit = spawn_weapon(self._item_pos, self._item_rot, false)
 	local second_unit = nil
 
-	;--[[if new_unit:base().AKIMBO then
+	if new_unit:base().AKIMBO then
 		second_unit = spawn_weapon(self._item_pos + self._item_rot:x() * -10 + self._item_rot:z() * -7 + self._item_rot:y() * -5, self._item_rot * Rotation(0, 8, -10), true)
 
 		new_unit:link(new_unit:orientation_object():name(), second_unit)
-		second_unit:base():tweak_data_anim_stop("unequip")
-		second_unit:base():tweak_data_anim_play("equip")
+		--second_unit:base():tweak_data_anim_stop("unequip")
+		--second_unit:base():tweak_data_anim_play("equip")
 	end
 
-	new_unit:base():tweak_data_anim_stop("unequip")
-	new_unit:base():tweak_data_anim_play("equip")]]
+	--new_unit:base():tweak_data_anim_stop("unequip")
+	--new_unit:base():tweak_data_anim_play("equip")
 
 	custom_data = custom_data or {}
 	custom_data.id = managers.weapon_factory:get_weapon_id_by_factory_id(factory_id)

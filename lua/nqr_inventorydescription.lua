@@ -507,7 +507,7 @@ function WeaponDescription.get_stats_for_mod(mod_name, weapon_name, category, sl
 	end
 
 	local base_stats = WeaponDescription._get_base_stats(weapon_name)
-	local mods_stats = WeaponDescription._get_mods_stats(weapon_name, base_stats, equipped_mods, category, slot)
+	local mods_stats = WeaponDescription._get_mods_stats(weapon_name, base_stats, equipped_mods, nil, category, slot)
 
 	local part_data = nil
 	for i, k in pairs(equipped_mods) do

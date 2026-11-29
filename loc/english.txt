@@ -89,9 +89,11 @@
 	"hint_no_stock" : "No Stock to fold",
 	"hint_nofold_0" : "Your $PART_TYPE prevents folding/unfolding this Stock",
 	"hint_nofold_1" : "Your $PART_TYPE prevents folding this Stock",
+	"hint_nofold_akimbo" : "Can't unfold Stocks on Akimbo",
 	"bm_nofold" : "Can't be folded in the current configuration.",
 	"bm_nofold_0" : "Can't be folded/unfolded with your current $NOFOLD, unless it is detached.",
 	"bm_nofold_1" : "Can't be folded with your current $NOFOLD.",
+	"bm_nofold_akimbo" : "Can't unfold Stocks on Akimbo.",
 
 
 

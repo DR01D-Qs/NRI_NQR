@@ -465,8 +465,10 @@ function MenuNodeCustomizeGadgetGui:_setup_item_panel(safe_rect, res)
 	local data = self.node:parameters().menu_component_data
 	local slot = data.slot
 	local category = data.category
-	local wep_crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
 	local part_id = data.name
+	local wep_crafted = managers.blackmarket:get_crafted_category_slot(category, slot)
+	local wep_id = wep_crafted.weapon_id
+	local wep_tweak = tweak_data.weapon[wep_id]
 	local mod_td = tweak_data.weapon.factory.parts[part_id]
 	local mod_td = managers.weapon_factory:get_part_data_by_part_id_from_weapon(part_id, wep_crafted.factory_id, wep_crafted.blueprint)
 
@@ -521,7 +523,8 @@ function MenuNodeCustomizeGadgetGui:_setup_item_panel(safe_rect, res)
 			})
 		end
 	elseif mod_td.stock_data then
-		local show_fold = mod_td.stock_data.move or mod_td.stock_data.objects
+		local is_akimbo = table.contains(wep_tweak.categories, "akimbo")
+		local show_fold = not is_akimbo and (mod_td.stock_data.move or mod_td.stock_data.objects)
 		local show_length = mod_td.stock_data.length
 		local show_height = mod_td.stock_data.height
 		local show_cheek = mod_td.stock_data.cheek
@@ -851,7 +854,8 @@ function MenuCustomizeGadgetInitiator:setup_node(node, data)
 
 		return node
 	elseif mod_td.stock_data then
-		local show_fold = mod_td.stock_data.move or mod_td.stock_data.objects
+		local is_akimbo = table.contains(wep_tweak.categories, "akimbo")
+		local show_fold = not is_akimbo and (mod_td.stock_data.move or mod_td.stock_data.objects)
 		local show_length = mod_td.stock_data.length
 		local show_height = mod_td.stock_data.height
 		local show_cheek = mod_td.stock_data.cheek
@@ -879,7 +883,11 @@ function MenuCustomizeGadgetInitiator:setup_node(node, data)
 				self:create_divider(node, "flashlight_divider", nil, 8)
 			end
 
-			if mod_td.nofold_1 then
+			
+			if is_akimbo then
+				self:create_divider(node, "flashlight_divider", "bm_nofold_akimbo", 16)
+				self:create_divider(node, "flashlight_divider", nil, 16)
+			elseif mod_td.nofold_1 then
 				self:create_divider(node, "flashlight_divider", "bm_nofold", 16)
 				self:create_divider(node, "flashlight_divider", nil, 16)
 			end

@@ -21,7 +21,9 @@ function WeaponFactoryManager:update_weapon_stock_config(factory_id, custom_conf
 		local stock_data = stock_tweak and stock_tweak.stock_data
 		if stock_data then
 			local adjustable = stock_tweak.stats.adjustable
-			local config = wep_base._stock_config or custom_configs and custom_configs[k] and managers.blackmarket:get_custom_config_from_string(custom_configs and custom_configs[k]) or default_config
+			local custom_config = custom_configs and custom_configs[k] and managers.blackmarket:get_custom_config_from_string(custom_configs[k])
+			custom_config = custom_config and custom_config.fold and custom_config
+			local config = wep_base._stock_config or custom_config or default_config
 			local lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable = self:get_stock_data(stock_data, config)
 
 			if stock_data.objects then
@@ -193,12 +195,10 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 	melee_damage_desc = melee_damage_desc .. (melee_damage_desc~="" and "\n" or "")
 
 	local nofold = ""
-	if part.nofold_0 then
-		local params = {
-			PART_TYPE = managers.localization:text("bm_menu_"..part.type),
-			NOFOLD = managers.localization:text("bm_menu_"..part.nofold_0),
-		}
-		nofold = nofold .. managers.localization:text("bm_nofold_0", params).."\n\n"
+	if part.stock_data
+	and tweak_data.weapon[self:get_weapon_id_by_factory_id(factory_id)]
+	and table.contains(tweak_data.weapon[self:get_weapon_id_by_factory_id(factory_id)].categories, "akimbo") then
+		nofold = nofold .. managers.localization:text("bm_nofold_akimbo", params).."\n\n"
 
 		stock_data = ""
 	elseif part.nofold_1 then
@@ -207,6 +207,14 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 			NOFOLD = managers.localization:text("bm_menu_"..part.nofold_1),
 		}
 		nofold = nofold .. managers.localization:text("bm_nofold_1", params).."\n\n"
+
+		stock_data = ""
+	elseif part.nofold_0 then
+		local params = {
+			PART_TYPE = managers.localization:text("bm_menu_"..part.type),
+			NOFOLD = managers.localization:text("bm_menu_"..part.nofold_0),
+		}
+		nofold = nofold .. managers.localization:text("bm_nofold_0", params).."\n\n"
 
 		stock_data = ""
 	end
