@@ -575,7 +575,11 @@ function FPCameraPlayerBase:unspawn_mask()
 
 		self._mask_unit = nil
 
-		local plr = managers.player:player_unit():movement():current_state()
+
+
+		local plr = managers.player and managers.player:player_unit() and managers.player:player_unit():movement() and managers.player:player_unit():movement():current_state()
+		if not plr then return end
+
 		local t = Application:time()
 		if plr._selection_index_buffer==2 then
 			plr:_start_action_melee(t, input, nil, "fists")

@@ -315,6 +315,8 @@ function PlayerStandard:_enter(enter_data)
 		self._unit:base():set_detection_multiplier("area", metadata.detection_mul and 1 / metadata.detection_mul or nil)
 	end
 
+	self:_stance_entered()
+
 	self._ext_inventory:set_mask_visibility(true)
 	self:_upd_attention()
 	self._ext_network:send("set_stance", 3, false, false)
@@ -4933,7 +4935,7 @@ function PlayerStandard:_stance_entered(unequipped)
 		end
 	end
 
-	local stances = (self:_is_meleeing() or self:_is_throwing_projectile()) and tweak_data.player.stances.default or tweak_data.player.stances[stance_id] or tweak_data.player.stances.default
+	local stances = (self:_is_throwing_projectile()) and tweak_data.player.stances.default or tweak_data.player.stances[stance_id] or tweak_data.player.stances.default
 	local misc_attribs = deep_clone(stances.steelsight) --(not self:_is_using_bipod() or self:_is_throwing_projectile() or stances.bipod) and (self._state_data.in_steelsight and stances.steelsight or self._state_data.ducking and stances.crouched or stances.standard)
 	local stock = wep_base._shouldered
 	local stock_diff = (wep_base._stock_diff or 0) * 2.54
@@ -4970,7 +4972,7 @@ function PlayerStandard:_stance_entered(unequipped)
 	--self._cheekweld = (in_steelsight and stock and ((z_hip - trn_z + cheekweld_z) - saved_z_ads)) or nil
 	self._cheekweld = (in_steelsight and stock) and sight_to_stock or nil
 	wep_base._cheekweld = self._cheekweld
-	log(self._cheekweld)
+	log("cheekweld:", self._cheekweld)
 
 	misc_attribs.shoulders.translation = deep_clone(stances.steelsight.shoulders.translation) + Vector3(trn_x, trn_y, trn_z) + nqr_stancemod.trn -- + nqr_pos
 	misc_attribs.shoulders.translation = Vector3(
@@ -5013,11 +5015,14 @@ function PlayerStandard:_stance_entered(unequipped)
 	if math.abs(math.rot_to_vec(stance_mod2.rotation).z)>0 then misc_attribs.shoulders.translation = rot_res end
 
 	local overshot = math.max(0.5, ((ducking and 3 or 1) + (wep_base._current_stats.weight * (stock and 0.75 or 1) * 0.4)) - 3)
-	if self:_is_meleeing() then
+	if self._state_data.meleeing then
 		local melee_entry = self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon()
 		misc_attribs.shoulders.translation = Vector3(0,-8,-1)
 		misc_attribs.shoulders.rotation = Rotation(0,5,0)
 		overshot = math.max(0.5, ((ducking and 3 or 1) + (melee_td[melee_entry].stats.weight * 0.2)) - 2)
+	elseif self._equip_mask_expire_t then
+		misc_attribs.shoulders.translation = Vector3(-4,-8,0)
+		misc_attribs.shoulders.rotation = Rotation(0,0,0)
 	end
 
 	misc_attribs.vel_overshot.yaw_pos = overshot
