@@ -3468,6 +3468,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	table.insert(self.wpn_fps_smg_olympic.default_blueprint, "wpn_fps_upg_blankcal_556")
 	table.insert(self.wpn_fps_smg_olympic.uses_parts, "wpn_fps_upg_blankcal_556")
 	table.insert(self.wpn_fps_smg_olympic.uses_parts, "wpn_fps_remove_ironsight")
+	table.insert(self.wpn_fps_smg_olympic.uses_parts, "wpn_fps_remove_fg")
 	table.addto(self.wpn_fps_smg_olympic.uses_parts, self.nqr.all_angled_sights)
 
 	--self.wpn_fps_snp_victor.sightheight_mod = self.wpn_fps_ass_m16.sightheight_mod --this has to be down below
@@ -3698,6 +3699,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	table.insert(self.wpn_fps_snp_victor.uses_parts, "wpn_fps_snp_victor_body_receiver_upper_hera")
 	table.insert(self.wpn_fps_snp_victor.uses_parts, "wpn_fps_snp_victor_body_receiver_lower_hera")
 	table.insert(self.wpn_fps_snp_victor.uses_parts, "wpn_fps_remove_ns")
+	table.insert(self.wpn_fps_snp_victor.uses_parts, "wpn_fps_remove_fg")
 	table.insert(self.wpn_fps_snp_victor.uses_parts, "wpn_fps_remove_ironsight")
 	table.insert(self.wpn_fps_snp_victor.uses_parts, "wpn_fps_fold_ironsight")
 	table.addto(self.wpn_fps_snp_victor.uses_parts, self.nqr.all_bxs_sbr)

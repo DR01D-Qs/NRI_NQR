@@ -22,7 +22,7 @@ function WeaponFactoryManager:update_weapon_stock_config(factory_id, custom_conf
 		if stock_data then
 			local adjustable = stock_tweak.stats.adjustable
 			local custom_config = custom_configs and custom_configs[k] and managers.blackmarket:get_custom_config_from_string(custom_configs[k])
-			custom_config = custom_config and custom_config.fold and custom_config
+			custom_config = next(custom_config or {}) and custom_config
 			local config = wep_base._stock_config or custom_config or default_config
 			local lateral, folded, added_length, length_to_add, cheek_to_add, shoulderable = self:get_stock_data(stock_data, config)
 
