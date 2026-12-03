@@ -6577,7 +6577,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_lmg_m60_body_standard.sub_type = "ironsight"
 	self.parts.wpn_fps_lmg_m60_body_standard.sightpairs = { "wpn_fps_lmg_m60_o_sight" }
 	self.parts.wpn_fps_lmg_m60_body_standard.visibility = { { objects = { g_sight = false } } }
-	self.parts.wpn_fps_lmg_m60_body_standard.stats = { concealment = 0, weight = 0, length = 18, shouldered = true, sightheight = self.wpn_fps_lmg_m60.sightheight_mod }
+	self.parts.wpn_fps_lmg_m60_body_standard.stats = { concealment = 0, weight = 0, length = 18, cheek = -0.5, shouldered = true, sightheight = self.wpn_fps_lmg_m60.sightheight_mod }
 	self.parts.wpn_fps_lmg_m60_b_short.stats = { concealment = 0, weight = 13, barrel_length = 17.3 }
 	self.parts.wpn_fps_lmg_m60_b_standard.stats = { concealment = 0, weight = 17, barrel_length = 22 }
 	--self.parts.wpn_fps_lmg_m60_carry_standard.adds = { "wpn_fps_lmg_m60_o_sight" } --todo
@@ -7281,7 +7281,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_smg_sterling_s_standard.pcs = {}
 	self.parts.wpn_fps_smg_sterling_s_standard.is_a_unlockable = true
 	self.parts.wpn_fps_smg_sterling_s_standard.stock_data = { objects = { "g_s_lod0", "g_s_folded" } }
-	self.parts.wpn_fps_smg_sterling_s_standard.stats = { concealment = 0, weight = 4, length = 7, cheek = 1, shouldered = true }
+	self.parts.wpn_fps_smg_sterling_s_standard.stats = { concealment = 0, weight = 4, length = 7, cheek = 0.5, shouldered = true }
 	self.wpn_fps_smg_sterling.override = {
 		wpn_fps_remove_s = { unit = self.parts.wpn_fps_smg_sterling_s_nostock.unit }
 	}
@@ -11007,7 +11007,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_gre_ray_barrel.stats = { concealment = 0, weight = 0, barrel_length = 27 } --roughly
 	self.parts.wpn_fps_gre_ray_body.stats = { concealment = 0, weight = 0, shouldered = true }
 	self.parts.wpn_fps_gre_ray_bolt.stats = { concealment = 0, weight = 0 }
-	self.parts.wpn_fps_gre_ray_magazine.stats = { concealment = 120, weight = 69, mag_amount = { 1, 1, 1 } }
+	self.parts.wpn_fps_gre_ray_magazine.stats = { concealment = 120, weight = 11.069, mag_amount = { 1, 1, 1 } }
 	self.parts.wpn_fps_gre_ray_magazine_handle.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_gre_ray_ring_back.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_gre_ray_ring_front.stats = { concealment = 0, weight = 0 }

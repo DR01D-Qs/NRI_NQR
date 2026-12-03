@@ -74,9 +74,9 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 	self.stances.baka.steelsight.shoulders.translation = Vector3(-8.563, -21.820, 4.787)
 	self.stances.baka.steelsight.shoulders.rotation = Rotation(-0.115, -0.012, -0.633)
 
-	self.stances.fal.standard.shoulders.translation = Vector3(-5.743, -7.101, 0.710)
+	self.stances.fal.standard.shoulders.translation = Vector3(-5.743, -7.101, 1.210)
 	self.stances.fal.standard.shoulders.rotation = Rotation(-0.107605, 0.0861107, -3.628)
-	self.stances.fal.steelsight.shoulders.translation = Vector3(-10.7432, -4.101, 4.20962)
+	self.stances.fal.steelsight.shoulders.translation = Vector3(-10.7432, -4.101, 4.210)
 
 	self.stances.tkb.standard.shoulders.translation = Vector3(-0.544945, -1.39307, 1.718)
 	self.stances.tkb.standard.shoulders.rotation = Rotation(-4.7998e-005, -0.00548041, 0.001)
@@ -91,7 +91,7 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 	self.stances.contraband.standard.shoulders.translation = Vector3(-2.869, -1.853, -1.365)
 	self.stances.contraband.standard.shoulders.rotation = Rotation(-6.9945e-005, -0.000377475, -0)
 
-	self.stances.famas.standard.shoulders.translation = Vector3(-4.11787, -6.41738, -1.952)
+	self.stances.famas.standard.shoulders.translation = Vector3(-4.11787, -6.41738, -1.452)
 	self.stances.famas.steelsight.shoulders.translation = Vector3(-14.1179, -8.417, 1.54789)
 	self.stances.famas.steelsight.shoulders.rotation = Rotation(-2.58501, 0.113, -0.624)
 
@@ -129,9 +129,9 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 	self.stances.model70.standard.shoulders.translation = Vector3(2.03473, 2.92615, 1.922)
 	self.stances.model70.steelsight.shoulders.translation = Vector3(-7.96527, 8.926, 3.92244)
 
-	self.stances.supernova.standard.shoulders.translation = Vector3(-2.516, 4.543, 1.64)
+	self.stances.supernova.standard.shoulders.translation = Vector3(-2.516, 4.543, 1.940)
 	self.stances.supernova.standard.shoulders.rotation = Rotation(-0.37, 0.1, -4)
-	self.stances.supernova.steelsight.shoulders.translation = Vector3(-8.472, 4.843, 4.94)
+	self.stances.supernova.steelsight.shoulders.translation = Vector3(-8.472, 4.843, 4.940)
 	self.stances.supernova.steelsight.shoulders.rotation = Rotation(-0.308, 0.689015, 1.32151e-007)
 
 	self.stances.x_beer.standard.shoulders.translation = Vector3(0, -16.943, -2.751)
@@ -162,7 +162,7 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 
 	self.stances.m37.steelsight.shoulders.translation = Vector3(-9.27649, 8.554, 5.668)
 	self.stances.m37.steelsight.shoulders.rotation = Rotation(-4.2843e-005, 0.199, 0.000336079)
-	self.stances.m37.standard.shoulders.translation = Vector3(-1.77649, 2.60637, 3.038)
+	self.stances.m37.standard.shoulders.translation = Vector3(-1.77649, 2.60637, 3.668)
 
 	self.stances.vityaz.standard.shoulders.translation = Vector3(-4.765, -5.956, 0.966)
 	self.stances.vityaz.standard.shoulders.rotation = Rotation(-0.107515, 0.0858296, -3.628)
@@ -260,8 +260,8 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 	self.stances.korth.steelsight.shoulders.translation = Vector3(-8.544, -20.883, 3.828)
 	self.stances.korth.steelsight.shoulders.rotation = Rotation(-0.107, 0.691001, -0.617)
 
-	self.stances.corgi.steelsight.shoulders.translation = Vector3(-11.8414, -7.769, 4.23172)
-	self.stances.corgi.standard.shoulders.translation = Vector3(-1.7657, -2.76897, 0.732)
+	self.stances.corgi.steelsight.shoulders.translation = Vector3(-11.8414, -7.769, 4.232)
+	self.stances.corgi.standard.shoulders.translation = Vector3(-1.7657, -2.76897, 1.232)
 
 	self.stances.wa2000.steelsight.shoulders.translation = Vector3(-10.5288, 8.532, -1.248)
 	self.stances.wa2000.standard.shoulders.translation = Vector3(-0.528773, 8.532, -0.248)
@@ -281,7 +281,7 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 
 	self.stances.m1897.standard.shoulders.translation = Vector3(-5.276, 6.948, 2.669)
 	self.stances.m1897.standard.shoulders.rotation = Rotation(-4.57742e-005, -0.00055666, -3)
-	self.stances.m1897.steelsight.shoulders.translation = Vector3(-9.27649, 9.948, 5.669)
+	self.stances.m1897.steelsight.shoulders.translation = Vector3(-9.27649, 7.948, 5.669)
 
 	self.stances.x_legacy.standard.shoulders.translation = Vector3(0, -16.943, -2.751)
 	self.stances.x_legacy.standard.shoulders.rotation = Rotation(0.39, -1.08291e-006, 5.56597e-014)
@@ -310,7 +310,7 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 	self.stances.c96.steelsight.shoulders.translation = Vector3(-8.57126, -21.055, 3.76824)
 
 	self.stances.sub2000.steelsight.shoulders.translation = Vector3(-10.5285, 3.903, 5.120)
-	self.stances.sub2000.standard.shoulders.translation = Vector3(-0.528522, 0.903269, 2.020)
+	self.stances.sub2000.standard.shoulders.translation = Vector3(-0.528522, 0.903269, 2.120)
 
 	self.stances.r870.standard.shoulders.translation = Vector3(-4.725, 1.677, 3.223)
 	self.stances.r870.standard.shoulders.rotation = Rotation(-0.107601, 0.0861551, -3.628)
@@ -647,7 +647,7 @@ Hooks:PostHook( PlayerTweakData, "_init_new_stances", "nqr_playertweakdata:_init
 
 	self.stances.asval.steelsight.shoulders.translation = Vector3(-10.7334, -0.252, 6.213)
 	self.stances.asval.steelsight.shoulders.rotation = Rotation(-0.11, 0.0863531, -0.630607)
-	self.stances.asval.standard.shoulders.translation = Vector3(-2.73343, -1.25235, 2.713)
+	self.stances.asval.standard.shoulders.translation = Vector3(-2.73343, -1.25235, 3.213)
 
 	self.stances.awp.steelsight.shoulders.translation = Vector3(-10.063, -1.823, 1.369)
 	self.stances.awp.steelsight.shoulders.rotation = Rotation(-0.107812, 0.078546, 2.872)

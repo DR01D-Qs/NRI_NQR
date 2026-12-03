@@ -1802,6 +1802,7 @@ local butt_ts = {
 	--self.tkb.eq_fr = {0,XXX,XXX}
 	self.tkb.r_no_bullet_clbk = true
 	self.tkb.anim_equip_swap = "stop_running"
+	self.tkb.anim_no_semi = true
 	self.tkb.fire_mode_data.toggable = { "single", "auto" }
 
 	self.asval.caliber = "9x39"
@@ -1813,6 +1814,7 @@ local butt_ts = {
 	self.asval.fire_mode_data.fire_rate = 0.0667
 	self.asval.eq_fr = {0,10,13}
 	self.asval.shot_anim_mul = 1.5
+	self.asval.anim_no_semi = true
 	self.asval.r_no_bullet_clbk = true
 	self.asval.lor = -12
 
@@ -2677,6 +2679,7 @@ local butt_ts = {
 	self.new_mp5.shot_anim_mul = 1.25
 	self.new_mp5.anim_no_semi = true
 	self.new_mp5.r_no_bullet_clbk = true
+	self.new_mp5.always_empty = true
 	self.new_mp5.lor = -3
 
 	self.uzi.caliber = "9x19"
@@ -2811,7 +2814,7 @@ local butt_ts = {
 	self.schakal.timers.reload_empty = 3.5
 	self.schakal.eq_fr = {0,15,13}
 	self.schakal.shot_anim_mul = 1.25
-	self.schakal.anim_no_semi = true
+	self.schakal.anim_no_full = true
 	self.schakal.lor = -6
 
 	self.m1928.caliber = ".45 ACP"

@@ -4962,6 +4962,7 @@ function PlayerStandard:_stance_entered(unequipped)
 
 	--z_ads = stock and (armpit_hold and z_ads or (math.min(z_ads, z_hip - trn_z + 3))) or z_ads
 	local sight_to_stock = 3 - ((z_ads + x_ads) - (z_hip - trn_z) + stock_cheek)
+	if math.abs(x_ads)>3 and stance_mod2.rotation:roll()==0 then sight_to_stock = 5 end
 	local cheekweld_z = 3.5 - stock_cheek
 	local saved_z_ads = z_ads
 	--[[z_ads = stock and (
@@ -5761,6 +5762,7 @@ function PlayerStandard:_interupt_weapon_toggling(t)
 	self._reequip_stock_expire_t = nil
 	self._do_the_stock = nil
 	self._schedule_unequip = nil
+	self._reequip_on_second_sight = nil
 
 	wep_base:tweak_data_anim_stop("equip")
 	wep_base:tweak_data_anim_stop("unequip")
