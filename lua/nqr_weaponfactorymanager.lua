@@ -30,8 +30,10 @@ function WeaponFactoryManager:update_weapon_stock_config(factory_id, custom_conf
 				local obj_unfolded = stock.unit:get_object(Idstring(stock_data.objects[1]))
 				local obj_folded = stock.unit:get_object(Idstring(stock_data.objects[2]))
 
-				obj_unfolded:set_visibility(not folded)
-				obj_folded:set_visibility(folded)
+				if obj_unfolded and obj_folded then
+					obj_unfolded:set_visibility(not folded)
+					obj_folded:set_visibility(folded)
+				end
 			elseif stock_tweak.stats.foldable then
 				if managers.menu_scene then
 					if folded then
@@ -781,7 +783,7 @@ function WeaponFactoryManager:clbk_part_unit_loaded(task_data, status, u_type, u
 	for part_id, part in pairs(task_data.parts) do
 		if alive(part.unit) then
 			part.unit:set_enabled(true)
-			self:_set_visibility(part_id, part, task_data.npc)
+			self:_set_visibility(part_id, part, task_data.npc, task_data.factory_id, task_data.blueprint)
 		end
 	end
 
@@ -792,6 +794,67 @@ function WeaponFactoryManager:clbk_part_unit_loaded(task_data, status, u_type, u
 	end
 
 	task_data.done_cb(task_data.parts, task_data.blueprint)
+end
+
+function WeaponFactoryManager:_add_parts(p_unit, factory_id, factory_weapon, blueprint, forbidden, third_person, npc, done_cb, skip_queue)
+	print("[WeaponFactoryManager:_add_parts] ", p_unit, factory_id, factory_weapon, blueprint, forbidden, third_person, done_cb, skip_queue)
+
+	self._tasks = self._tasks or {}
+
+	local parts = {}
+	local need_parent = {}
+	local override = self:_get_override_parts(factory_id, blueprint)
+
+	if self._uses_tasks and not skip_queue then
+		table.insert(self._tasks, {
+			blueprint_i = 1,
+			need_parent_i = 1,
+			done_cb = done_cb,
+			p_unit = p_unit,
+			factory_id = factory_id,
+			blueprint = blueprint,
+			forbidden = forbidden,
+			third_person = third_person,
+			npc = npc,
+			parts = parts,
+			need_parent = need_parent,
+			override = override
+		})
+	else
+		local async_task_data
+
+		if self._uses_streaming then
+			async_task_data = {
+				spawn = true,
+				third_person = third_person,
+				npc = npc,
+				parts = parts,
+				done_cb = done_cb,
+				blueprint = blueprint,
+				factory_id = factory_id,
+			}
+			self._async_load_tasks = self._async_load_tasks or {}
+			self._async_load_tasks[async_task_data] = true
+		end
+
+		for _, part_id in ipairs(blueprint) do
+			self:_add_part(p_unit, factory_id, part_id, forbidden, override, parts, third_person, need_parent, async_task_data)
+		end
+
+		for _, part_id in ipairs(need_parent) do
+			self:_add_part(p_unit, factory_id, part_id, forbidden, override, parts, third_person, need_parent, async_task_data)
+		end
+
+		if async_task_data then
+			async_task_data.all_requests_sent = true
+
+			self:clbk_part_unit_loaded(async_task_data, false, Idstring(), Idstring())
+		else
+			done_cb(parts, blueprint)
+		end
+	end
+
+	return parts, blueprint
 end
 
 function WeaponFactoryManager:_spawn_and_link_unit(u_name, a_obj, third_person, link_to_unit, flip_a_fl)
@@ -818,6 +881,38 @@ function WeaponFactoryManager:_spawn_and_link_unit(u_name, a_obj, third_person, 
 
 	return unit
 end
+
+function WeaponFactoryManager:_set_visibility(part_id, part, npc, factory_id, blueprint)
+	local visibility = self:_visibility_from_part_id(part_id, factory_id, blueprint)
+
+	if visibility then
+		for _, group in ipairs(visibility) do
+			if not group.condition or group:condition(part, npc) then
+				for object_name, visible in pairs(group.objects) do
+					local object = part.unit:get_object(Idstring(object_name))
+
+					if object then
+						object:set_visibility(visible)
+					end
+				end
+			end
+		end
+	end
+end
+
+function WeaponFactoryManager:_visibility_from_part_id(part_id, factory_id, blueprint)
+	local factory = tweak_data.weapon.factory
+
+	if factory_id and blueprint then
+		local override = self:_get_override_parts(factory_id, blueprint)
+		local part_data = self:_part_data(part_id, factory_id, override)
+
+		if part_data then return part_data.visibility end
+	end
+
+	return factory.parts[part_id] and factory.parts[part_id].visibility
+end
+
 
 
 

@@ -1,4 +1,5 @@
-NetworkMatchMakingSTEAM._BUILD_SEARCH_INTEREST_KEY = "NQR"
+NetworkMatchMakingSTEAM._BUILD_SEARCH_INTEREST_KEY = NetworkMatchMakingSTEAM._BUILD_SEARCH_INTEREST_KEY .. "_nqr"
+NetworkMatchMaking._BUILD_SEARCH_INTEREST_KEY = NetworkMatchMaking._BUILD_SEARCH_INTEREST_KEY .. "_nqr"
 
 
 
