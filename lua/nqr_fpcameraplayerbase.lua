@@ -84,7 +84,7 @@ function FPCameraPlayerBase:spawn_melee_item()
 
 				local right_dir   = weapon_facing:x()
 				local forward_dir = weapon_facing:y()
-				local up_dir      = weapon_facing:z()
+				local up_dir	  = weapon_facing:z()
 
 				local final_offset = (right_dir * w_pos.x) + (forward_dir * w_pos.y) + (up_dir * w_pos.z)
 
@@ -173,7 +173,7 @@ function FPCameraPlayerBase:shift_melee_item(shifts)
 	
 			local right_dir   = weapon_facing:x()
 			local forward_dir = weapon_facing:y() -- The direction the weapon looks
-			local up_dir      = weapon_facing:z()
+			local up_dir	  = weapon_facing:z()
 	
 			local final_offset = (right_dir * w_pos.x) + (forward_dir * w_pos.y) + (up_dir * w_pos.z)
 	
@@ -731,7 +731,7 @@ end
 function FPCameraPlayerBase:stop_shooting(wait)
 	self._recoil_kick.to_reduce = 0
 	self._recoil_kick.h.to_reduce = 0
-    self._recoil_wait = wait or 0
+	self._recoil_wait = wait or 0
 end
 function FPCameraPlayerBase:start_shooting()
 	self._recoil_kick.accumulated = 0

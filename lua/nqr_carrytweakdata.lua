@@ -1,6 +1,6 @@
 Hooks:PostHook( CarryTweakData, "init", "nqr_carrytweakdata", function(self)
 
-    self.ammo_backpack = {
+	self.ammo_backpack = {
 		type = "heavy",
 		name_id = "hud_carry_ammo",
 		unit = "units/payday2/pickups/gen_pku_cage_bag/gen_pku_cage_bag",
@@ -8,7 +8,7 @@ Hooks:PostHook( CarryTweakData, "init", "nqr_carrytweakdata", function(self)
 		AI_carry = {
 			SO_category = "enemies"
 		},
-        default_value = 1,
+		default_value = 1,
 		is_unique_loot = true,
 		skip_exit_secure = true,
 		no_area_trigger_detection = true

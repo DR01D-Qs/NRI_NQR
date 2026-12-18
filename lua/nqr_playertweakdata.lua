@@ -1,43 +1,43 @@
 Hooks:PostHook( PlayerTweakData, "init", "nqr_playertweakdata", function(self)
 
-    self.damage.HEALTH_INIT = 16
+	self.damage.HEALTH_INIT = 16
 
 --MASKING TIME
-    self.put_on_mask_time = 0.5
+	self.put_on_mask_time = 0.5
 
 --STAMINA STATS
-    self.movement_state.stamina.STAMINA_INIT = 60
-    self.movement_state.stamina.STAMINA_REGEN_RATE = 1
-    self.movement_state.stamina.STAMINA_DRAIN_RATE = 1
-    self.movement_state.stamina.MIN_STAMINA_THRESHOLD = 4
-    self.movement_state.stamina.JUMP_STAMINA_DRAIN = 3
-    self.movement_state.stamina.REGENERATE_TIME = 2
+	self.movement_state.stamina.STAMINA_INIT = 60
+	self.movement_state.stamina.STAMINA_REGEN_RATE = 1
+	self.movement_state.stamina.STAMINA_DRAIN_RATE = 1
+	self.movement_state.stamina.MIN_STAMINA_THRESHOLD = 4
+	self.movement_state.stamina.JUMP_STAMINA_DRAIN = 3
+	self.movement_state.stamina.REGENERATE_TIME = 2
 
 --MOVE SPEED
-    self.movement_state.standard.movement.speed.STANDARD_MAX = 240
-    self.movement_state.standard.movement.speed.RUNNING_MAX = 600
-    self.movement_state.standard.movement.speed.CROUCHING_MAX = 120
-    self.movement_state.standard.movement.speed.INAIR_MAX = 160
-    self.movement_state.standard.movement.speed.CLIMBING_MAX = 160
+	self.movement_state.standard.movement.speed.STANDARD_MAX = 240
+	self.movement_state.standard.movement.speed.RUNNING_MAX = 600
+	self.movement_state.standard.movement.speed.CROUCHING_MAX = 120
+	self.movement_state.standard.movement.speed.INAIR_MAX = 160
+	self.movement_state.standard.movement.speed.CLIMBING_MAX = 160
 
 --AUTOHIT DISABLE
-    self.suppression.autohit_chance_mul = 0
+	self.suppression.autohit_chance_mul = 0
 
-    self.movement_state.interaction_delay = 0.5
+	self.movement_state.interaction_delay = 0.5
 
-    self.max_nr_following_hostages = 5
+	self.max_nr_following_hostages = 5
 
 --LYING STANCE
-    self.stances.default.lying = { head = {} }
-    self.stances.default.lying.head.translation = Vector3(0, 0, 40)
-    self.stances.default.lying.head.rotation = Rotation()
+	self.stances.default.lying = { head = {} }
+	self.stances.default.lying.head.translation = Vector3(0, 0, 40)
+	self.stances.default.lying.head.rotation = Rotation()
 
 
 
 	self.damage.respawn_time_penalty = 15
 	self.damage.base_respawn_time_penalty = 30
 
-    self.gravity = -(982*2)
+	self.gravity = -(982*2)
 
 end)
 

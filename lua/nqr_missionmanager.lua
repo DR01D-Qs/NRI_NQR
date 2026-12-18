@@ -17,7 +17,7 @@ function MissionManager:_activate_mission(name)
 
 
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local lookup = {
 		trai = {
 			["9b2fcf39f23e2344"] = {

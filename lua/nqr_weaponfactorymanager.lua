@@ -152,7 +152,31 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 	end]]
 
 	local stock_data = ""
-	if part.stock_data and (part.stock_data.move or part.stock_data.objects) then stock_data = stock_data..managers.localization:text("bm_wp_stock_foldable").." " end
+	if part.stock_data and (part.stock_data.move or part.stock_data.objects) then
+		local btn = BLT.Keybinds:get_keybind("nqr_key_stock")
+		btn = btn and btn:Key() or btn
+
+		local params = { BTN_FOLD = "["..string.capitalize(tostring(btn)).."]" }
+		stock_data = stock_data..managers.localization:text("bm_wp_stock_foldable", params).." "
+	end
+
+	local gadget_data = ""
+	if part.perks and table.contains(part.perks, "gadget") then
+		gadget_data = gadget_data..managers.localization:text("bm_wp_upg_fl_ass_smg_sho_surefire_desc").." "
+	end
+
+	local secondsight_data = ""
+	if part.sub_type=="second_sight" then
+		secondsight_data = secondsight_data..managers.localization:text("bm_wpn_fps_upg_o_45iron_desc").." "
+	end
+
+	local piggyback_data = ""
+	if part.desc_id=="bm_wp_upg_o_piggyback_desc" then
+		piggyback_data = piggyback_data..managers.localization:text(part.desc_id, { BTN_GADGET = managers.localization:btn_macro("weapon_gadget", true) }).." "
+	end
+	if part.piggyback_height then
+		piggyback_data = piggyback_data..managers.localization:text("bm_wp_upg_o_canpiggyback_desc").." "
+	end
 
 	local properties = ""
 	if part.sub_type=="stock_adapter" then properties = properties..managers.localization:text("bm_wp_stock_adapter_desc").." " end
@@ -224,7 +248,7 @@ function WeaponFactoryManager:get_part_desc_by_part_id_from_weapon(part_id, fact
 
 
 	return (
-		result..stock_data..properties
+		result..stock_data..gadget_data..secondsight_data..piggyback_data..properties
 		..md_code_desc
 		..gadget_power_desc
 		..melee_damage_desc
@@ -669,6 +693,8 @@ function WeaponFactoryManager:_add_part(p_unit, factory_id, part_id, forbidden, 
 	local flip_a_fl = part.type=="gadget" and ((part.a_fl or 0) -(factory[factory_id].a_fl or 0))
 	local flip_ns = part.flip_a
 
+	local a_obj_shift = part.a_obj_shift
+
 	if async_task_data then
 		parts[part_id] = {
 			is_streaming = true,
@@ -682,6 +708,7 @@ function WeaponFactoryManager:_add_part(p_unit, factory_id, part_id, forbidden, 
 			steelsight_swap_progress_trigger = part.steelsight_swap_progress_trigger,
 			animation_effects = part.animation_effects,
 			flip_a_fl = flip_a_fl or flip_ns,
+			a_obj_shift = a_obj_shift,
 		}
 
 		managers.dyn_resource:load(ids_unit, ids_unit_name, "packages/dyn_resources", callback(self, self, "clbk_part_unit_loaded", async_task_data))
@@ -715,7 +742,7 @@ function WeaponFactoryManager:clbk_part_unit_loaded(task_data, status, u_type, u
 
 	if task_data.spawn then
 		local function _spawn(part)
-			local unit = self:_spawn_and_link_unit(part.name, part.a_obj, task_data.third_person, part.link_to_unit, part.flip_a_fl)
+			local unit = self:_spawn_and_link_unit(part.name, part.a_obj, task_data.third_person, part.link_to_unit, part.flip_a_fl, part.a_obj_shift)
 
 			unit:set_enabled(false)
 
@@ -857,7 +884,7 @@ function WeaponFactoryManager:_add_parts(p_unit, factory_id, factory_weapon, blu
 	return parts, blueprint
 end
 
-function WeaponFactoryManager:_spawn_and_link_unit(u_name, a_obj, third_person, link_to_unit, flip_a_fl)
+function WeaponFactoryManager:_spawn_and_link_unit(u_name, a_obj, third_person, link_to_unit, flip_a_fl, a_obj_shift)
 	local unit = World:spawn_unit(u_name, Vector3(), Rotation())
 	a_obj = a_obj or link_to_unit:orientation_object():name()
 	local res = link_to_unit:link(a_obj, unit, unit:orientation_object():name())
@@ -870,6 +897,15 @@ function WeaponFactoryManager:_spawn_and_link_unit(u_name, a_obj, third_person, 
 		mrotation.multiply(current_rot, rot_90) 
 		unit:set_rotation(current_rot)]]
 		unit:set_local_rotation(Rotation(0, 0, -90*flip_a_fl))
+	end
+
+	if a_obj_shift then
+		if a_obj_shift.pos then
+			unit:set_local_position(a_obj_shift.pos)
+		end
+		if a_obj_shift.rot then
+			unit:set_local_rotation(a_obj_shift.rot)
+		end
 	end
 
 	if managers.occlusion and not third_person then

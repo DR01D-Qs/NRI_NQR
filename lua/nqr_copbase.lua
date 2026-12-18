@@ -1,13 +1,13 @@
 function CopBase:default_weapon_name(selection_name)
-    
+	
 
 	local weap_ids = tweak_data.character.weap_ids
 	local weap_unit_names = tweak_data.character.weap_unit_names
 
 	if selection_name and self._default_weapons then
-        --for i, k in pairs(self._default_weapons) do
-        --    managers.mission._fading_debug_output:script().log(tostring(i)..": "..tostring(k),  Color.white)
-        --end
+		--for i, k in pairs(self._default_weapons) do
+		--	managers.mission._fading_debug_output:script().log(tostring(i)..": "..tostring(k), Color.white)
+		--end
 		local weapon_id = self._default_weapons[selection_name]
 
 		if weapon_id then
@@ -27,10 +27,10 @@ function CopBase:default_weapon_name(selection_name)
 	--end
 	for i_weap_id, weap_id in ipairs(weap_ids) do
 		if default_weapon_id == weap_id then
-            --for i, k in pairs(default_weapon_id) do
-            --    if managers.mission._fading_debug_output then managers.mission._fading_debug_output:script().log(tostring(self._unit:name()),  Color.white) end
-            --end
-            --if managers.mission._fading_debug_output then managers.mission._fading_debug_output:script().log(tostring("csc"),  Color.red) end
+			--for i, k in pairs(default_weapon_id) do
+			--	if managers.mission._fading_debug_output then managers.mission._fading_debug_output:script().log(tostring(self._unit:name()), Color.white) end
+			--end
+			--if managers.mission._fading_debug_output then managers.mission._fading_debug_output:script().log(tostring("csc"), Color.red) end
 			return weap_unit_names[i_weap_id]
 		end
 	end

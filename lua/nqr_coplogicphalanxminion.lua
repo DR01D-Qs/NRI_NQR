@@ -10,11 +10,11 @@ function CopLogicPhalanxMinion.chk_should_breakup()
 	local min_count_minions = tweak_data.group_ai.phalanx.minions.min_count
 
 	if phalanx_minion_count <= min_count_minions then
-        managers.game_play_central:announcer_say("cpw_a04")
+		managers.game_play_central:announcer_say("cpw_a04")
 
 		CopLogicPhalanxMinion.breakup()
-        managers.groupai:state():force_end_assault_phase()
-	    managers.groupai:state():phalanx_damage_reduction_disable()
+		managers.groupai:state():force_end_assault_phase()
+		managers.groupai:state():phalanx_damage_reduction_disable()
 	end
 end
 
@@ -76,15 +76,15 @@ function CopLogicPhalanxMinion.enter(data, new_logic_name, enter_params)
 	managers.groupai:state():phalanx_damage_reduction_enable()
 	managers.game_play_central:announcer_say("cpw_a01")
 
-    local pos = managers.groupai:state()._phalanx_center_pos
-    local nav_seg = managers.navigation:get_nav_seg_from_pos(pos)
-    local area = managers.groupai:state():get_area_from_nav_seg_id(nav_seg)
-    local grp_objective = {
-        type = "assault_area",
-        area = area,
-        nav_seg = nav_seg,
-    }
-    managers.groupai:state():_set_objective_to_enemy_group(managers.groupai:state()._phalanx_spawn_group, grp_objective)
+	local pos = managers.groupai:state()._phalanx_center_pos
+	local nav_seg = managers.navigation:get_nav_seg_from_pos(pos)
+	local area = managers.groupai:state():get_area_from_nav_seg_id(nav_seg)
+	local grp_objective = {
+		type = "assault_area",
+		area = area,
+		nav_seg = nav_seg,
+	}
+	managers.groupai:state():_set_objective_to_enemy_group(managers.groupai:state()._phalanx_spawn_group, grp_objective)
 
 	if my_data ~= data.internal_data then
 		return

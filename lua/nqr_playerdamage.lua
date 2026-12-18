@@ -35,7 +35,7 @@ function PlayerDamage:damage_fall(data)
 	if self._bleed_out and not is_free_falling then return end
 
 	if die then
-		--managers.mission._fading_debug_output:script().log("lethal fall, height: "..tostring(data.height),  Color.red)
+		--managers.mission._fading_debug_output:script().log("lethal fall, height: "..tostring(data.height), Color.red)
 
 		self:set_health(0)
 
@@ -45,7 +45,7 @@ function PlayerDamage:damage_fall(data)
 			self:_send_set_revives()
 		end
 	else
-		--managers.mission._fading_debug_output:script().log("light fall, height: "..tostring(data.height),  Color.red)
+		--managers.mission._fading_debug_output:script().log("light fall, height: "..tostring(data.height), Color.red)
 	end
 
 	local alert_rad = tweak_data.player.fall_damage_alert_size or 500
@@ -365,7 +365,7 @@ function PlayerDamage:damage_melee(attack_data)
 
 	self._unit:camera():play_shaker(vars[math.random(#vars)], 1)
 
-	managers.mission._fading_debug_output:script().log(tostring("nqr_force_reequip on melee damage"),  Color.red)
+	managers.mission._fading_debug_output:script().log(tostring("nqr_force_reequip on melee damage"), Color.red)
 	self._unit:movement():current_state():_nqr_force_reequip()
 
 	if pm:current_state() == "bipod" then

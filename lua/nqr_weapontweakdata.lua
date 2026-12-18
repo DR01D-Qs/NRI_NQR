@@ -2312,6 +2312,19 @@ local butt_ts = {
 	--self.bessy.custom_cycle = { "r_reach_for_old_mag", "r_mag_out", "r_get_new_mag_in", "r_get_new_mag_in_2", "r_bolt_release" }
 	self.bessy.custom_cycle = { "r_keep_old_mag", "r_get_new_mag_in", "r_get_new_mag_in", "r_get_new_mag_in_2", "r_get_new_mag_in_2", "r_bolt_release_1", "r_keep_old_mag", "r_get_new_mag_in", "r_keep_old_mag", "r_bolt_release_2" }
 
+	self.perry.caliber = "7.62x51"
+	self.perry.weight = 35
+	self.perry.action = "bolt_action"
+	self.perry.timers.reload_not_empty = self.perry.timers.reload_not_empty - 0.6
+	self.perry.timers.reload_empty = self.perry.timers.reload_empty - 0.6
+	self.perry.fire_mode_data.fire_rate = 1.1
+	self.perry.shot_anim_hands = 28
+	self.perry.mag_release = "doublebutton"
+	self.perry.bolt_release = "none"
+	self.perry.bolt_release_ratio = { 0.5, 0.5 }
+	self.perry.eq_fr = self.wa2000.eq_fr
+	self.perry.has_description = nil
+
 
 
 ------SHOTGUN
@@ -2934,7 +2947,7 @@ local butt_ts = {
 	self.baka.animations.reload_name_id = "mac10"
 	self.baka.anim_reload_mul = 1.11
 	self.baka.eq_fr = self.mac10.eq_fr
-	self.baka.r_no_bullet_clbk =  true
+	self.baka.r_no_bullet_clbk = true
 	self.baka.anim_no_full = true
 	self.baka.force_anim_reload_transition = true
 	self.baka.shot_anim_hands = self.mac10.shot_anim_hands
@@ -2957,7 +2970,7 @@ local butt_ts = {
 	self.pm9.animations.reload_name_id = "mac10"
 	self.pm9.anim_reload_mul = 1.11
 	self.pm9.eq_fr = self.mac10.eq_fr
-	self.pm9.r_no_bullet_clbk =  true
+	self.pm9.r_no_bullet_clbk = true
 	self.pm9.anim_no_full = true
 	self.pm9.force_anim_reload_transition = true
 	self.pm9.shot_anim_hands = self.mac10.shot_anim_hands
@@ -3619,15 +3632,15 @@ local butt_ts = {
 	self.x_chinchilla.weapon_hold = "x_judge"
 	self.x_chinchilla.timers = { reload_not_empty = 3.45, reload_empty = 3.45, unequip = 0.5, equip = 0.5 }
 	self.x_rage.animations.reload_name_id = "x_chinchilla"
-    self.x_rage.animations.second_gun_versions = { reload = "reload" }
+	self.x_rage.animations.second_gun_versions = { reload = "reload" }
 	self.x_rage.anim_reload_mul = self.new_raging_bull.timers.reload_empty/self.x_chinchilla.timers.reload_empty
 	self.x_rage.timers = self.x_chinchilla.timers
 	self.x_judge.animations.reload_name_id = self.x_rage.animations.reload_name_id
-    self.x_judge.animations.second_gun_versions = self.x_rage.animations.second_gun_versions
+	self.x_judge.animations.second_gun_versions = self.x_rage.animations.second_gun_versions
 	self.x_judge.anim_reload_mul = self.x_rage.anim_reload_mul
 	self.x_judge.timers = self.x_rage.timers
 	self.x_2006m.animations.reload_name_id = "x_chinchilla"
-    self.x_2006m.animations.second_gun_versions = { reload = "reload" }
+	self.x_2006m.animations.second_gun_versions = { reload = "reload" }
 	self.x_2006m.anim_reload_mul = self.mateba.timers.reload_empty/self.x_chinchilla.timers.reload_empty
 	self.x_2006m.timers = self.x_chinchilla.timers
 	self.x_sr2.sounds = self.sr2.sounds

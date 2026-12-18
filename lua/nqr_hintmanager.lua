@@ -8,33 +8,33 @@ function HintManager:init()
 	end
 
 	Global.hint_manager.hints.not_refillable = {
-        trigger_count = 0,
+		trigger_count = 0,
 		text_id = "hint_not_refillable",
-    	event = "stinger_feedback_positive",
+		event = "stinger_feedback_positive",
 	}
 	Global.hint_manager.hints.stand_up_no_stamina = {
-        trigger_count = 0,
+		trigger_count = 0,
 		text_id = "hint_stand_up_no_stamina",
-    	--event = "stinger_feedback_positive",
+		--event = "stinger_feedback_positive",
 	}
 	Global.hint_manager.hints.stock_not_foldable = {
-        trigger_count = 0,
+		trigger_count = 0,
 		text_id = "hint_stock_not_foldable",
 	}
 	Global.hint_manager.hints.no_stock = {
-        trigger_count = 0,
+		trigger_count = 0,
 		text_id = "hint_no_stock",
 	}
 	Global.hint_manager.hints.nofold_0 = {
-        trigger_count = 0,
+		trigger_count = 0,
 		text_id = "hint_nofold_0",
 	}
 	Global.hint_manager.hints.nofold_1 = {
-        trigger_count = 0,
+		trigger_count = 0,
 		text_id = "hint_nofold_1",
 	}
 	Global.hint_manager.hints.nofold_akimbo = {
-        trigger_count = 0,
+		trigger_count = 0,
 		text_id = "hint_nofold_akimbo",
 	}
 
@@ -50,10 +50,10 @@ function HintManager:_show_hint(id, time, params)
 		return
 	end
 
-    local csc = id=="grabbed_small_loot"
-    if csc then
-        hint.event = nil
-    end
+	local csc = id=="grabbed_small_loot"
+	if csc then
+		hint.event = nil
+	end
 
 	if hint.level and hint.level <= managers.experience:current_level() then
 		return

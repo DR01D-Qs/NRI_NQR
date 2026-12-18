@@ -34,12 +34,12 @@ function MoneyTweakData._create_value_table(min, max, table_size, round, curve)
 			v = math.ceil(v) or v
 		end
 
-        --[[if v>1000 then
-            --log(v)
-            v = v * 0.001
-            v = math.floor(v)
-            v = v * 1000
-        end]]
+		--[[if v>1000 then
+			--log(v)
+			v = v * 0.001
+			v = math.floor(v)
+			v = v * 1000
+		end]]
 
 		table.insert(t, v)
 	end
@@ -49,18 +49,18 @@ end
 
 Hooks:PostHook(MoneyTweakData, "init", "nqr_MoneyTweakData:init", function(self)
 
-    local smallest_cashout = (self.stage_completion[1] + self.job_completion[1]) * self.offshore_rate
+	local smallest_cashout = (self.stage_completion[1] + self.job_completion[1]) * self.offshore_rate
 
 	local biggest_weapon_cost = math.round(self.biggest_cashout * 12.5)
 	local smallest_weapon_cost = math.round(smallest_cashout * 2)
-    self.weapon_cost = self._create_value_table(smallest_weapon_cost, biggest_weapon_cost, 100, true, 2.3)
+	self.weapon_cost = self._create_value_table(smallest_weapon_cost, biggest_weapon_cost, 100, true, 2.3)
 
-    local biggest_weapon_mod_cost = math.round(self.biggest_cashout * 10)
+	local biggest_weapon_mod_cost = math.round(self.biggest_cashout * 10)
 	local smallest_weapon_mod_cost = math.round(smallest_cashout * 2)
 	self.modify_weapon_cost = self._create_value_table(smallest_weapon_mod_cost, biggest_weapon_mod_cost, 100, true, 1.5)
 
-    self.global_value_multipliers.gage_pack_jobs = 1
-    self.global_value_multipliers = {}
+	self.global_value_multipliers.gage_pack_jobs = 1
+	self.global_value_multipliers = {}
 
 	self.stage_failed_multiplier = 0
 

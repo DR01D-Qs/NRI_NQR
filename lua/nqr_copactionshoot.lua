@@ -320,12 +320,12 @@ end
 function CopActionShoot:_get_shoot_falloff(target_dis, falloff)
 	for i_range, range_data in ipairs(falloff) do
 		if target_dis < range_data.r then
-            range_data.dmg_mul = 1
+			range_data.dmg_mul = 1
 			return range_data, i_range
 		end
 	end
 
-    falloff[#falloff].dmg_mul = 1
+	falloff[#falloff].dmg_mul = 1
 	return falloff[#falloff], #falloff
 end
 

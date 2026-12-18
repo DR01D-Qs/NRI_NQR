@@ -5,7 +5,7 @@ function TimerGui:start(timer)
 
 	--Utils.PrintTable(self, 2)
 
-    if self._jammed_tweak_data=="huge_lance_jammed" then timer = timer * 0.5 end
+	if self._jammed_tweak_data=="huge_lance_jammed" then timer = timer * 0.5 end
 
 	local lookup = {
 		nmh = {

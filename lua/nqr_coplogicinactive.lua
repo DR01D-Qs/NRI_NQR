@@ -23,6 +23,6 @@ function CopLogicInactive.on_enemy_weapons_hot(data)
 
 	data.unit:brain():set_attention_settings({ corpse_cbt = true })
 
-    data.unit:interaction():set_tweak_data("nqr_corpse_loot")
-    data.unit:interaction():set_active(true, true, true)
+	data.unit:interaction():set_tweak_data("nqr_corpse_loot")
+	data.unit:interaction():set_active(true, true, true)
 end

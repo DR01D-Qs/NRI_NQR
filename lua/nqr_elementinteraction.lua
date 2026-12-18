@@ -18,9 +18,9 @@ function ElementInteraction:init(...)
 			self._unit:interaction():set_tweak_data(self._values.tweak_data_id)
 
 			if self._values.override_timer ~= -1 then
-                local nqr_overrides = {
-                    exit_to_crimenet = 3
-                }
+				local nqr_overrides = {
+					exit_to_crimenet = 3
+				}
 				self._unit:interaction():set_override_timer_value(nqr_overrides[self._values.tweak_data_id] or self._values.override_timer)
 			end
 		end

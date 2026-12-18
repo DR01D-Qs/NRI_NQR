@@ -85,7 +85,7 @@ function CopActionReload:update(t)
 	end
 
 	if self._reload_t < t then
-	    --managers.mission._fading_debug_output:script().log(tostring("csc"), Color.white)
+		--managers.mission._fading_debug_output:script().log(tostring("csc"), Color.white)
 		self._weapon_unit:base():on_reload()
 
 		self._expired = true

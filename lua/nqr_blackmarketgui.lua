@@ -7637,7 +7637,7 @@ function BlackMarketGui:_setup(is_start_page, component_data)
 		})
 		self._detection_panel = self._panel:panel({
 			name = "suspicion_panel",
-			h = 48,
+			h = 0,--48, --todo
 			layer = 1,
 			x = info_box_panel:x(),
 			y = info_box_panel:y() + 250,

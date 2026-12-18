@@ -15,9 +15,12 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	})
 
 	self._node = node
+
 	local job_data = self._node:parameters().menu_component_data
+
 	self._customizable = job_data.customize_contract or false
 	self._smart_matchmaking = job_data.smart_matchmaking or false
+
 	local font_size = tweak_data.menu.pd2_small_font_size
 	local font = tweak_data.menu.pd2_small_font
 	local risk_color = tweak_data.screen_colors.risk
@@ -30,9 +33,9 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	local contact_w = tweak_data.gui.crime_net.contract_gui.contact_width
 	local contact_h = contact_w / 1.7777777777777777
 	local blur = self._fullscreen_panel:bitmap({
-		texture = "guis/textures/test_blur_df",
-		render_template = "VertexColorTexturedBlur3D",
 		layer = 1,
+		render_template = "VertexColorTexturedBlur3D",
+		texture = "guis/textures/test_blur_df",
 		w = self._fullscreen_ws:panel():w(),
 		h = self._fullscreen_ws:panel():h()
 	})
@@ -40,7 +43,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	local function func(o)
 		local start_blur = 0
 
-		over(0.6, function (p)
+		over(0.6, function(p)
 			o:set_alpha(math.lerp(start_blur, 1, p))
 		end)
 	end
@@ -48,18 +51,21 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	blur:animate(func)
 
 	self._contact_text_header = self._panel:text({
-		text = " ",
-		vertical = "top",
 		align = "left",
 		layer = 1,
+		text = " ",
+		vertical = "top",
 		font_size = tweak_data.menu.pd2_large_font_size,
 		font = tweak_data.menu.pd2_large_font,
 		color = tweak_data.screen_colors.text
 	})
-	local x, y, w, h = self._contact_text_header:text_rect()
 
-	self._contact_text_header:set_size(width, h)
-	self._contact_text_header:set_center_x(self._panel:w() * 0.5)
+	do
+		local x, y, w, h = self._contact_text_header:text_rect()
+
+		self._contact_text_header:set_size(width, h)
+		self._contact_text_header:set_center_x(self._panel:w() * 0.5)
+	end
 
 	self._contract_panel = self._panel:panel({
 		layer = 5,
@@ -127,6 +133,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	})
 
 	job_data.job_id = job_data.job_id or "ukrainian_job"
+
 	local narrative = tweak_data.narrative:job_data(job_data.job_id)
 	local narrative_chains = tweak_data.narrative:job_chain(job_data.job_id)
 
@@ -136,36 +143,41 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 	local last_bottom = 0
 	local contract_text = self._contract_panel:text({
+		align = "left",
+		name = "contract_text",
 		vertical = "top",
 		wrap = true,
-		align = "left",
 		wrap_word = true,
-		text = managers.localization:text(narrative.briefing_id),
-		w = text_w,
-		font_size = font_size,
-		font = font,
-		color = tweak_data.screen_colors.text,
 		x = padding,
-		y = padding
+		y = padding,
+		w = text_w,
+		text = managers.localization:text(narrative.briefing_id),
+		font = font,
+		font_size = font_size,
+		color = tweak_data.screen_colors.text
 	})
-	local _, _, _, h = contract_text:text_rect()
-	local scale = 1
 
-	if h + contract_text:top() > math.round(self._contract_panel:h() * 0.5) - font_size then
-		scale = (math.round(self._contract_panel:h() * 0.5) - font_size) / (h + contract_text:top())
+	do
+		local _, _, _, h = contract_text:text_rect()
+		local scale = 1
+
+		if h + contract_text:top() > math.round(self._contract_panel:h() * 0.5) - font_size then
+			scale = (math.round(self._contract_panel:h() * 0.5) - font_size) / (h + contract_text:top())
+		end
+
+		contract_text:set_font_size(font_size * scale)
+		self:make_fine_text(contract_text)
+
+		last_bottom = contract_text:bottom()
 	end
 
-	contract_text:set_font_size(font_size * scale)
-	self:make_fine_text(contract_text)
-
-	last_bottom = contract_text:bottom()
 	local is_job_ghostable = managers.job:is_job_ghostable(job_data.job_id)
 
 	if is_job_ghostable then
 		local min_ghost_bonus, max_ghost_bonus = managers.job:get_job_ghost_bonus(job_data.job_id)
 		local min_ghost = math.round(min_ghost_bonus * 100)
 		local max_ghost = math.round(max_ghost_bonus * 100)
-		local min_string, max_string = nil
+		local min_string, max_string
 
 		if min_ghost == 0 and min_ghost_bonus ~= 0 then
 			min_string = string.format("%0.2f", math.abs(min_ghost_bonus * 100))
@@ -181,17 +193,18 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 		local ghost_bonus_string = min_ghost_bonus == max_ghost_bonus and min_string or min_string .. "-" .. max_string
 		local ghostable_text = self._contract_panel:text({
+			align = "left",
+			blend_mode = "add",
+			name = "ghostable_text",
 			vertical = "top",
 			wrap = true,
-			align = "left",
 			wrap_word = true,
-			blend_mode = "add",
+			w = text_w,
 			text = managers.localization:to_upper_text("menu_ghostable_job", {
 				bonus = ghost_bonus_string
 			}),
-			w = text_w,
-			font_size = font_size,
 			font = font,
+			font_size = font_size,
 			color = tweak_data.screen_colors.ghost_color
 		})
 
@@ -243,9 +256,13 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		font = font,
 		color = tweak_data.screen_colors.text
 	})
-	local x, y, w, h = contact_text:text_rect()
 
-	contact_text:set_size(w, h)
+	do
+		local x, y, w, h = contact_text:text_rect()
+
+		contact_text:set_size(w, h)
+	end
+
 	contact_text:set_position(contact_panel:left(), contact_panel:bottom() + half_padding)
 	BoxGuiObject:new(contact_panel, {
 		sides = {
@@ -257,9 +274,9 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	})
 
 	local modifiers_text = self._contract_panel:text({
+		align = "left",
 		name = "modifiers_text",
 		vertical = "top",
-		align = "left",
 		text = managers.localization:to_upper_text("menu_cn_modifiers"),
 		font = font,
 		font_size = font_size,
@@ -304,12 +321,12 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 	local ghost_color = tweak_data.screen_colors.ghost_color
 	local ghost_warning_text = self._contract_panel:text({
+		align = "left",
+		blend_mode = "normal",
 		name = "ghost_color_warning_text",
 		vertical = "top",
 		word_wrap = true,
 		wrap = true,
-		align = "left",
-		blend_mode = "normal",
 		text = managers.localization:to_upper_text("menu_ghost_bonus", {
 			exp_bonus = job_ghost_string
 		}),
@@ -340,15 +357,16 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	end
 
 	self._is_job_heated = is_job_heated
+
 	local heat_color = managers.job:get_job_heat_color(job_data.job_id)
 	local heat_text_id = "menu_heat_" .. (job_heat_mul > 0 and "warm" or job_heat_mul < 0 and "cold" or "ok")
 	local heat_warning_text = self._contract_panel:text({
+		align = "left",
+		blend_mode = "normal",
 		name = "heat_warning_text",
 		vertical = "top",
 		word_wrap = true,
 		wrap = true,
-		align = "left",
-		blend_mode = "normal",
 		text = managers.localization:to_upper_text(heat_text_id, {
 			job_heat = job_heat_string
 		}),
@@ -370,12 +388,12 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	end
 
 	local pro_warning_text = self._contract_panel:text({
+		align = "left",
+		blend_mode = "normal",
 		name = "pro_warning_text",
 		vertical = "top",
 		word_wrap = true,
 		wrap = true,
-		align = "left",
-		blend_mode = "normal",
 		text = managers.localization:to_upper_text("menu_pro_warning"),
 		font = font,
 		font_size = font_size,
@@ -399,16 +417,17 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	if is_christmas_job then
 		local holiday_potential_bonus = managers.job:get_job_christmas_bonus(job_data.job_id)
 		local holiday_bonus_percentage = math.round(holiday_potential_bonus * 100)
+
 		has_christmas_bonus = holiday_bonus_percentage ~= 0
 
 		if has_christmas_bonus then
 			local holiday_string = tostring(holiday_bonus_percentage)
 			local holiday_text = self._contract_panel:text({
+				align = "left",
+				blend_mode = "normal",
 				vertical = "top",
 				wrap = true,
-				align = "left",
 				wrap_word = true,
-				blend_mode = "normal",
 				text = managers.localization:to_upper_text("holiday_warning_text", {
 					event_icon = managers.localization:get_default_macro("BTN_XMAS"),
 					bonus = holiday_string
@@ -427,6 +446,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	end
 
 	local any_modifier_available = heat_warning_text:visible() or one_down_active or pro_warning_text:visible() or ghost_warning_text:visible()
+
 	any_modifier_available = any_modifier_available or has_christmas_bonus
 
 	modifiers_text:set_visible(any_modifier_available)
@@ -499,8 +519,8 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 			local color = active and i ~= 1 and risk_color or Color.white
 			local alpha = active and 1 or 0.25
 			local risk = self._contract_panel:bitmap({
-				y = 0,
 				x = 0,
+				y = 0,
 				name = name,
 				texture = texture,
 				texture_rect = rect,
@@ -512,6 +532,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 			risk:set_top(math.round(risk_title:bottom()))
 
 			rsx = rsx + risk:w() + 2
+
 			local stat = managers.statistics:completed_job(job_data.job_id, tweak_data:index_to_difficulty(i + 1))
 			local risk_stat = risk_stats_panel:text({
 				align = "center",
@@ -526,6 +547,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 			risk_stat:set_x(math.round(risk_stat:x()))
 
 			local this_difficulty = i == difficulty_stars + 1
+
 			active = i <= difficulty_stars + 1
 			color = Color.white
 			alpha = 0.5
@@ -543,11 +565,11 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 	local stat = managers.statistics:completed_job(job_data.job_id, tweak_data:index_to_difficulty(difficulty_stars + 2))
 	local risk_text = self._contract_panel:text({
-		vertical = "top",
-		name = "risk_text",
-		wrap = true,
 		align = "left",
+		name = "risk_text",
+		vertical = "top",
 		word_wrap = true,
+		wrap = true,
 		w = text_w - max_x,
 		text = string_diff..string_risk .. " \n" .. managers.localization:to_upper_text("menu_stat_job_completed", {
 			stat = tostring(stat)
@@ -588,6 +610,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	jobpay_title:set_top(math.round(potential_rewards_title:bottom()))
 
 	self._potential_rewards_title = potential_rewards_title
+
 	local experience_title = self._contract_panel:text({
 		x = 20,
 		font = font,
@@ -600,7 +623,9 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	experience_title:set_top(math.round(jobpay_title:bottom()))
 
 	local sx = math.max(jobpay_title:right(), experience_title:right())
+
 	sx = sx + 8
+
 	local filled_star_rect = {
 		0,
 		32,
@@ -615,14 +640,27 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	}
 	local contract_visuals = job_data.contract_visuals or {}
 	local cy = experience_title:center_y()
-	local xp_min = contract_visuals.min_mission_xp and (type(contract_visuals.min_mission_xp) == "table" and contract_visuals.min_mission_xp[difficulty_stars + 1] or contract_visuals.min_mission_xp) or 0
+	local xp_min = 0
+
+	if contract_visuals.min_mission_xp then
+		local min_mission_xp = contract_visuals.min_mission_xp
+
+		if type(min_mission_xp) == "table" then
+			xp_min = min_mission_xp[difficulty_stars + 1] or min_mission_xp[1]
+		elseif type(min_mission_xp) == "number" then
+			xp_min = min_mission_xp
+		end
+	end
+
 	local total_xp, dissected_xp = managers.experience:get_contract_xp_by_stars(job_data.job_id, job_stars, difficulty_stars, narrative.professional, #narrative_chains, {
 		ignore_heat = job_heat_value > 0 and self._customizable,
 		mission_xp = xp_min
 	})
 	local base_xp, risk_xp, heat_base_xp, heat_risk_xp, ghost_base_xp, ghost_risk_xp = unpack(dissected_xp)
 	local job_xp, add_xp, heat_add_xp, ghost_add_xp = self:_create_xp_appendices(sx, cy)
+
 	cy = jobpay_title:center_y()
+
 	local total_payout, base_payout, risk_payout = managers.money:get_contract_money_by_stars(job_stars, difficulty_stars, #narrative_chains, job_data.job_id)
 	local job_cash = self._contract_panel:text({
 		name = "job_cash",
@@ -637,8 +675,8 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	job_cash:set_center_y(math.round(cy))
 
 	local add_cash = self._contract_panel:text({
-		text = "",
 		name = "job_add_cash",
+		text = "",
 		font = font,
 		font_size = font_size,
 		color = risk_color
@@ -673,19 +711,19 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		})
 
 		self._briefing_len_panel:rect({
-			blend_mode = "add",
-			name = "duration",
-			w = 0,
-			halign = "grow",
 			alpha = 0.6,
+			blend_mode = "add",
+			halign = "grow",
+			name = "duration",
 			valign = "grow",
+			w = 0,
 			color = tweak_data.screen_colors.button_stage_3:with_alpha(0.2)
 		})
 		self._briefing_len_panel:text({
 			blend_mode = "add",
+			layer = 1,
 			name = "text",
 			text = "",
-			layer = 1,
 			font = font,
 			font_size = font_size,
 			color = tweak_data.screen_colors.text,
@@ -695,9 +733,9 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 		local button_text = self._briefing_len_panel:text({
 			blend_mode = "add",
+			layer = 1,
 			name = "button_text",
 			text = " ",
-			layer = 1,
 			font = font,
 			font_size = font_size,
 			color = tweak_data.screen_colors.text,
@@ -726,6 +764,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	self._tabs = {}
 	self._pages = {}
 	self._active_page = nil
+
 	local tabs_panel = self._contract_panel:panel({
 		y = 10,
 		w = contact_w,
@@ -784,12 +823,14 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 		local mutator_tab_name = "menu_cn_" .. managers.mutators:get_enabled_active_mutator_category() .. "s" .. "_active"
 		local mutators_panel = add_tab(mutator_tab_name)
+
 		self._mutators_scroll = ScrollablePanel:new(mutators_panel, "mutators_scroll", {
 			padding = 0
 		})
+
 		local _y = half_padding
 		local mutators_list = {}
-		local last_item = nil
+		local last_item
 
 		for mutator_id, mutator_data in pairs(job_data.mutators) do
 			local mutator = managers.mutators:get_mutator_from_id(mutator_id)
@@ -799,7 +840,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 			end
 		end
 
-		table.sort(mutators_list, function (a, b)
+		table.sort(mutators_list, function(a, b)
 			return a:name() < b:name()
 		end)
 
@@ -813,6 +854,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 				y = _y,
 				h = tweak_data.menu.pd2_small_font_size
 			})
+
 			_y = mutator_text:bottom() + 2
 			last_item = mutator_text
 		end
@@ -834,8 +876,8 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 			if add_back then
 				content_panel:rect({
-					x = 8,
 					layer = -1,
+					x = 8,
 					y = _y,
 					h = tweak_data.menu.pd2_small_font_size,
 					w = content_panel:w() - 18,
@@ -846,6 +888,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 			add_back = not add_back
 			left_text = managers.localization:to_upper_text(left_text)
 			right_text = type(right_text) == "number" and tostring(right_text) or managers.localization:to_upper_text(right_text)
+
 			local left = content_panel:text({
 				align = "left",
 				font = tweak_data.menu.pd2_small_font,
@@ -868,6 +911,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 				w = content_panel:w() - 20,
 				color = Color(0.5, 0.5, 0.5)
 			})
+
 			_y = math.max(left:bottom(), right:bottom()) + 2
 		end
 
@@ -875,7 +919,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		local tactics = {
 			"menu_plan_loud",
 			"menu_plan_stealth",
-			[-1.0] = "menu_any"
+			[-1] = "menu_any"
 		}
 		local kick = {
 			[0] = "menu_kick_disabled",
@@ -891,6 +935,7 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		local permission = {
 			"menu_public_game",
 			"menu_friends_only_game",
+			"menu_private_game",
 			"menu_private_game"
 		}
 
@@ -901,116 +946,120 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		add_line("menu_toggle_drop_in", drop_in[server_data.drop_in])
 	end
 
-	if job_data.mods then
-		local mods_presence = job_data.mods
+	local mods_presence = job_data.mods
 
-		if mods_presence and mods_presence ~= "" and mods_presence ~= "1" then
-			local content_panel = add_tab("menu_cn_game_mods")
-			self._mods_tab = self._tabs[#self._tabs]
-			self._mods_scroll = ScrollablePanel:new(content_panel, "mods_scroll", {
-				padding = 0
+	if mods_presence and mods_presence ~= "" and mods_presence ~= "1" and (not managers.network.matchmake.no_mod_string or mods_presence ~= managers.network.matchmake:no_mod_string()) then
+		local content_panel = add_tab("menu_cn_game_mods")
+
+		self._mods_tab = self._tabs[#self._tabs]
+		self._mods_scroll = ScrollablePanel:new(content_panel, "mods_scroll", {
+			padding = 0
+		})
+		self._mod_items = {}
+
+		local _y = 7
+		local add_back = true
+
+		local function add_line(id, text, ignore_back)
+			local canvas = self._mods_scroll:canvas()
+
+			if add_back and not ignore_back then
+				canvas:rect({
+					layer = -1,
+					x = 8,
+					y = _y,
+					h = tweak_data.menu.pd2_small_font_size,
+					w = canvas:w() - 18,
+					color = Color.black:with_alpha(0.7)
+				})
+			end
+
+			add_back = not add_back
+			text = string.upper(text)
+
+			local left_text = canvas:text({
+				align = "left",
+				name = id,
+				font = tweak_data.menu.pd2_small_font,
+				font_size = tweak_data.menu.pd2_small_font_size,
+				text = text,
+				x = padding,
+				y = _y,
+				h = tweak_data.menu.pd2_small_font_size,
+				w = canvas:w() - double_padding,
+				color = Color(0.8, 0.8, 0.8)
 			})
-			self._mod_items = {}
-			local _y = 7
-			local add_back = true
+			local highlight_text = canvas:text({
+				align = "left",
+				blend_mode = "add",
+				visible = false,
+				name = id,
+				font = tweak_data.menu.pd2_small_font,
+				font_size = tweak_data.menu.pd2_small_font_size,
+				text = text,
+				x = padding,
+				y = _y,
+				h = tweak_data.menu.pd2_small_font_size,
+				w = canvas:w() - double_padding,
+				color = tweak_data.screen_colors.button_stage_2
+			})
 
-			local function add_line(id, text, ignore_back)
-				local canvas = self._mods_scroll:canvas()
+			_y = left_text:bottom() + 2
 
-				if add_back and not ignore_back then
-					canvas:rect({
-						x = 8,
-						layer = -1,
-						y = _y,
-						h = tweak_data.menu.pd2_small_font_size,
-						w = canvas:w() - 18,
-						color = Color.black:with_alpha(0.7)
-					})
-				end
-
-				add_back = not add_back
-				text = string.upper(text)
-				local left_text = canvas:text({
-					align = "left",
-					name = id,
-					font = tweak_data.menu.pd2_small_font,
-					font_size = tweak_data.menu.pd2_small_font_size,
-					text = text,
-					x = padding,
-					y = _y,
-					h = tweak_data.menu.pd2_small_font_size,
-					w = canvas:w() - double_padding,
-					color = Color(0.8, 0.8, 0.8)
-				})
-				local highlight_text = canvas:text({
-					blend_mode = "add",
-					align = "left",
-					visible = false,
-					name = id,
-					font = tweak_data.menu.pd2_small_font,
-					font_size = tweak_data.menu.pd2_small_font_size,
-					text = text,
-					x = padding,
-					y = _y,
-					h = tweak_data.menu.pd2_small_font_size,
-					w = canvas:w() - double_padding,
-					color = tweak_data.screen_colors.button_stage_2
-				})
-				_y = left_text:bottom() + 2
-
-				return left_text, highlight_text
-			end
-
-			local splits = string.split(mods_presence, "|")
-
-			for i = 1, #splits, 2 do
-				local text, highlight = add_line(splits[i + 1] or "", splits[i] or "")
-
-				table.insert(self._mod_items, {
-					text,
-					highlight
-				})
-			end
-
-			add_line("spacer", "", true)
-			self._mods_scroll:update_canvas_size()
+			return left_text, highlight_text
 		end
+
+		local splits = string.split(mods_presence, "|")
+
+		for i = 1, #splits, 2 do
+			local text, highlight = add_line(splits[i + 1] or "", splits[i] or "")
+
+			table.insert(self._mod_items, {
+				text,
+				highlight
+			})
+		end
+
+		add_line("spacer", "", true)
+		self._mods_scroll:update_canvas_size()
 	end
 
 	local days_multiplier = 0
 
 	for i = 1, #narrative_chains do
 		local day_mul = narrative.professional and tweak_data:get_value("experience_manager", "pro_day_multiplier", i) or tweak_data:get_value("experience_manager", "day_multiplier", i)
-		days_multiplier = days_multiplier + day_mul - 1
+
+		days_multiplier = days_multiplier + (day_mul - 1)
 	end
 
 	days_multiplier = 1 + days_multiplier / #narrative_chains
+
 	local last_day_mul = narrative.professional and tweak_data:get_value("experience_manager", "pro_day_multiplier", #narrative_chains) or tweak_data:get_value("experience_manager", "day_multiplier", #narrative_chains)
-	self._data = {
-		job_cash = base_payout,
-		add_job_cash = risk_payout,
-		experience = base_xp,
-		add_experience = risk_xp,
-		heat_experience = heat_base_xp,
-		heat_add_experience = heat_risk_xp,
-		ghost_experience = ghost_base_xp,
-		ghost_add_experience = ghost_risk_xp,
-		num_stages_string = tostring(#narrative_chains) .. " x ",
-		payday_money = payday_money,
-		counted_job_cash = 0,
-		counted_job_xp = 0,
-		counted_risk_cash = 0,
-		counted_risk_xp = 0,
-		counted_heat_xp = 0,
-		counted_ghost_xp = 0,
-		counted_payday_money = 0,
-		stars = {
-			job_and_difficulty_stars = job_and_difficulty_stars,
-			job_stars = job_stars,
-			difficulty_stars = difficulty_stars
-		},
-		gui_objects = {}
+
+	self._data = {}
+	self._data.job_cash = base_payout
+	self._data.add_job_cash = risk_payout
+	self._data.experience = base_xp
+	self._data.add_experience = risk_xp
+	self._data.heat_experience = heat_base_xp
+	self._data.heat_add_experience = heat_risk_xp
+	self._data.ghost_experience = ghost_base_xp
+	self._data.ghost_add_experience = ghost_risk_xp
+	self._data.num_stages_string = tostring(#narrative_chains) .. " x "
+	self._data.payday_money = payday_money
+	self._data.counted_job_cash = 0
+	self._data.counted_job_xp = 0
+	self._data.counted_risk_cash = 0
+	self._data.counted_risk_xp = 0
+	self._data.counted_heat_xp = 0
+	self._data.counted_ghost_xp = 0
+	self._data.counted_payday_money = 0
+	self._data.stars = {
+		job_and_difficulty_stars = job_and_difficulty_stars,
+		job_stars = job_stars,
+		difficulty_stars = difficulty_stars
 	}
+	self._data.gui_objects = {}
 	self._data.gui_objects.risk_stats_panel = risk_stats_panel
 	self._data.gui_objects.risk_text = risk_text
 	self._data.gui_objects.payday_text = payday_text
@@ -1035,15 +1084,16 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 
 	self._data.gui_objects.num_stars = 10
 	self._wait_t = 0
+
 	local reached_level_cap = managers.experience:reached_level_cap()
 	local levelup_text = reached_level_cap and managers.localization:to_upper_text("menu_reached_level_cap") or managers.localization:to_upper_text("menu_levelup", {
 		levels = string.format("%0.1d%%", 0)
 	})
 	local potential_level_up_text = self._contract_panel:text({
 		blend_mode = "normal",
+		layer = 3,
 		name = "potential_level_up_text",
 		visible = true,
-		layer = 3,
 		text = levelup_text,
 		font_size = tweak_data.menu.pd2_small_font_size,
 		font = tweak_data.menu.pd2_small_font,
@@ -1075,11 +1125,11 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 		end
 
 		local premium_text = self._contract_panel:text({
-			text = "  ",
-			name = "premium_text",
-			wrap = true,
 			blend_mode = "add",
+			name = "premium_text",
+			text = "  ",
 			word_wrap = true,
+			wrap = true,
 			font_size = font_size,
 			font = font,
 			color = tweak_data.screen_colors.button_stage_3
@@ -1113,8 +1163,8 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 	self._post_event_params = {
 		show_subtitle = false,
 		listener = {
-			end_of_event = true,
 			duration = true,
+			end_of_event = true,
 			clbk = callback(self, self, "sound_event_callback")
 		}
 	}
@@ -1143,6 +1193,98 @@ function CrimeNetContractGui:init(ws, fullscreen_ws, node)
 			self._node:item("difficulty")._options[3]._parameters.text_id = "menu_difficulty_hard"
 		end
 	end
+end
+
+function CrimeNetContractGui:set_job_wrapper(job_wrapper)
+	local job_data = self._node:parameters().menu_component_data
+
+	job_data.job_id = job_data.job_wrapper[job_wrapper].id
+
+	local narrative = tweak_data.narrative:job_data(job_data.job_id, true)
+	local narrative_chains = tweak_data.narrative:job_chain(job_data.job_id)
+
+	job_data.contract_visuals = narrative.contract_visuals
+
+	if self._customizable then
+		self._contact_text_header:set_text(managers.localization:to_upper_text("menu_cn_premium_buy_desc") .. ": " .. managers.localization:to_upper_text(narrative.name_id))
+	elseif self._smart_matchmaking then
+		self._contact_text_header:set_text(managers.localization:to_upper_text("menu_smm_search_job") .. ": " .. managers.localization:to_upper_text(narrative.name_id))
+	else
+		self._contact_text_header:set_text(managers.localization:to_upper_text("menu_cn_contract_title", {
+			job = managers.localization:text(narrative.name_id)
+		}))
+	end
+
+	local font_size = tweak_data.menu.pd2_small_font_size
+	local font = tweak_data.menu.pd2_small_font
+	local text_w = tweak_data.gui.crime_net.contract_gui.text_width
+	local padding = tweak_data.gui.crime_net.contract_gui.padding
+	local contract_text = self._contract_panel:child("contract_text")
+	local last_bottom = 0
+
+	contract_text:set_text(managers.localization:text(narrative.briefing_id))
+	contract_text:set_w(text_w)
+
+	do
+		local _, _, _, h = contract_text:text_rect()
+		local scale = 1
+
+		if h + contract_text:top() > math.round(self._contract_panel:h() * 0.5) - font_size then
+			scale = (math.round(self._contract_panel:h() * 0.5) - font_size) / (h + contract_text:top())
+		end
+
+		contract_text:set_font_size(font_size * scale)
+		self:make_fine_text(contract_text)
+
+		last_bottom = contract_text:bottom()
+	end
+
+	local ghostable_text = self._contract_panel:child("ghostable_text")
+
+	if ghostable_text then
+		ghostable_text:set_position(contract_text:x(), last_bottom + padding)
+		self:make_fine_text(ghostable_text)
+
+		last_bottom = ghostable_text:bottom()
+	end
+
+	local risk_stats_panel = self._contract_panel:child("risk_stats_panel")
+	local risks = {
+		"risk_swat",
+		--"risk_fbi",
+		--"risk_death_squad",
+		--"risk_easy_wish"
+	}
+
+	if not Global.SKIP_OVERKILL_290 then
+		table.insert(risks, "risk_murder_squad")
+		table.insert(risks, "risk_sm_wish")
+	end
+
+	for i, name in ipairs(risks) do
+		local stat = managers.statistics:completed_job(job_data.job_id, tweak_data:index_to_difficulty(i + 2))
+		local risk = self._contract_panel:child(name)
+		local risk_stat = risk_stats_panel:child(name)
+
+		risk_stat:set_text(tostring(stat))
+		self:make_fine_text(risk_stat)
+		risk_stat:set_world_center_x(risk:world_center_x() - 1)
+		risk_stat:set_x(math.round(risk_stat:x()))
+	end
+
+	local new_briefing_event = narrative.briefing_event
+
+	new_briefing_event = managers.mutators:get_briefing_override() or new_briefing_event
+
+	if self._briefing_event ~= new_briefing_event then
+		self._briefing_event = new_briefing_event
+
+		managers.briefing:stop_event()
+		self:toggle_post_event()
+	end
+
+	self:set_all()
+	self:set_difficulty_id(job_data.difficulty_id)
 end
 
 function CrimeNetContractGui:set_all(t, dt)

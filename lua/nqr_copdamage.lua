@@ -441,7 +441,7 @@ function CopDamage:get_absorpsion(spot, hit_front, hit_back, armor, absorb_roll)
 	then
 		absorb_tier = armor.whole_body or armor.lower_arm
 		absorb_chance = armor.whole_body and 2 or 1
-		damage_mul =  0.4
+		damage_mul = 0.4
 		switch = true
 	elseif spot==Idstring("rag_LeftUpLeg")
 	or spot==Idstring("rag_RightUpLeg")
@@ -522,7 +522,7 @@ function CopDamage:get_absorpsion_melee(spot, hit_front, hit_back, armor, absorb
 	then
 		absorb_tier = armor.whole_body or armor.lower_arm
 		absorb_chance = armor.whole_body and 2 or 1
-		damage_mul =  0.2
+		damage_mul = 0.2
 		switch = true
 	elseif spot==Idstring("rag_LeftUpLeg")
 	or spot==Idstring("rag_RightUpLeg")

@@ -37,7 +37,7 @@ function SavefileManager:_load_done(slot, cache_only, wrong_user, wrong_version)
 		local cache = meta_data.cache
 
 		if cache and managers.experience:chk_ask_use_backup(cache, self._vr_progress_data.save_data.data) then
-            managers.mission._fading_debug_output:script().log(tostring(managers.experience:chk_ask_use_backup(cache, self._vr_progress_data.save_data.data)), Color.white)
+			managers.mission._fading_debug_output:script().log(tostring(managers.experience:chk_ask_use_backup(cache, self._vr_progress_data.save_data.data)), Color.white)
 
 			self:_ask_load_vr_progress(true, {
 				cache_only,

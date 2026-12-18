@@ -14,9 +14,9 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 	local mov_mul = 0.5
 	local sta_mul = 3
 	local sha_mul = 4
-    self.values.player.body_armor = {
+	self.values.player.body_armor = {
 		armor = {
-            0,
+			0,
 			(w[2])*arm_mul,
 			(w[3])*arm_mul, (w[3]+w[4])*arm_mul,
 			(w[3]+w[4]+w[5])*arm_mul,
@@ -24,7 +24,7 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 			(w[3]+w[4]+w[5]+w[6]+w[7])*arm_mul
 		},
 		movement = {
-            1,
+			1,
 			1-(w[2])*mov_mul,
 			1-(w[3])*mov_mul,
 			1-(w[3]+w[4])*mov_mul,
@@ -32,8 +32,8 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 			1-(w[3]+w[4]+w[5]+w[6]+0.02)*mov_mul,
 			1-(w[3]+w[4]+w[5]+w[6]+w[7]+0.04)*mov_mul
 		},
-        stamina = {
-            1,
+		stamina = {
+			1,
 			1-(w[2])*sta_mul,
 			1-(w[3])*sta_mul,
 			1-(w[3]+w[4])*sta_mul,
@@ -45,7 +45,7 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 		--dodge = { 0.00, 0.70, 0.65, 0.68, 0.74, 0.80, 0.90 },
 		dodge = { 0.00, 0.60, 0.55, 0.58, 0.64, 0.70, 0.80 },
 		damage_shake = {
-            1,
+			1,
 			1-(w[2])*sha_mul,
 			1-(w[3])*sha_mul,
 			1-(w[3]+w[4])*sha_mul,
@@ -299,6 +299,7 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 			"polymer",
 		}, [43] = {
 			"coal",
+			"perry",
 		}, [44] = {
 			"vityaz",
 		}, [45] = {
@@ -666,7 +667,7 @@ Hooks:PostHook(UpgradesTweakData, "init", "nqr_UpgradesTweakData:init", function
 	self.definitions.glock_17.free = nil
 	self.definitions.peacemaker.free = true
 
-    self.definitions.model70.dlc = nil
+	self.definitions.model70.dlc = nil
 
 
 

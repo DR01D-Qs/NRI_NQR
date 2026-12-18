@@ -63,7 +63,7 @@ function ElementDialogue:on_executed(instigator)
 		return
 	end
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local lookup = {
 		escape_park = {
 			["time_limit_1"] = "none",
@@ -128,14 +128,14 @@ function ElementDialogue:on_executed(instigator)
 	lookup.escape_park_day = deep_clone(lookup.escape_park)
 	self._values.dialogue = (lookup[job] and lookup[job][self._editor_name]) or self._values.dialogue
 
-    local lookup = {
+	local lookup = {
 		dia_vo_4s_b015 = { dialogue = "pln_fost_en_03" },
 
 		--escape_street lines, as some of them have the same _editor_name's
 		pln_esc_01_to_departure_heli = { dialogue = "none" },
 		pln_esc_10secs_to_departure_heli = { dialogue = "none" },
 		pln_esc_30secs_to_departure_heli = { dialogue = "none" },
-    }
+	}
 	self._values.dialogue = (lookup[self._editor_name] and lookup[self._editor_name].dialogue) or self._values.dialogue
 
 	if self._values.dialogue ~= "none" then

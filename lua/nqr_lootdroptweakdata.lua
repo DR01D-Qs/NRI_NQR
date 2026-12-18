@@ -13,4 +13,5 @@ Hooks:PostHook(LootDropTweakData, "init", "nqr_LootDropTweakData_init", function
 		sort_number = 0,
 		category = "dlc",
 	}
+
 end)

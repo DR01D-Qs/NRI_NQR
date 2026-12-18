@@ -11,7 +11,7 @@ function ElementRandom:init(...)
 
 
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local lookup = {
 		framing_frame_3 = { [104685] = { base_delay = 15 } },
 		election_day_1 = { [102675] = { base_delay = 15 } },
@@ -19,7 +19,7 @@ function ElementRandom:init(...)
 	}
 	for i, k in pairs(lookup[job] or {}) do
 		for u, j in pairs(k or {}) do
-			if self._mission_script and self._mission_script._elements and self._mission_script._elements[i]  and self._mission_script._elements[i]._values then
+			if self._mission_script and self._mission_script._elements and self._mission_script._elements[i] and self._mission_script._elements[i]._values then
 				self._mission_script._elements[i]._values[u] = j
 			end
 		end
@@ -49,7 +49,7 @@ function ElementRandom:on_executed(instigator)
 
 
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local difficulty = Global.game_settings.difficulty
 	local lookup_amount = {
 		nail = { random_mu_drops = 2, random_cs_drops = 2, random_hcl_drops = 2 },

@@ -5,7 +5,7 @@ ElementSpawnEnemyDummy = ElementSpawnEnemyDummy or class(CoreMissionScriptElemen
 function ElementSpawnEnemyDummy:init(...)
 	ElementSpawnEnemyDummy.super.init(self, ...)
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local lookup_cut = {
 		pal = {
 			ai_spawn_enemy_shield_defend005 = { [101483] = true, },

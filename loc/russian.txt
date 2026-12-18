@@ -163,7 +163,7 @@
 
 	"bm_wp_not_a_stock_desc" : "Не выполняет функцию Приклада.",
 	"bm_wp_stock_collapsable_desc" : "Можно сложить.",
-	"bm_wp_stock_foldable" : "Складываемый.",
+	"bm_wp_stock_foldable" : "Нажмите $BTN_FOLD чтобы сложить/разложить.",
 	"bm_wp_stock_not_foldable_desc" : "Нельзя сложить при текущей конфигурации оружия.",
 	"bm_wp_stock_default" : "Стандартный Приклад",
 	"bm_wp_stock_adapter_default" : "Стандартный Адаптер Приклада",
@@ -222,6 +222,8 @@
 	"bm_wp_upg_cal_410" : "Конверсия Калибра .410 bore",
 	"bm_wp_upg_cal_12g" : "Конверсия Калибра 12 gauge",
 	"bm_wp_upg_cal_761x51" : "Конверсия Калибра 7.62x51",
+	"bm_wp_upg_cal_3006" : "Конверсия Калибра .30-06",
+	"bm_wp_upg_cal_300wm" : "Конверсия Калибра .300 WM",
 	"bm_wp_upg_cal_338lm" : "Конверсия Калибра .338 LM",
 	"bm_wp_upg_a_custom" : "Картечь 000",
 	"bm_wp_upg_a_custom_desc" : "Более тяжёлая дробь в меньшем количестве.",
@@ -418,6 +420,9 @@
 	"bm_wp_g26_gadgetrail" : "Планка Гаджета Chimano Compact",
 	"bm_wp_maxim9_gadgetrail" : "Планка Гаджета Gecko",
 	"bm_wp_mp5_download" : "Недозарядка Магазина",
+	"bm_wp_perry_barrel_suppressed" : "Глушитель Texel",
+	"bm_wp_perry_o_sightrail" : "Планка Прицела Texel",
+	"bm_wp_perry_ns_cos" : "Чехол на Глушитель Texel",
 
 	"bm_wp_upg_ass_74_b_legend" : "Ствол Vlad's Rodina",
 	"bm_wp_upg_ass_74_ns_legend" : "Насадка Vlad's Rodina",

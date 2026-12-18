@@ -9,7 +9,7 @@ function ElementDisableUnit:init(...)
 
 
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local lookup = {
 		hox_1 = {
 			func_disable_unit_011 = true,

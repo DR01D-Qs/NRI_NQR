@@ -1558,7 +1558,7 @@ end
 
 --ANIM PLAY: OFFSET ARGUMENT, DONT_PLAY ARGUMENT
 function NewRaycastWeaponBase:tweak_data_anim_play(anim, speed_multiplier, offsetq, dont_play, skip_sao_check)
-	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(speed_multiplier).." "..tostring(offsetq),  Color.white)
+	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(speed_multiplier).." "..tostring(offsetq), Color.white)
 
 	if not skip_sao_check and self:weapon_tweak_data().sao and anim=="fire" and dont_play then
 		self:tweak_data_anim_stop("fire", true)
@@ -1644,14 +1644,14 @@ function NewRaycastWeaponBase:tweak_data_anim_play(anim, speed_multiplier, offse
 	return true
 end
 function NewRaycastWeaponBase:tweak_data_anim_stop(anim, skip_sao_check)
-	--managers.mission._fading_debug_output:script().log(tostring(anim),  Color.red)
+	--managers.mission._fading_debug_output:script().log(tostring(anim), Color.red)
 
 	if not skip_sao_check and self:weapon_tweak_data().sao and anim=="fire" then
 		self:tweak_data_anim_play("fire", 1, 0.05, true, true)
 		return
 	end
 
-	--managers.mission._fading_debug_output:script().log(tostring(anim),  Color.white)
+	--managers.mission._fading_debug_output:script().log(tostring(anim), Color.white)
 	local orig_anim = anim
 	local unit_anim = self:_get_tweak_data_weapon_animation(orig_anim)
 	local data = tweak_data.weapon.factory[self._factory_id]
@@ -1685,7 +1685,7 @@ function NewRaycastWeaponBase:tweak_data_anim_stop(anim, skip_sao_check)
 	NewRaycastWeaponBase.super.tweak_data_anim_stop(self, orig_anim)
 end
 function NewRaycastWeaponBase:tweak_data_anim_pause(anim, offset, second)
-	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(offset),  Color.green)
+	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(offset), Color.green)
 
 	local unit_anim = anim
 	local data = tweak_data.weapon.factory[self._factory_id]
@@ -2168,6 +2168,20 @@ function NewRaycastWeaponBase:on_reload(...)
 	self._reload_ammo_base = nil
 
 
+
+	local user_unit = managers.player:player_unit()
+
+	if user_unit then
+		user_unit:movement():current_state():send_reload_interupt()
+	end
+
+	self:set_reload_objects_visible(false)
+
+	self._reload_objects = {}
+end
+function NewRaycastWeaponBase:on_reload_stop()
+	self._bloodthist_value_during_reload = 0
+	self._current_reload_speed_multiplier = nil
 
 	local user_unit = managers.player:player_unit()
 

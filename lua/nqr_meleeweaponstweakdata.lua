@@ -49,9 +49,9 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_knife2", 1 }, --{ "melee_grip", 1, { a_weapon_left = { rot = Rotation(180,0,0) } } }, --lr { "melee_ostry", 1, rot = Rotation(90,0,0) }
 			{ "melee_cleaver", 4 }, --ll
 			{ "melee_cleaver", 1 }, --ld
-        },
+		},
 		pencil_reversed = {
-            { "melee_fist" },
+			{ "melee_fist" },
 
 			{ "melee_psycho", 1 }, --rf
 			{ "melee_fist", 2 }, --rl
@@ -65,7 +65,7 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_cleaver", 4 }, --ll
 			{ "melee_knife", 3 }, --ld { "melee_knife", 3 }
 		},
-        knife = {
+		knife = {
 			{ "melee_ballistic" },
 
 			{ "melee_ballistic", 2 }, --rf
@@ -79,9 +79,9 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_knife2", 1 }, --lr
 			{ "melee_cleaver", 4 }, --ll
 			{ "melee_cleaver", 1 }, --ld
-        },
+		},
 		knife_reversed = {
-            { "melee_fist" },
+			{ "melee_fist" },
 
 			{ "melee_psycho", 1 }, --rf
 			{ "melee_fist", 2 }, --rl
@@ -109,9 +109,9 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_knife2", 1, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --lr
 			{ "melee_cleaver", 4, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --ll
 			{ "melee_cleaver", 1, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --ld
-        },
+		},
 		knife_mirrored_reversed = {
-            { "melee_fist", nil, { a_weapon_right = { rot = Rotation(0,0,180) } } },
+			{ "melee_fist", nil, { a_weapon_right = { rot = Rotation(0,0,180) } } },
 
 			{ "melee_psycho", 1, { a_weapon_right = { rot = Rotation(0,0,180) } } }, --rf
 			{ "melee_fist", 2, { a_weapon_right = { rot = Rotation(0,0,180) } } }, --rl
@@ -127,7 +127,7 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 		},
 		sword = {
 			{ "melee_sandsteel" },
-            false,false,false,false,false,false,false,false,false,
+			false,false,false,false,false,false,false,false,false,
 
 			{ "melee_great", 3 }, --bf
 			{ "melee_sandsteel", 2 }, --bl
@@ -166,9 +166,9 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_knife2", 1, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --lr
 			{ "melee_cleaver", 4, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --ll
 			{ "melee_cleaver", 1, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --ld
-        },
+		},
 		brick_reversed = {
-            { "melee_fist", nil, { a_weapon_left = { rot = Rotation(0,0,180) } } },
+			{ "melee_fist", nil, { a_weapon_left = { rot = Rotation(0,0,180) } } },
 
 			{ "melee_psycho", 1, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --rf
 			{ "melee_fist", 2, { a_weapon_left = { rot = Rotation(0,0,180) } } }, --rl
@@ -196,10 +196,10 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_knife2", 1, { a_weapon_left = { rot = Rotation(0,0,-90) } } }, --lr
 			{ "melee_cleaver", 4, { a_weapon_left = { rot = Rotation(0,0,-90) } } }, --ll
 			{ "melee_cleaver", 1, { a_weapon_left = { rot = Rotation(0,0,-90) } } }, --ld
-        },
-        cutters = {
+		},
+		cutters = {
 			{ "melee_cutters" },
-            false,false,false,false,false,false,false,false,false,
+			false,false,false,false,false,false,false,false,false,
 
 			{ "melee_cutters", 4 }, --bf
 			{ "melee_sandsteel", 2, { a_weapon_right = { rot = Rotation(0,0,90) } } }, --bl
@@ -208,9 +208,9 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 
 			{ "melee_buck", 1 }, --bb
 		},
-        briefcase = {
+		briefcase = {
 			{ "melee_briefcase" },
-            false,false,false,false,false,false,false,false,false,
+			false,false,false,false,false,false,false,false,false,
 
 			{ "melee_briefcase", 2 }, --bf
 			{ "melee_sandsteel", 2, { a_weapon_right = { rot = Rotation(180,0,0) } } }, --bl
@@ -219,9 +219,9 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 
 			{ "melee_briefcase", 2 }, --bb
 		},
-        road = {
+		road = {
 			{ "melee_road" },
-            false,false,false,false,false,false,false,false,false,
+			false,false,false,false,false,false,false,false,false,
 
 			{ "melee_great", 3, { a_weapon_right = { pos = Vector3(0,0,0), rot = Rotation(0,0,180) } } }, --bf
 			{ "melee_sandsteel", 2, { a_weapon_right = { pos = Vector3(0,0,0), rot = Rotation(5,-5,135) } } }, --bl
@@ -230,9 +230,9 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 
 			{ "melee_buck", 1, { a_weapon_right = { pos = Vector3(0,0,0), rot = Rotation(0,0,180) } } }, --bb
 		},
-        cs = {
+		cs = {
 			{ "melee_cs" },
-            false,false,false,false,false,false,false,false,false,
+			false,false,false,false,false,false,false,false,false,
 
 			{ "melee_cutters", 4, { a_weapon_right = { pos = Vector3(0,-5,15), rot = Rotation(0,0,-90) } } }, --bf
 			{ "melee_cs", 3 }, --bl
@@ -241,7 +241,7 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 
 			{ "melee_cutters", 4, { a_weapon_right = { pos = Vector3(0,-5,15), rot = Rotation(0,0,-90) } } }, --bf
 		},
-        nin = {
+		nin = {
 			{ "melee_fist" },
 
 			{ "melee_fist", 1 }, --rf
@@ -255,8 +255,8 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_fist", 3 }, --lr
 			{ "melee_cleaver", 4 }, --ll
 			{ "melee_knife", 3 }, --ld
-        },
-        buck = {
+		},
+		buck = {
 			{ "melee_fist", nil, { a_weapon_left = { rot = Rotation(0,0,135) } } },
 
 			{ "melee_fist", 1, { a_weapon_left = { rot = Rotation(0,0,135) } } }, --rf
@@ -270,8 +270,8 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_fist", 3, { a_weapon_left = { rot = Rotation(0,0,135) } } }, --lr
 			{ "melee_cleaver", 4, { a_weapon_left = { rot = Rotation(0,0,135) } } }, --ll
 			{ "melee_knife", 3, { a_weapon_left = { rot = Rotation(0,0,135) } } }, --ld
-        },
-        ostry = {
+		},
+		ostry = {
 			{ "melee_ostry" },
 
 			{ "melee_ballistic", 2 }, --rf
@@ -279,21 +279,21 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 			{ "melee_sandsteel", 1 }, --rr { "melee_twins", 4 }
 			{ "melee_ballistic", 1 }, --rd { "melee_boxcutter", 4 } { "melee_twins", 1 }
 
-            { "melee_buck", 1 }, --bb
+			{ "melee_buck", 1 }, --bb
 
 			{ "melee_twins", 3 }, --lf
 			{ "melee_knife2", 1 }, --lr
 			{ "melee_cleaver", 4 }, --ll
 			{ "melee_cleaver", 1 }, --ld
-        },
+		},
 	}
 
-    local dmgtype_presets = {
-        pencil = { tip = "piercing" },
-        knife = { front = "slashing", tip = "piercing" },
-        knife_double = { front = "slashing", back = "slashing", tip = "piercing" },
-        cleaver = { front = "slashing" },
-    }
+	local dmgtype_presets = {
+		pencil = { tip = "piercing" },
+		knife = { front = "slashing", tip = "piercing" },
+		knife_double = { front = "slashing", back = "slashing", tip = "piercing" },
+		cleaver = { front = "slashing" },
+	}
 
 
 
@@ -473,10 +473,10 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 	self.melee_weapons.brass_knuckles.stats = { concealment = 1, weight = 2, length = 0, fist_addon = true }
 
 	self.melee_weapons.cqc.info_id = nil
-    self.melee_weapons.cqc.animset = "pencil"
+	self.melee_weapons.cqc.animset = "pencil"
 	self.melee_weapons.cqc.stats = { concealment = 1, weight = 3, length = 6, damage_types = dmgtype_presets.pencil }
 
-    self.melee_weapons.twins.animset = "pencil"
+	self.melee_weapons.twins.animset = "pencil"
 	self.melee_weapons.twins.shifts = { rot = Rotation(0,0,90) }
 	self.melee_weapons.twins.stats = { concealment = 1, weight = 5, length = 13, damage_types = dmgtype_presets.pencil }
 
@@ -583,7 +583,7 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 	self.melee_weapons.ballistic.shifts = { pos = Vector3(0,-3,0) }
 	self.melee_weapons.ballistic.stats = { concealment = 1, weight = 6, length = 5, damage_types = dmgtype_presets.knife_double }
 
-    self.melee_weapons.hauteur.animset = "knife"
+	self.melee_weapons.hauteur.animset = "knife"
 	self.melee_weapons.hauteur.shifts = { pos = Vector3(0,4,0), rot = Rotation(0,0,180) }
 	self.melee_weapons.hauteur.stats = { concealment = 1, weight = 3, length = 8, damage_types = dmgtype_presets.knife }
 
@@ -638,7 +638,7 @@ Hooks:PostHook( BlackMarketTweakData, "_init_melee_weapons", "nqr_BlackMarketTwe
 
 
 	for i, k in pairs(self.melee_weapons) do
-        k.anim_attack_vars = { "var1", "var2", "var3", "var4" }
+		k.anim_attack_vars = { "var1", "var2", "var3", "var4" }
 
 		if not (k.stats.weight and k.stats.length) or ((k.stats.weight*(k.stats.length+5))>400) then
 			k.large = true

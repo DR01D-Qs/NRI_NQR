@@ -304,7 +304,7 @@ end
 
 --ANIM PLAY: OFFSET ARGUMENT, DONT_PLAY ARGUMENT
 function RaycastWeaponBase:anim_play(anim, speed_multiplier, offsetq, dont_play)
-	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(speed_multiplier),  Color.white)
+	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(speed_multiplier), Color.white)
 
 	if anim then
 		local length = self._unit:anim_length(Idstring(anim))
@@ -586,7 +586,7 @@ function RaycastWeaponBase:_fire_raycast(user_unit, from_pos, direction, dmg_mul
 	local spread_hip = (self.AKIMBO or wep_tweak.reverse_rise) and 4 or 2
 	local ads_mod = user_unit:movement()._current_state:in_steelsight(true) or 1
 	local theta1 = math.random() * 360
-    local ax1 = math.sin(theta1) * math.random() * spread_hip * (spread_mul or 1) * ads_mod
+	local ax1 = math.sin(theta1) * math.random() * spread_hip * (spread_mul or 1) * ads_mod
 	local ay1 = math.cos(theta1) * math.random() * spread_hip * (spread_mul or 1) * ads_mod
 
 	for i=1, shoot_through_data and 1 or self._rays do

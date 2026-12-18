@@ -31,7 +31,7 @@ end
 function FragGrenade:update(unit, t, dt)
 	FragGrenade.super.update(self, unit, t, dt)
 
-    self._existing_t = (self._existing_t or 0) + dt
+	self._existing_t = (self._existing_t or 0) + dt
 
 	self._despawn_t = self._despawn_t and (self._despawn_t - dt)
 	if self._despawn_t and self._despawn_t<0 then
@@ -47,15 +47,15 @@ function FragGrenade:clbk_impact(tag, unit, body, other_unit, other_body, positi
 	local proj_tweak = tweak_data.projectiles[self._tweak_projectile_entry]
 	local proj_bmtweak = tweak_data.blackmarket.projectiles[self._tweak_projectile_entry]
 
-    if not self._detonated and self._existing_t
+	if not self._detonated and self._existing_t
 	and (proj_tweak and proj_tweak.arming_distance and proj_tweak.launch_speed)
 	and ((proj_tweak.launch_speed * 2 * self._existing_t) < proj_tweak.arming_distance)
 	then
-        self._detonated = true
-        self._despawn_t = proj_bmtweak and proj_bmtweak.physic_effect==Idstring("physic_effects/anti_gravitate") and 0 or 2
+		self._detonated = true
+		self._despawn_t = proj_bmtweak and proj_bmtweak.physic_effect==Idstring("physic_effects/anti_gravitate") and 0 or 2
 
 		return
-    end
+	end
 
 	self:_detonate(tag, unit, body, other_unit, other_body, position, normal, collision_velocity, velocity, other_velocity, new_velocity, direction, damage, ...)
 end
@@ -67,19 +67,19 @@ function FragGrenade:_on_collision(col_ray)
 	local proj_tweak = tweak_data.projectiles[self._tweak_projectile_entry]
 	local proj_bmtweak = tweak_data.blackmarket.projectiles[self._tweak_projectile_entry]
 
-    if not self._detonated and self._existing_t
+	if not self._detonated and self._existing_t
 	and (proj_tweak and proj_tweak.arming_distance and proj_tweak.launch_speed)
 	and ((proj_tweak.launch_speed * 2 * self._existing_t) < proj_tweak.arming_distance)
 	then
-        if col_ray then
-            CoreSerialize.string_to_classtable("InstantBulletBase"):on_collision(col_ray, self._weapon_unit or self._unit, self._thrower_unit, self._damage, false)
-        end
+		if col_ray then
+			CoreSerialize.string_to_classtable("InstantBulletBase"):on_collision(col_ray, self._weapon_unit or self._unit, self._thrower_unit, self._damage, false)
+		end
 
-        self._detonated = true
-        self:_handle_hiding_and_destroying(true, self:_destruct_delay())
+		self._detonated = true
+		self:_handle_hiding_and_destroying(true, self:_destruct_delay())
 
-        return
-    end
+		return
+	end
 
 	self:_detonate()
 end

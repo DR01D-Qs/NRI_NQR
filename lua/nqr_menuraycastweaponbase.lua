@@ -18,7 +18,7 @@ function NewRaycastWeaponBase:_assemble_completed(clbk, parts, blueprint)
 end
 
 function NewRaycastWeaponBase:tweak_data_anim_play(anim, speed_multiplier, offsetq, dont_play, skip_sao_check)
-	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(speed_multiplier).." "..tostring(offsetq),  Color.white)
+	--managers.mission._fading_debug_output:script().log(tostring(anim).." "..tostring(speed_multiplier).." "..tostring(offsetq), Color.white)
 
 	local orig_anim = anim
 	local unit_anim = orig_anim

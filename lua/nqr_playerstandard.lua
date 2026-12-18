@@ -87,22 +87,22 @@ function PlayerStandard:_check_action_cash_inspect(t, input)
 	local wep_base = self._equipped_unit:base()
 	local wep_tweak = wep_base:weapon_tweak_data()
 	local length2 = wep_base._stock_shoulderable and (" ("..tostring(wep_base._max_length - (wep_base._shouldered and wep_base._stock_length or 0))..")") or ""
-	--managers.mission._fading_debug_output:script().log(tostring("Noise: ")..tostring(wep_base._alert_size),  Color.white)
-	managers.mission._fading_debug_output:script().log("Shouldered: "..tostring(wep_base._shouldered),  Color.white)
-	managers.mission._fading_debug_output:script().log("Magazine Weight: "..tostring(wep_base._current_stats.mag_weight*0.1).." Kg",  Color.white)
-	managers.mission._fading_debug_output:script().log("Fire rate: "..tostring(math.round(60/(wep_base:weapon_fire_rate()/wep_base:fire_rate_multiplier()))).." RPM",  Color.white)
-	managers.mission._fading_debug_output:script().log("Kick: "..tostring(wep_base._kick),  Color.white)
-	managers.mission._fading_debug_output:script().log("Rise: "..tostring(wep_base._recoil),  Color.white)
-	managers.mission._fading_debug_output:script().log("Spread: "..tostring(wep_base._spread),  Color.white)
-	managers.mission._fading_debug_output:script().log("Penetration: "..tostring(wep_base._penetration),  Color.white)
-	managers.mission._fading_debug_output:script().log("Damage: "..tostring(math.round(wep_base._damage)),  Color.white)
-	managers.mission._fading_debug_output:script().log("Barrel: "..tostring(wep_base._barrel_length).." inches",  Color.white)
-	managers.mission._fading_debug_output:script().log("Ammo Type: "..tostring(wep_base._ammotype),  Color.white)
-	managers.mission._fading_debug_output:script().log("Caliber: "..tostring(wep_base._caliber),  Color.white)
-	managers.mission._fading_debug_output:script().log("Length: "..tostring(wep_base._length)..length2,  Color.white)
-	managers.mission._fading_debug_output:script().log("Weight: "..tostring(wep_base._current_stats.weight*0.1).." Kg",  Color.white)
-	if wep_base.chamber_state then managers.mission._fading_debug_output:script().log((wep_base.chamber_state==0 and "EMPTY" or wep_base.chamber_state==-1 and "SPENT CASING IN THE").." CHAMBER",  Color.white) end
-	managers.mission._fading_debug_output:script().log(tostring("---STATS: "..managers.localization:text(wep_tweak.name_id).."---"),  Color.red)
+	--managers.mission._fading_debug_output:script().log(tostring("Noise: ")..tostring(wep_base._alert_size), Color.white)
+	managers.mission._fading_debug_output:script().log("Shouldered: "..tostring(wep_base._shouldered), Color.white)
+	managers.mission._fading_debug_output:script().log("Magazine Weight: "..tostring(wep_base._current_stats.mag_weight*0.1).." Kg", Color.white)
+	managers.mission._fading_debug_output:script().log("Fire rate: "..tostring(math.round(60/(wep_base:weapon_fire_rate()/wep_base:fire_rate_multiplier()))).." RPM", Color.white)
+	managers.mission._fading_debug_output:script().log("Kick: "..tostring(wep_base._kick), Color.white)
+	managers.mission._fading_debug_output:script().log("Rise: "..tostring(wep_base._recoil), Color.white)
+	managers.mission._fading_debug_output:script().log("Spread: "..tostring(wep_base._spread), Color.white)
+	managers.mission._fading_debug_output:script().log("Penetration: "..tostring(wep_base._penetration), Color.white)
+	managers.mission._fading_debug_output:script().log("Damage: "..tostring(math.round(wep_base._damage)), Color.white)
+	managers.mission._fading_debug_output:script().log("Barrel: "..tostring(wep_base._barrel_length).." inches", Color.white)
+	managers.mission._fading_debug_output:script().log("Ammo Type: "..tostring(wep_base._ammotype), Color.white)
+	managers.mission._fading_debug_output:script().log("Caliber: "..tostring(wep_base._caliber), Color.white)
+	managers.mission._fading_debug_output:script().log("Length: "..tostring(wep_base._length)..length2, Color.white)
+	managers.mission._fading_debug_output:script().log("Weight: "..tostring(wep_base._current_stats.weight*0.1).." Kg", Color.white)
+	if wep_base.chamber_state then managers.mission._fading_debug_output:script().log((wep_base.chamber_state==0 and "EMPTY" or wep_base.chamber_state==-1 and "SPENT CASING IN THE").." CHAMBER", Color.white) end
+	managers.mission._fading_debug_output:script().log(tostring("---STATS: "..managers.localization:text(wep_tweak.name_id).."---"), Color.red)
 end
 
 
@@ -182,7 +182,7 @@ function PlayerStandard:init(unit)
 	self._ext_camera:set_shaker_parameter("breathing", "frequency", 1.2)
 
 	self._unit:mover():set_gravity(Vector3(0, 0, -(982*2)))
-    tweak_data.player.movement_state.standard.movement.jump_velocity.z = 700
+	tweak_data.player.movement_state.standard.movement.jump_velocity.z = 700
 
 	local data = tweak_data.blackmarket.projectiles["concussion"]
 	if data then
@@ -193,6 +193,8 @@ function PlayerStandard:init(unit)
 	end
 
 	self._arms_length = melee_td.fists.stats.length or 30
+
+	self._interaction_progress = self._interaction_progress or {}
 end
 --ENTER: CHECK LYING TILT
 function PlayerStandard:enter(state_data, enter_data)
@@ -797,6 +799,7 @@ function PlayerStandard:_check_use_item(t, input)
 		--or self:_is_meleeing()
 		or self._state_data.melee_expire_t
 		or not self._movement_equipped
+		or self._equip_mask_expire_t
 		--or not self._wall_equipped
 
 		if not action_forbidden and managers.player:can_use_selected_equipment(self._unit) then
@@ -863,25 +866,6 @@ function PlayerStandard:_interupt_action_use_item(t, input, complete)
 		managers.network:session():send_to_peers_synched("sync_teammate_progress", 2, false, "", 0, complete and true or false)
 	end
 end
-function PlayerStandard:_interupt_action_interact(t, input, complete)
-	if self._interact_expire_t then
-		self._interact_expire_t = nil
-
-		if alive(self._interact_params.object) then
-			self._interact_params.object:interaction():interact_interupt(self._unit, complete)
-		end
-
-		self._ext_camera:camera_unit():base():remove_limits()
-		self._interaction:interupt_action_interact(self._unit)
-		managers.network:session():send_to_peers_synched("sync_teammate_progress", 1, false, self._interact_params.tweak_data, 0, complete and true or false)
-
-		self._interact_params = nil
-
-		self:_start_action_equip_weapon(t)
-		managers.hud:hide_interaction_bar(complete)
-		self._unit:network():send("sync_interaction_anim", false, "")
-	end
-end
 function PlayerStandard:_play_equip_animation(speed_multiplier)
 	local wep_tweak = self._equipped_unit:base():weapon_tweak_data()
 	self._equip_weapon_expire_t = managers.player:player_timer():time() + (0.4)
@@ -899,6 +883,8 @@ end
 
 --NEW FUNCTION: REEQUIP FORCED
 function PlayerStandard:_nqr_force_reequip(t)
+	if self._equip_mask_expire_t then return end
+
 	local t = t or Application:time()
 	local wep_base = self._equipped_unit:base()
 
@@ -991,8 +977,10 @@ function PlayerStandard:_check_action_weapon_gadget(t, input)
 	local action_forbidden =
 		   self:_interacting()
 		or self:is_deploying()
-		or self._unequip_weapon_expire_t
-		or self._equip_weapon_expire_t0
+		--or self._unequip_weapon_expire_t
+		--or self._equip_weapon_expire_t0
+		--or self._equip_mask_expire_t
+		or self:_changing_weapon()
 		or self:_is_throwing_projectile()
 		or self:_is_meleeing()
 		or self:_is_reloading()
@@ -2021,7 +2009,7 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 		r_keep_old_mag =   ( 0.7 + ((0.008*math.max(0, mag_size-2))^0.50) + ((0.016*math.max(0, mag_weight-1))^0.75) ) * r_multipliers,
 		r_get_new_mag_in = ( 0.4 + ((0.024*math.max(0, mag_size-2))^0.50) + ((0.048*math.max(0, mag_weight-1))^0.75) ) * r_multipliers,
 		r_bolt_release = (tweak_data.weapon.r_timings[wep_tweak.bolt_release] or 0.2) * r_multipliers,
-		r_ending = 0.05+(r_multipliers-1)*2
+		r_ending = 0.1+(r_multipliers-1)
 	} --0.3 + ((r_multipliers-1)*1.5) }
 	r_steps.r_get_new_mag_in_2 = r_steps.r_get_new_mag_in * 0.5
 	r_steps.r_bolt_release_1 = r_steps.r_bolt_release * (wep_tweak.bolt_release_ratio and wep_tweak.bolt_release_ratio[1] or 0.5)
@@ -2065,7 +2053,7 @@ function PlayerStandard:_start_action_reload(t, magdrop)
 		for i, k in pairs(r_cycle) do if k=="r_keep_old_mag" and r_cycle[i-1]~="r_mag_out" then r_steps.r_keep_old_mag = 0.3 end end --if theres no old mag
 
 		if magdrop and not wep_base._magdrop then
-			managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"),  Color.red)
+			managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"), Color.red)
 			self._state_data.magdrop_t = t
 			for i=(wep_base.r_stage or 1), #r_cycle do
 				self._state_data.magdrop_t = self._state_data.magdrop_t + r_steps[ r_cycle[i] ]
@@ -2500,7 +2488,7 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 				if wep_base:get_ammo_remaining_in_clip()>0 then wep_base._started_reload_empty = nil end
 			end
 
-			if (wep_tweak.action~="pump_action" and wep_tweak.action~="lever_action") or wep_tweak.force_anim_reload_transition then
+			--if (wep_tweak.action~="pump_action" and wep_tweak.action~="lever_action") or wep_tweak.force_anim_reload_transition then
 				self._state_data.reload_exit_expire_t = t + (
 					(
 						wep_tweak.force_anim_reload_transition
@@ -2509,7 +2497,7 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 					)
 					or wep_base.r_steps["r_ending"]
 				)
-			end
+			--end
 
 			self._state_data.reload_enter_expire_t = nil
 			self._state_data.reload_expire_t = nil
@@ -2548,23 +2536,23 @@ function PlayerStandard:_update_reload_timers(t, dt, input)
 
 		if self._equipped_unit then
 			managers.statistics:reloaded()
-			managers.hud:set_ammo_amount(self._equipped_unit:base():selection_index(), self._equipped_unit:base():ammo_info())
+			managers.hud:set_ammo_amount(wep_base:selection_index(), wep_base:ammo_info())
 
 			if input.btn_steelsight_state then
 				self._steelsight_wanted = true
 			elseif self.RUN_AND_RELOAD
 			and self._running
 			and not self._end_running_expire_t
-			and not self._equipped_unit:base():run_and_shoot_allowed()
+			and not wep_base:run_and_shoot_allowed()
 			and self._wall_equipped
 			and not self:_is_meleeing()
 			then
 				self._ext_camera:play_redirect(self:get_animation("start_running"))
-				self._ext_network:send("set_stance", 2, false, false)
+				--self._ext_network:send("set_stance", 2, false, false)
 			end
 
-			if self._equipped_unit:base().on_reload_stop then
-				self._equipped_unit:base():on_reload_stop()
+			if wep_base.on_reload_stop then
+				wep_base:on_reload_stop()
 			end
 
 			if wep_tweak.force_anim_reload_transition then self._ext_camera:play_redirect(self:get_animation("idle")) end
@@ -2598,7 +2586,7 @@ function PlayerStandard:_interupt_action_reload(t, dont_drop)
 	self._ext_camera:play_redirect(self:get_animation("idle"))
 
 	if not wep_base:use_shotgun_reload() then
-		self._ext_camera:play_redirect(wep_base.reload_ids, r_speed, wep_tweak.timers.reload_not_empty + ((wep_base.r_steps["r_ending"]/r_speed) * 0.5))
+		self._ext_camera:play_redirect(wep_base.reload_ids, r_speed*3, (wep_tweak.timers.reload_not_empty) + math.max(0, 0.6 - wep_base.r_steps["r_ending"]*2))
 
 		if r_cycle[r_stage]=="r_reach_for_old_mag" or r_cycle[r_stage]=="r_mag_out" then
 			r_stage = r_cycle[r_stage]=="r_reach_for_old_mag" and r_stage or (r_stage-1) --table.get_vector_index(r_cycle, "r_reach_for_old_mag")
@@ -2610,7 +2598,7 @@ function PlayerStandard:_interupt_action_reload(t, dont_drop)
 				if dont_drop then
 					managers.mission._fading_debug_output:script().log(tostring("reload interrupted"), Color.white)
 				else
-					managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"..(r_cycle[r_stage]=="r_get_new_mag_in" and " (full mag)" or "(partial mag)")),  Color.red)
+					managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"..(r_cycle[r_stage]=="r_get_new_mag_in" and " (full mag)" or "(partial mag)")), Color.red)
 				end
 				wep_base:do_magdrop(r_cycle[r_stage]=="r_get_new_mag_in", dont_drop)
 			end
@@ -2661,12 +2649,12 @@ function PlayerStandard:_interupt_action_reload(t, dont_drop)
 
 		if r_stage and (r_cycle[r_stage]=="r_keep_old_mag" and r_cycle[r_stage-1]=="r_mag_out") or r_cycle[r_stage]=="r_get_new_mag_in" then
 			--if wep_base:can_magdrop() and not wep_base._magdrop then
-			if dont_drop then
+			--[[if dont_drop then
 				managers.mission._fading_debug_output:script().log(tostring("reload interrupted"), Color.white)
 			else
 				managers.mission._fading_debug_output:script().log(tostring("nqr_magdrop"), Color.red)
 			end
-			wep_base:do_magdrop(nil, dont_drop)
+			wep_base:do_magdrop(nil, dont_drop)]]
 			--end
 
 			if not wep_base:started_reload_empty() then
@@ -2767,14 +2755,8 @@ end
 --THROW GRENADE CHECK: BOLTING INTERUPT
 function PlayerStandard:_check_action_throw_grenade(t, input)
 	local action_wanted = input.btn_throw_grenade_press
-
-	if not action_wanted then
-		return
-	end
-
-	if not managers.player:can_throw_grenade() then
-		return
-	end
+	if not action_wanted then return end
+	if not managers.player:can_throw_grenade() then return end
 
 	local action_forbidden = (
 		not PlayerBase.USE_GRENADES
@@ -2786,15 +2768,13 @@ function PlayerStandard:_check_action_throw_grenade(t, input)
 		or self:_is_meleeing()
 		or self:_is_using_bipod()
 		or not self._movement_equipped
+		or self._equip_mask_expire_t
 	)
-
-	if action_forbidden then
-		return
-	end
+	if action_forbidden then return end
 
 	self:_start_action_throw_grenade(t, input)
 
-	local wep_base = self._equipped_unit:base()
+	--local wep_base = self._equipped_unit:base()
 
 	return action_wanted
 end
@@ -2860,10 +2840,7 @@ function PlayerStandard:_check_action_throw_projectile(t, input)
 	end
 
 	local action_wanted = input.btn_projectile_press or input.btn_projectile_release or self._state_data.projectile_idle_wanted
-
-	if not action_wanted then
-		return
-	end
+	if not action_wanted then return end
 
 	if not managers.player:can_throw_grenade() then
 		self._state_data.projectile_throw_wanted = nil
@@ -2896,11 +2873,9 @@ function PlayerStandard:_check_action_throw_projectile(t, input)
 		or self._state_data.melee_expire_t --self:_is_meleeing()
 		or self:_is_using_bipod()
 		or not self._movement_equipped
+		or self._equip_mask_expire_t
 	)
-
-	if action_forbidden then
-		return
-	end
+	if action_forbidden then return end
 
 	self:_start_action_throw_projectile(t, input)
 
@@ -4335,7 +4310,7 @@ function PlayerStandard:_update_foley(t, input)
 			self._ext_camera:play_shaker("player_fall_damage")
 
 			if damage_to_take<playerdamage:get_real_health() and self.nqr_rotanim_ready_t and (self._camera_unit:base()._output_data.rotation:pitch()<-60) then
-				managers.mission._fading_debug_output:script().log("nqr_rotanim",  Color.red)
+				managers.mission._fading_debug_output:script().log("nqr_rotanim", Color.red)
 				self.nqr_rotanim_t = t + 0.6*self:_armor_penalty_mul("movement")
 				self._camera_unit:base():animate_pitch(t, nil, 0, 0.6)
 				self._camera_unit:base():nqr_rotanim_init(t, nil, -360, 1.2*self:_armor_penalty_mul("movement"))
@@ -4346,7 +4321,7 @@ function PlayerStandard:_update_foley(t, input)
 				if self._state_data.lying then
 					self:_start_action_lying(t)
 				else
-					managers.mission._fading_debug_output:script().log("nqr_force_reequip on fall duck",  Color.red)
+					managers.mission._fading_debug_output:script().log("nqr_force_reequip on fall duck", Color.red)
 					managers.hud:on_hit_direction(Vector3(0, 0, 0), HUDHitDirection.DAMAGE_TYPES.HEALTH, 0)
 					self._camera_unit:base():set_pitch(-70)
 					self._state_data.getup_t = damage_to_take*0.5
@@ -4882,7 +4857,7 @@ end
 function PlayerStandard:_start_action_lying(t)
 	if managers.player:current_state()=="driving" then return end
 
-	managers.mission._fading_debug_output:script().log("nqr_force_reequip on lying",  Color.red)
+	managers.mission._fading_debug_output:script().log("nqr_force_reequip on lying", Color.red)
 	self:_nqr_force_reequip(t)
 
 	--self:_start_action_ducking(t)
@@ -5159,6 +5134,20 @@ function PlayerStandard:_start_action_steelsight(t, gadget_state)
 		return
 	end
 
+	if self._state_data.reload_expire_t then
+		self:_interupt_action_reload(t)
+		self._state_data.reload_exit_expire_t = t + (
+			(
+				wep_tweak.force_anim_reload_transition
+				and wep_tweak.force_anim_reload_transition~=true
+				and wep_tweak.force_anim_reload_transition*wep_base._current_reload_speed_multiplier
+			)
+			or wep_base.r_steps["r_ending"]
+		)
+		self._steelsight_wanted = true
+		return
+	end
+
 	if self._state_data.reload_expire_t or
 	not self._wall_push
 	and not self._cock_t
@@ -5296,6 +5285,8 @@ function PlayerStandard:_check_action_interact(t, input)
 	end
 
 	local new_action, timer, interact_object = nil
+	local interact_object = self._interaction:active_unit()
+	local interact_tweak, interact_tweak2, secondary = nil
 
 	if pressed then
 		if _G.IS_VR then
@@ -5303,6 +5294,15 @@ function PlayerStandard:_check_action_interact(t, input)
 		end
 
 		if not self:_action_interact_forbidden() and not self._state_data.interact_redirect_t then
+			if interact_object then
+				interact_tweak = tweak_data.interaction[interact_object:interaction().tweak_data]
+				interact_tweak2 = tweak_data.interaction[interact_tweak.secondary]
+				secondary = interact_tweak2 and input.btn_run_state and interact_object:interaction():can_interact(self._unit, interact_tweak2)
+				if secondary then
+					interact_object:interaction():set_tweak_data(interact_tweak.secondary, true)
+				end
+			end
+
 			new_action, timer, interact_object = self._interaction:interact(self._unit, input.data, self._interact_hand)
 
 			if interact_object then log(interact_object:interaction().tweak_data) end
@@ -5320,8 +5320,20 @@ function PlayerStandard:_check_action_interact(t, input)
 			if timer then
 				new_action = true
 
+				if interact_tweak.timer_scale then
+					local door = interact_object and interact_object:parent()
+					if alive(door) then
+						local door_tweak = tweak_data.mission_door[door:mission_door_id()]
+						local device = door_tweak and door_tweak.devices and door_tweak.devices.drill and door_tweak.devices.drill[1]
+						local drill_timer = device and device.timer
+						if drill_timer then timer = drill_timer * interact_tweak.timer_scale end
+					end
+				elseif secondary and interact_tweak.secondary_timer then
+					timer = interact_tweak.secondary_timer
+				end
+
 				self._ext_camera:camera_unit():base():set_limits(20, 20)
-				self:_start_action_interact(t, input, timer, interact_object)
+				self:_start_action_interact(t, input, timer, interact_object, input.btn_run_state)
 				self:_chk_tap_to_interact_enable(t, timer, interact_object)
 			end
 
@@ -5378,6 +5390,7 @@ function PlayerStandard:_action_interact_forbidden()
 		or self._state_data.melee_expire_t --self:_is_meleeing()
 		or self._running
 		or self._shooting or not self._equipped_unit:base():start_shooting_allowed()
+		or self._equip_mask_expire_t
 	)
 end
 function PlayerStandard:_update_interaction_timers(t)
@@ -5390,16 +5403,17 @@ function PlayerStandard:_update_interaction_timers(t)
 		local dt = self:_get_interaction_speed()
 		self._interact_expire_t = self._interact_expire_t - dt
 
-		--managers.hud:set_progress_timer_bar_valid(valid, not valid and "hud_deploy_valid_help")
-		managers.hud:set_progress_timer_bar_width(self._interact_orig_timer - self._interact_expire_t, self._interact_orig_timer)
-
 		if not alive(self._interact_params.object) or self._interact_params.object ~= self._interaction:active_unit() or self._interact_params.tweak_data ~= self._interact_params.object:interaction().tweak_data or self._interact_params.object:interaction():check_interupt() then
 			self:_interupt_action_interact(t)
 		else
-			local current = self._interact_params.timer - self._interact_expire_t
-			local total = self._interact_params.timer
+			if not self._unequip_weapon_expire_t then
+				--local current = self._interact_params.timer - self._interact_expire_t
+				--local total = self._interact_params.timer
+				local current = self._interact_params.init_timer - self._interact_expire_t
+				local total = self._interact_params.init_timer
 
-			managers.hud:set_interaction_bar_width(current, total)
+				managers.hud:set_interaction_bar_width(current, total)
+			end
 
 			if self._interact_expire_t <= 0 then
 				self:_end_action_interact(t)
@@ -5436,7 +5450,7 @@ function PlayerStandard:_play_interact_redirect(t, hold_melee)
 
 	self._ext_camera:play_shaker("player_throw_bag", 0.1)
 end
-function PlayerStandard:_start_action_interact(t, input, timer, interact_object)
+function PlayerStandard:_start_action_interact(t, input, timer, interact_object, shift)
 	self:_interupt_action_reload(t)
 	self:_interupt_action_steelsight(t)
 	self:_interupt_action_running(t)
@@ -5446,19 +5460,21 @@ function PlayerStandard:_start_action_interact(t, input, timer, interact_object)
 	self._running_exit_start_t = nil
 
 	self._interact_orig_timer = timer
+	local interact_tweak = tweak_data.interaction[interact_object:interaction().tweak_data]
 	local wep_base = self._equipped_unit:base()
 	local eq_t, eq_tt, anim_spd = self:nqr_eq_speed(true)
-	local final_timer = timer
-	final_timer = managers.modifiers:modify_value("PlayerStandard:OnStartInteraction", final_timer, interact_object) + (
-		self:_is_meleeing() and 0 or (self._equip_weapon_expire_t0 and 0 or (eq_t + eq_tt + ((wep_base:selection_index()==1 and wep_base._shouldered) and 0.5 or 0)))
-	) --todo melee_unequip
-	self._interact_expire_t = final_timer
-	local start_timer = 0
+	local unequip_timer = self:_is_meleeing() and 0 or (self._equip_weapon_expire_t0 and 0 or (eq_t + eq_tt + ((wep_base:selection_index()==1 and wep_base._shouldered) and 0.5 or 0)))
+	local progress_timer = interact_tweak.progressing and self._interaction_progress[interact_object] or 0
+	local final_timer = timer + unequip_timer - progress_timer --todo melee_unequip
 	self._interact_params = {
+		tweak_data = interact_object:interaction().tweak_data,
 		object = interact_object,
+		unequip_timer = unequip_timer,
 		timer = final_timer,
-		tweak_data = interact_object:interaction().tweak_data
+		init_timer = timer,
+		max_timer = timer + unequip_timer,
 	}
+	self._interact_expire_t = final_timer
 
 	if not self._unequip_weapon_expire_t and self._movement_equipped then
 		if self:_is_meleeing() then
@@ -5469,7 +5485,32 @@ function PlayerStandard:_start_action_interact(t, input, timer, interact_object)
 		end
 	end
 
-	managers.hud:show_progress_timer_bar(start_timer, final_timer)
+	local effect_obj = interact_tweak.effect and interact_object and (
+		interact_object:get_object(Idstring("e_drill_particles"))
+		or interact_object:get_object(Idstring("drill_icon"))
+		or interact_object:get_object(Idstring("g_icon"))
+		or interact_object:get_object(Idstring("g_icon_lod1"))
+	)
+	if effect_obj then
+		self._interaction_effect_table = {
+			effect = Idstring(interact_tweak.effect),
+			parent = effect_obj
+		}
+		self._interaction_effect = World:effect_manager():spawn(self._interaction_effect_table)
+	end
+
+	local new_alert = {
+		"vo_cbt",
+		self._unit:position(),
+		500,
+		self._unit:movement():SO_access(),
+		self._unit
+	}
+	managers.groupai:state():propagate_alert(new_alert)
+
+	--managers.hud:show_progress_timer_bar(progress_timer, final_timer)
+	managers.hud:show_interaction_bar(progress_timer, timer) --cant set the starting timer
+	managers.hud:set_interaction_bar_width(progress_timer, timer) --so we update it with this
 	managers.network:session():send_to_peers_synched("sync_teammate_progress", 1, true, self._interact_params.tweak_data, final_timer, false)
 	self._unit:network():send("sync_interaction_anim", true, self._interact_params.tweak_data)
 end
@@ -5478,13 +5519,19 @@ function PlayerStandard:_end_action_interact(t)
 	self._interaction:end_action_interact(self._unit)
 end
 function PlayerStandard:_interupt_action_interact(t, input, complete)
+
 	if self._interact_expire_t then
 		t = t or managers.player:player_timer():time()
+
 		self:_clear_tap_to_interact()
 
-		self._interact_expire_t = nil
-
 		if alive(self._interact_params.object) then
+			if tweak_data.interaction[self._interact_params.tweak_data].progressing then
+				local progress_timer = self._interact_params.max_timer - math.min(self._interact_params.timer, self._interact_expire_t + self._interact_params.unequip_timer)
+				--progress_timer = progress_timer - math.max(0.5, (self._interact_params.timer - self._interact_params.unequip_timer)*0.2)
+				self._interaction_progress[self._interact_params.object] = not complete and (progress_timer > 0) and progress_timer or nil
+			end
+
 			self._interact_params.object:interaction():interact_interupt(self._unit, complete)
 		end
 
@@ -5493,10 +5540,16 @@ function PlayerStandard:_interupt_action_interact(t, input, complete)
 		managers.network:session():send_to_peers_synched("sync_teammate_progress", 1, false, self._interact_params.tweak_data, 0, complete and true or false)
 
 		self._interact_params = nil
+		self._interact_expire_t = nil
 		managers.hud:hide_interaction_bar(complete)
 		managers.hud:hide_progress_timer_bar(complete)
 		managers.hud:remove_progress_timer()
 		self._unit:network():send("sync_interaction_anim", false, "")
+
+		if self._interaction_effect then
+			World:effect_manager():fade_kill(self._interaction_effect)
+			self._interaction_effect_table = nil
+		end
 
 		if not self._movement_equipped then return end
 

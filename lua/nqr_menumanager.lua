@@ -1470,7 +1470,7 @@ end
 
 function NQR:Reset()
 	NQR.settings = {
-        nqr_wanted_sight = 2,
+		nqr_wanted_sight = 2,
 		nqr_retention_time = 0.2,
 		nqr_secondsightangle_value = 45,
 		nqr_meleehand = 2,
@@ -1559,9 +1559,9 @@ end)
 
 local bind = BLT.Keybinds:get_keybind("nqr_key_melee")
 if bind and not bind:Key() then
-    bind:SetKey("5")
+	bind:SetKey("5")
 end
 local bind = BLT.Keybinds:get_keybind("nqr_key_stock")
 if bind and not bind:Key() then
-    bind:SetKey("b")
+	bind:SetKey("b")
 end

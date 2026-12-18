@@ -97,6 +97,7 @@ tweak_data.projectiles.smoke_screen_grenade.launch_speed = 300
 tweak_data.projectiles.wpn_gre_electric.launch_speed = 300
 tweak_data.projectiles.poison_gas_grenade.launch_speed = 300
 --tweak_data.projectiles.xmas_snowball.launch_speed = 1000
+tweak_data.projectiles.no69.launch_speed = 350
 
 tweak_data.projectiles.launcher_frag.damage = 200
 tweak_data.projectiles.launcher_frag.launch_speed = 1750

@@ -30,12 +30,12 @@ end
 
 --STAMINA: STATE MULTIPLIERS
 function PlayerMovement:update_stamina(t, dt, ignore_running)
-    self._move_dir = mvector3.copy(self._unit:base():controller():get_input_axis("move"))
-    local is_moving = (self._move_dir~=Vector3(0,0,0)) and self.move_speed and self.move_speed:length()>0
-    local is_ducking = self._state_data.ducking
-    local is_running = self._is_running
+	self._move_dir = mvector3.copy(self._unit:base():controller():get_input_axis("move"))
+	local is_moving = (self._move_dir~=Vector3(0,0,0)) and self.move_speed and self.move_speed:length()>0
+	local is_ducking = self._state_data.ducking
+	local is_running = self._is_running
 
-    local dt = self._last_stamina_regen_t and t - self._last_stamina_regen_t or dt
+	local dt = self._last_stamina_regen_t and t - self._last_stamina_regen_t or dt
 	self._last_stamina_regen_t = t
 
 	if self:tased() then

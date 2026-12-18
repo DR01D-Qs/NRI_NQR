@@ -90,7 +90,7 @@ ElementInstanceOutputEvent = ElementInstanceOutputEvent or class(CoreMissionScri
 function ElementInstanceOutputEvent:init(...)
 	ElementInstanceOutputEvent.super.init(self, ...)
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local lookup = {
 		dah = { obj_started003 = { { delay = 0, id = 104890 }, }, },
 	}

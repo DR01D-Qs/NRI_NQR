@@ -143,7 +143,7 @@ function CopActionHurt:_upd_bleedout(t)
 			self._machine:set_parameter(anim, "angle90", r)
 
 			if self._shoot_t < t then
-                autotarget = true --im watching ur ass
+				autotarget = true --im watching ur ass
 
 				if self._weapon_unit:base():clip_empty() then
 					local res = CopActionReload._play_reload(self)
@@ -188,8 +188,8 @@ function CopActionHurt:_upd_bleedout(t)
 	end
 
 	if Network:is_server() and self._unit:character_damage() and self._unit:character_damage().damage_simple then
-    	local action_data = { damage = 0.25*TimerManager:game():delta_time(), }
-    	self._unit:character_damage():damage_simple(action_data)
+		local action_data = { damage = 0.25*TimerManager:game():delta_time(), }
+		self._unit:character_damage():damage_simple(action_data)
 	end
 end
 
@@ -399,7 +399,7 @@ function CopActionHurt:init(action_desc, common_data)
 			return
 		end
 
-        self._ext_movement.bleedouted = true
+		self._ext_movement.bleedouted = true
 	elseif action_type == "death" and action_desc.variant == "fire" then
 		local variant = 1
 		local weapon_unit = action_desc.weapon_unit
@@ -489,7 +489,7 @@ function CopActionHurt:init(action_desc, common_data)
 	elseif action_type == "death" and (self._ext_anim.run or self._ext_anim.sprint or self._ext_anim.ragdoll) and self:_start_ragdoll() then
 		self.update = self._upd_ragdolled
 		--if self._ext_movement.bleedouted then self:force_ragdoll() end
-    --elseif action_type == "death" and self._ext_movement.bleedouted then
+	--elseif action_type == "death" and self._ext_movement.bleedouted then
 		--self:force_ragdoll()
 	elseif action_type == "heavy_hurt" and not crouching and (self._ext_anim.run or self._ext_anim.sprint) and self._ext_anim.move_fwd then
 		redir_res = self._ext_movement:play_redirect("heavy_hurt_run")

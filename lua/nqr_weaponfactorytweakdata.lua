@@ -584,6 +584,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		"wpn_fps_upg_ns_ass_pbs1",
 		"wpn_fps_m4_upg_ns_mk12",
 		"wpn_fps_snp_awp_ns_suppressor",
+		"wpn_fps_snp_perry_barrel_short_supp",
 		"wpn_fps_snp_contender_suppressor",
 	}
 	self.nqr.all_sps4 = {
@@ -1696,7 +1697,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		type = "gadget_pos",
 		name_id = "bm_wp_gadgets_pos_a_o",
 		pcs = {},
-		adds = {  }, 
+		adds = {}, 
 		forbids = {},
 		override = {
 			wpn_fps_extra2_lock_gadgets = { forbids = {} },
@@ -1745,10 +1746,10 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 
 --OVERRIDE_THINGS
 	local overrides_pistol_reddots_thing = {}
-	for i, k in pairs(self.nqr.all_pistol_reddots) do  overrides_pistol_reddots_thing[k] = { a_obj = "a_o" } end
+	for i, k in pairs(self.nqr.all_pistol_reddots) do overrides_pistol_reddots_thing[k] = { a_obj = "a_o" } end
 
 	local overrides_pistol_ns_thing = {}
-	for i, k in pairs(self.nqr.all_bxs_sbp) do  overrides_pistol_ns_thing[k] = { parent = "barrel" } end
+	for i, k in pairs(self.nqr.all_bxs_sbp) do overrides_pistol_ns_thing[k] = { parent = "barrel" } end
 
 	local overrides_ironsights_high_thing = {
 		wpn_fps_smg_hajk_o_standard = { unit = fantom_unit },
@@ -1893,7 +1894,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	for i, k in pairs(self.parts) do
 		if self.parts[i] and self.parts[i].stance_mod then
 			if self.parts[i].stance_mod.wpn_fps_lmg_hcar then
-				self.parts[i].stance_mod.wpn_fps_lmg_hcar.translation = Vector3(0, 0, self.parts[i].stance_mod.wpn_fps_lmg_hcar.translation.z - hcar_vec.z) --  - 0.318
+				self.parts[i].stance_mod.wpn_fps_lmg_hcar.translation = Vector3(0, 0, self.parts[i].stance_mod.wpn_fps_lmg_hcar.translation.z - hcar_vec.z) -- - 0.318
 				self.parts[i].stance_mod.wpn_fps_lmg_hcar.rotation = nil
 			end
 
@@ -2073,6 +2074,15 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_upg_cal_762x51.stats.caliber = "7.62x51"
 	self.parts.wpn_fps_upg_cal_762x51.stats.value = 20
 
+	self.parts.wpn_fps_upg_cal_3006 = deep_clone(self.parts.wpn_fps_upg_cal_762x51)
+	self.parts.wpn_fps_upg_cal_3006.name_id = "bm_wp_upg_cal_3006"
+	self.parts.wpn_fps_upg_cal_3006.stats.caliber = ".30-06"
+
+	self.parts.wpn_fps_upg_cal_300wm = deep_clone(self.parts.wpn_fps_upg_cal_762x51)
+	self.parts.wpn_fps_upg_cal_300wm.name_id = "bm_wp_upg_cal_300wm"
+	self.parts.wpn_fps_upg_cal_300wm.stats.caliber = ".300 WM"
+	self.parts.wpn_fps_upg_cal_300wm.stats.value = 25
+
 	self.parts.wpn_fps_upg_cal_338lm = deep_clone(self.parts.wpn_fps_upg_cal_762x51)
 	self.parts.wpn_fps_upg_cal_338lm.name_id = "bm_wp_upg_cal_338lm"
 	self.parts.wpn_fps_upg_cal_338lm.stats.caliber = ".338 LM"
@@ -2239,7 +2249,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_upg_o_cmore.stats = { concealment = 4, weight = 2, sightheight = height_dflt }
 	self.parts.wpn_fps_upg_o_uh.stats = { concealment = 4, weight = 3, sightheight = height_dflt-0.05 }
 	self.parts.wpn_fps_upg_o_fc1.stats = { concealment = 3, weight = 3, sightheight = height_dflt }
-	self.parts.wpn_fps_upg_o_cs.desc_id = "bm_wp_upg_o_piggyback_canpiggyback_desc"
+	self.parts.wpn_fps_upg_o_cs.desc_id = "bm_wp_upg_o_piggyback_desc"
 	self.parts.wpn_fps_upg_o_cs.reticle_obj = nil
 	self.parts.wpn_fps_upg_o_cs.visibility = nil
 	self.parts.wpn_fps_upg_o_cs.camera = nil
@@ -2771,7 +2781,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_upg_m4_m_quad.stats = { concealment = 18, weight = 3, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { ["5.56x45"] = 60, [".300 BLK"] = 60, [".50 Beo"] = 5, ["5.45x39"] = 60, ["7.62x39"] = 45, [".410 bore"] = 5 }, retention = false }
 	self.parts.wpn_fps_upg_m4_m_straight.stats = { concealment = 6, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["5.56x45"] = 20, [".300 BLK"] = 20, [".50 Beo"] = 7, ["5.45x39"] = 20, ["7.62x39"] = 15, [".410 bore"] = 7 } }
 	self.parts.wpn_fps_m4_uupg_m_std.stats = { concealment = 8, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = deep_clone(stanag_clip) }
-	self.parts.wpn_fps_m4_uupg_m_strike.stats = { concealment = 11, weight = 2, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = {  ["5.56x45"] = 37, [".300 BLK"] = 37,[".50 Beo"] = 12, ["5.45x39"] = 37, ["7.62x39"] = 31, [".410 bore"] = 12 } }
+	self.parts.wpn_fps_m4_uupg_m_strike.stats = { concealment = 11, weight = 2, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["5.56x45"] = 37, [".300 BLK"] = 37,[".50 Beo"] = 12, ["5.45x39"] = 37, ["7.62x39"] = 31, [".410 bore"] = 12 } }
 	self.parts.wpn_fps_m4_upg_m_quick.stats = { concealment = 8, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = deep_clone(stanag_clip) }
 
 	self.parts.wpn_fps_m4_uupg_fg_rail.pcs = {}
@@ -6442,6 +6452,71 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	table.insert(self.wpn_fps_snp_awp.uses_parts, "wpn_fps_remove_s")
 	table.addto(self.wpn_fps_snp_awp.uses_parts, self.nqr.all_bxs_bbr)
 
+	self.parts.wpn_fps_snp_perry_barrel_short.stats = { concealment = 0, weight = 15, barrel_length = 22.8 }
+	self.parts.wpn_fps_snp_perry_barrel_long.stats = { concealment = 0, weight = 18, barrel_length = 26 } --roughly
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.unit = self.parts.wpn_fps_snp_perry_ns_suppressor.unit
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.type = "barrel_ext"
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.a_obj = "a_ns"
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.parent = "barrel"
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.unique_cos = { "wpn_fps_snp_perry_ns_suppressor_plastic" }
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.adds = {}
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.override = {}
+	self.parts.wpn_fps_snp_perry_barrel_short_supp.stats = deep_clone(self.nqr.sps_stats.big)
+	self.parts.wpn_fps_snp_perry_body_standard.visibility = { { objects = { g_wpn_fps_snp_perry_bipod_standard = false, g_wpn_fps_snp_perry_bipod_leg = false } } }
+	self.parts.wpn_fps_snp_perry_body_standard.stats = { concealment = 0, weight = 0, length = 9 }
+	self.parts.wpn_fps_snp_perry_body_bipod = deep_clone(self.parts.wpn_fps_snp_perry_body_standard)
+	self.parts.wpn_fps_snp_perry_body_bipod.type = "bipod"
+	self.parts.wpn_fps_snp_perry_body_bipod.visibility = { { objects = { g_wpn_fps_snp_perry_body_standard = false, g_wpn_fps_snp_perry_chamber_standard = false } } }
+	self.parts.wpn_fps_snp_perry_body_bipod.stats = { concealment = 0, weight = 3 }
+	self.parts.wpn_fps_snp_perry_stock_wooden.stats = { concealment = 0, weight = 0, cheek = 1, shouldered= true }
+	self.parts.wpn_fps_snp_perry_stock_plastic.override = {}
+	self.parts.wpn_fps_snp_perry_stock_plastic.stats = { concealment = 0, weight = 0, cheek = 1, shouldered= true }
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic.name_id = "bm_wp_perry_ns_cos"
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic.pcs = {}
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic.a_obj = "a_ns"
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic.parent = "barrel"
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic.type = "wep_cos"
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic.visibility = { { objects = { g_wpn_fps_snp_perry_ns_sleeve = true, g_wpn_fps_snp_perry_ns_suppressor = false } } }
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic.stats = { concealment = 0, weight = 1 }
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic_lock = {
+		unit = fantom_unit,
+		a_obj = "a_body",
+		type = "barrel_ext_lock",
+		name_id = "bm_wp_ns_lock_unique_cos",
+		adds = {}, override = {}, stats = {},
+		forbids = { "wpn_fps_snp_perry_ns_suppressor_plastic" },
+	}
+	self.parts.wpn_fps_snp_perry_extra_mount.name_id = "bm_wp_perry_o_sightrail"
+	self.parts.wpn_fps_snp_perry_extra_mount.pcs = {}
+	self.parts.wpn_fps_snp_perry_extra_mount.rails = { "top" }
+	self.parts.wpn_fps_snp_perry_extra_mount.stance_mod = nil
+	self.parts.wpn_fps_snp_perry_extra_mount.stats = { concealment = 6, weight = 2 }
+	self.parts.wpn_fps_snp_perry_magazine_standard.stats = { concealment = 5, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["7.62x51"] = 6, [".30-06"] = 6, [".300 WM"] = 5 } }
+	self.wpn_fps_snp_perry.adds = {}
+	self.wpn_fps_snp_perry.forbids = {}
+	self.wpn_fps_snp_perry.override = {
+		wpn_fps_upg_cal_300wm = { custom_stats = { fire_rate_multiplier = 0.845 } },
+		wpn_fps_snp_perry_ns_suppressor_plastic = { a_obj = "fire", a_obj_shift = { pos = Vector3(0,-1.1,0) } },
+	}
+	for i, k in pairs(self.nqr.all_bxs_sbr) do
+		self.wpn_fps_snp_perry.override[k] = self.wpn_fps_snp_perry.override[k] or {}
+		self.wpn_fps_snp_perry.override[k].a_obj = "fire"
+		self.wpn_fps_snp_perry.override[k].a_obj_shift = { pos = Vector3(0,-1.1,0) }
+	end
+	table.delete(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_snp_perry_iron_sight")
+	table.delete(self.wpn_fps_snp_perry.default_blueprint, "wpn_fps_upg_o_shortdot")
+	table.insert(self.wpn_fps_snp_perry.default_blueprint, 1, "wpn_fps_extra_lock_sights")
+	table.insert(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_extra_lock_sights")
+	table.insert(self.wpn_fps_snp_perry.default_blueprint, 1, "wpn_fps_extra2_lock_gadgets")
+	table.insert(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_extra2_lock_gadgets")
+	table.insert(self.wpn_fps_snp_perry.default_blueprint, "wpn_fps_snp_perry_body_bipod")
+	table.insert(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_snp_perry_body_bipod")
+	table.insert(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_snp_perry_extra_mount")
+	table.insert(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_remove_bipod")
+	table.insert(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_upg_cal_3006")
+	table.insert(self.wpn_fps_snp_perry.uses_parts, "wpn_fps_upg_cal_300wm")
+	table.addto(self.wpn_fps_snp_perry.uses_parts, self.nqr.all_bxs_sbr)
+
 
 
 ----LMG
@@ -6456,7 +6531,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_lmg_hk21_fg_long.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_lmg_hk21_fg_short.type = "exclusive_set"
 	self.parts.wpn_fps_lmg_hk21_fg_short.forbids = { "wpn_fps_lmg_hk21_b_long" }
-	self.parts.wpn_fps_lmg_hk21_fg_short.override = { wpn_fps_lmg_hk21_fg_long = { unit = fantom_unit },  wpn_fps_lmg_hk21_b_short = { parent = "exclusive_set" } }
+	self.parts.wpn_fps_lmg_hk21_fg_short.override = { wpn_fps_lmg_hk21_fg_long = { unit = fantom_unit }, wpn_fps_lmg_hk21_b_short = { parent = "exclusive_set" } }
 	self.parts.wpn_fps_lmg_hk21_fg_short.stats = { concealment = 0, weight = 9-2, barrel_length = 12, md_code = {0,2,0,0,0}, md_bulk = {1,1,1}, value = 4 }
 	self.parts.wpn_fps_lmg_hk21_g_ergo.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_lmg_hk21_g_standard.stats = { concealment = 0, weight = 0 }
@@ -6917,6 +6992,9 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_smg_mp5_body_rail.override = { wpn_fps_extra_lock_sights = { forbids = {} } }
 	self.parts.wpn_fps_smg_mp5_body_rail.stats = { concealment = 4, weight = 2 }
 	--self.parts.wpn_fps_smg_mp5_fg_flash.adds = { "wpn_fps_smg_mp5_b_mp5a5" }
+	self.parts.wpn_fps_smg_mp5_fg_flash.animations.fire = "recoil"
+	self.parts.wpn_fps_smg_mp5_fg_flash.animations.fire_steelsight = "recoil_zoom"
+	self.parts.wpn_fps_smg_mp5_fg_flash.animations.reload_exit = "reload_exit"
 	self.parts.wpn_fps_smg_mp5_fg_flash.stats = { concealment = 0, weight = 3, gadget_power = { flashlight = 2 } }
 	self.parts.wpn_fps_smg_mp5_fg_m5k.type = "exclusive_set"
 	self.parts.wpn_fps_smg_mp5_fg_m5k.rails = { "side", "bottom" }
@@ -7911,7 +7989,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_smg_pm9_b_standard.name_id = "bm_wp_pm9_ns_standard"
 	self.parts.wpn_fps_smg_pm9_b_standard.pcs = {}
 	self.parts.wpn_fps_smg_pm9_b_standard.type = "barrel_ext"
-	self.parts.wpn_fps_smg_pm9_b_standard.stats = { concealment = 5, weight = 2, length = 4, md_code = {0,2,1,0,0}  }
+	self.parts.wpn_fps_smg_pm9_b_standard.stats = { concealment = 5, weight = 2, length = 4, md_code = {0,2,1,0,0} }
 	self.parts.wpn_fps_smg_pm9_body_standard.stats = { concealment = 0, weight = 0, length = 6, rearlength = 2 }
 	self.parts.wpn_fps_smg_pm9_fl_adapter.pcs = {}
 	self.parts.wpn_fps_smg_pm9_fl_adapter.rails = { "bottom" }
@@ -8271,6 +8349,10 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_shot_r870_b_long.value = 6
 	self.parts.wpn_fps_shot_r870_b_long.forbids = { "wpn_fps_shot_shorty_b_legendary" }
 	self.parts.wpn_fps_shot_r870_b_long.stats = { concealment = 0, weight = 11+5, barrel_length = 21, CLIP_AMMO_MAX = 8 }
+	self.parts.wpn_fps_shot_r870_b_medium = deep_clone(self.parts.wpn_fps_shot_r870_b_legendary)
+	self.parts.wpn_fps_shot_r870_b_medium.pcs = {}
+	self.parts.wpn_fps_shot_r870_b_medium.visibility = { { objects = { g_b = false, g_illum = false } } }
+	self.parts.wpn_fps_shot_r870_b_medium.stats = { concealment = 0, weight = 11+5, barrel_length = 21, CLIP_AMMO_MAX = 6 }
 	self.parts.wpn_fps_shot_r870_b_legendary.is_a_unlockable = true
 	self.parts.wpn_fps_shot_r870_b_legendary.pcs = {}
 	self.parts.wpn_fps_shot_r870_b_legendary.type = "exclusive_set"
@@ -8361,9 +8443,23 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_shot_r870_s_legendary.type = "grip"
 	self.parts.wpn_fps_shot_r870_s_legendary.forbids = { "wpn_fps_shot_shorty_s_legendary" }
 	self.parts.wpn_fps_shot_r870_s_legendary.stats = { concealment = 0, weight = 2 }
+	self.parts.wpn_fps_smg_mp5_fg_flash_dummy = deep_clone(self.parts.wpn_fps_smg_mp5_fg_flash)
+	self.parts.wpn_fps_smg_mp5_fg_flash_dummy.type = "foregrip_dummy"
+	self.parts.wpn_fps_smg_mp5_fg_flash_dummy.a_obj = "a_vg"
+	self.parts.wpn_fps_smg_mp5_fg_flash_dummy.a_obj_shift = { pos = Vector3(0,-5.4,2) }
+	self.parts.wpn_fps_smg_mp5_fg_flash_dummy.parent = "foregrip"
+	self.parts.wpn_fps_smg_mp5_fg_flash_dummy.visibility = { { objects = { g_shadow = false, g_draghandle = false, g_mp5a4 = false } } }
+	self.parts.wpn_fps_smg_mp5_fg_flash_dummy.stats = {}
 	self.wpn_fps_shot_r870.adds = {}
 	self.wpn_fps_shot_r870.override = {
 		wpn_nqr_extra3_rail = { parent = "foregrip" },
+		wpn_fps_smg_mp5_fg_flash = {
+			unit = self.parts.wpn_fps_shot_r870_fg_big.unit,
+			adds = { "wpn_fps_smg_mp5_fg_flash_dummy" },
+			forbids = { "wpn_fps_shot_r870_b_short" },
+			perks = {},
+			visibility = { { objects = { g_bigpump = false } } },
+		},
 	}
 	for i, k in pairs(self.nqr.all_vertical_grips) do self.wpn_fps_shot_r870.override[k] = { parent = "foregrip" } end --todo models properly
 	table.addto_dict(self.wpn_fps_shot_r870.override, overrides_shotgun_sps_sound)
@@ -8381,6 +8477,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	table.insert(self.wpn_fps_shot_r870.uses_parts, "wpn_fps_shot_shorty_s_nostock_short")
 	table.insert(self.wpn_fps_shot_r870.uses_parts, "wpn_fps_shot_r870_b_short")
 	table.insert(self.wpn_fps_shot_r870.uses_parts, "wpn_fps_shot_r870_fg_small")
+	--table.insert(self.wpn_fps_shot_r870.uses_parts, "wpn_fps_shot_r870_b_medium") --todo
 	table.insert(self.wpn_fps_shot_r870.uses_parts, "wpn_fps_shot_shorty_b_legendary")
 	table.insert(self.wpn_fps_shot_r870.uses_parts, "wpn_fps_shot_shorty_fg_legendary")
 	table.insert(self.wpn_fps_shot_r870.uses_parts, "wpn_fps_shot_shorty_s_legendary")
@@ -9234,7 +9331,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_g22c_b_long.sub_type = "ironsight"
 	self.parts.wpn_fps_pis_g22c_b_long.a_obj = "a_b"
 	self.parts.wpn_fps_pis_g22c_b_long.forbids = { "wpn_fps_pis_g22c_o_standard" }
-	self.parts.wpn_fps_pis_g22c_b_long.override = { wpn_fps_pis_g22c_bb_long = { forbids = {} },  wpn_fps_pis_g22c_bb_long_vented = { forbids = {} } }
+	self.parts.wpn_fps_pis_g22c_b_long.override = { wpn_fps_pis_g22c_bb_long = { forbids = {} }, wpn_fps_pis_g22c_bb_long_vented = { forbids = {} } }
 	self.parts.wpn_fps_pis_g22c_b_long.visibility = { { objects = { g_barrel = false } } }
 	self.parts.wpn_fps_pis_g22c_b_long.stats = { concealment = 0, weight = 0, sightheight = self.parts.wpn_fps_pis_g22c_o_standard.sightheight }
 	self.parts.wpn_fps_pis_g22c_b_standard.pcs = {}
@@ -11476,7 +11573,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 				table.addto(k.forbids, self.nqr.all_piggyback_sights)
 			elseif k.stats.sightheight then
 				for u, j in pairs(self.nqr.all_piggyback_sights) do
-					k.override[j] = { a_obj = "a_o", parent = "sight", stats = table.copy_append(self.parts[j].stats, { sightheight = k.piggyback_height + self.parts[j].stats.sightheight }) }
+					k.override[j] = { a_obj = "a_o", parent = "sight", desc_id = "bm_wp_upg_o_piggyback_desc", stats = table.copy_append(self.parts[j].stats, { sightheight = k.piggyback_height + self.parts[j].stats.sightheight }) }
 				end
 			end
 		end
@@ -11551,6 +11648,22 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 			end
 			if table.contains(k.uses_parts, "wpn_fps_upg_o_t1micro") and not table.contains(k.uses_parts, "wpn_fps_upg_o_northtac_reddot") then
 				table.addto(k.uses_parts, self.nqr.all_piggyback_sights)
+			end
+
+			for u, j in pairs(k.uses_parts) do
+				if self.parts[j] and self.parts[j].unique_cos then
+					for o, l in pairs(self.parts[j].unique_cos) do
+						if self.parts[l] and self.parts[l.."_lock"] then
+							table.insert(self[i].uses_parts, l)
+
+							table.insert(self[i].default_blueprint, 1, l.."_lock")
+							table.insert(self[i].uses_parts, l.."_lock")
+
+							self.parts[j].override[l.."_lock"] = {}
+							self.parts[j].override[l.."_lock"].forbids = {}
+						end
+					end
+				end
 			end
 		end
 	end
