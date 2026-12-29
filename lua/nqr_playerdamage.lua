@@ -152,7 +152,7 @@ function PlayerDamage:revive(silent)
 		self:set_armor(self:_max_armor())
 
 		self._revive_health_i = math.min(#tweak_data.player.damage.REVIVE_HEALTH_STEPS, self._revive_health_i + 1)
-		self._revive_miss = 2
+		--self._revive_miss = 2
 	end
 
 	self:_regenerate_armor()
@@ -673,7 +673,7 @@ function PlayerDamage:damage_bullet(attack_data)
 	elseif self:is_friendly_fire(attack_data.attacker_unit) then return
 	elseif self:_chk_dmg_too_soon(attack_data.damage) then return
 	elseif self._unit:movement():current_state().immortal then return
-	elseif self._revive_miss and math.random() < self._revive_miss then
+	elseif self._revive_miss and math.random() < self._revive_miss and attack_data.col_ray then
 		self:play_whizby(attack_data.col_ray.position)
 		return
 	end

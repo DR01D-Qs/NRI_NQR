@@ -258,6 +258,7 @@ function NewRaycastWeaponBase:clbk_assembly_complete(clbk, parts, blueprint)
 end
 
 function NewRaycastWeaponBase:set_gadget_color(color)
+	--log("NewRaycastWeaponBase:set_gadget_color", tostring(color))
 	if not self._enabled then
 		return
 	end
@@ -1525,8 +1526,6 @@ function NewRaycastWeaponBase:on_enabled(...)
 	NewRaycastWeaponBase.super.on_enabled(self, ...)
 	self:_set_parts_enabled(true)
 	self:set_gadget_on(self._last_gadget_idx, false)
-	local user_unit = self._setup and self._setup.user_unit
-	if user_unit then user_unit:network():send("set_weapon_gadget_state", self._gadget_on) end
 
 	if self:clip_empty() then
 		--self:tweak_data_anim_play_at_end("magazine_empty")

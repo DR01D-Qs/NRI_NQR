@@ -47,7 +47,6 @@ Hooks:PostHook( DLCTweakData, "init", "nqr_DLCTweakData_init", function(self)
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_o_blank", },
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_remove_gb", },
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_remove_extra", },
-		{ type_items = "weapon_mods", item_entry = "wpn_fps_ass_shak12_o_carry_dummy", },
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_remove_extra2", },
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_remove_bipod", },
 		{ type_items = "weapon_mods", item_entry = "wpn_fps_remove_cos", },

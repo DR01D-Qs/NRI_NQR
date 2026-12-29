@@ -62,6 +62,7 @@ function PlayerInventory:show_equipped_unit()
 
 		wep_base:set_visibility_state(true)
 		wep_base:on_enabled()
+		self._unit:network():send("set_weapon_gadget_state", wep_base._gadget_on)
 
 		--log("show_equipped_unit1", wep_base._name_id, wep_base._last_gadget_idx)
 
@@ -82,6 +83,7 @@ end
 function PlayerInventory:set_melee_weapon(melee_weapon_id, is_npc)
 	if not melee_weapon_id then return end
 	self._melee_weapon_data = managers.blackmarket:get_melee_weapon_data(melee_weapon_id)
+	if not self._melee_weapon_data then return end
 	self._melee_weapon_id = melee_weapon_id
 
 	if is_npc then

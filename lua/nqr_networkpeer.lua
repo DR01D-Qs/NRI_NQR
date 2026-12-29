@@ -203,3 +203,43 @@ function NetworkPeer:_reload_outfit()
 		end
 	end
 end
+
+
+
+function NetworkPeer:verify_outfit()
+	local reason, item_id = self:_verify_outfit_data()
+
+	if reason then
+		self:mark_cheater(reason, Network:is_server(), item_id)
+	end
+end
+function NetworkPeer:_verify_cheated_outfit(item_type, item_id, result)
+	self._cheated_items = self._cheated_items or {}
+
+	local item = tostring(item_type) .. "_" .. tostring(item_id)
+
+	if self._cheated_items[item] then
+		return
+	end
+
+	print("[NetworkPeer:_verify_cheated_outfit] Invalid " .. tostring(item_type) .. " '" .. tostring(item_id) .. "' on peer '" .. tostring(self._name) .. "'.")
+
+	self._cheated_items[item] = true
+
+	return result, item_id
+end
+function NetworkPeer:mark_cheater(reason, auto_kick, item_id)
+	if Application:editor() or IS_CONSOLE then
+		return
+	end
+
+	self._cheater = true
+
+	managers.chat:feed_system_message(ChatManager.GAME,
+		managers.localization:text(managers.vote:kick_reason_to_string(reason), { name = self:name() }) .. (item_id and (" ("..item_id..")") or "")
+	)
+
+	if auto_kick and Global.game_settings.auto_kick then
+		managers.vote:kick_auto(reason, self, self._begin_ticket_session_called)
+	end
+end

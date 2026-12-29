@@ -467,13 +467,13 @@ Hooks:PreHook(CopBase, "post_init", "nqr_CopBase:post_init", function(self)
 		wep_id = self._default_weapon_id
 	end
 
+	local wep_tweak = tweak_data.weapon[wep_id.."_npc"] or tweak_data.weapon[wep_id]
 	local ammo_class = (
-		tweak_data.weapon[wep_id.."_npc"]
-		and tweak_data.weapon[wep_id.."_npc"].caliber
-		and tweak_data.weapon.calibers[tweak_data.weapon[wep_id.."_npc"].caliber]
-		and tweak_data.weapon.calibers[tweak_data.weapon[wep_id.."_npc"].caliber].class
-		or "pistol"
-	)
+		wep_tweak
+		and wep_tweak.caliber
+		and tweak_data.weapon.calibers[wep_tweak.caliber]
+		and tweak_data.weapon.calibers[wep_tweak.caliber].class
+	) or "pistol"
 
 	local mag_amount1 = {1,2}
 	local mag_amount2 = {0,0}

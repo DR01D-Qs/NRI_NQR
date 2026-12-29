@@ -2002,7 +2002,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_upg_cal_40sw = deep_clone(self.parts.wpn_fps_upg_cal_9x19)
 	self.parts.wpn_fps_upg_cal_40sw.name_id = "bm_wp_upg_cal_40sw"
 	self.parts.wpn_fps_upg_cal_40sw.forbids = { "wpn_fps_upg_a_subfmj" }
-	self.parts.wpn_fps_upg_cal_40sw.stats.caliber = ".40 S&W"
+	self.parts.wpn_fps_upg_cal_40sw.stats.caliber = ".40 SW"
 
 	self.parts.wpn_fps_upg_cal_45acp = deep_clone(self.parts.wpn_fps_upg_cal_9x19)
 	self.parts.wpn_fps_upg_cal_45acp.name_id = "bm_wp_upg_cal_45acp"
@@ -2505,7 +2505,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_upg_fl_pis_perst.stats = { concealment = 0, weight = 3, gadget_power = { laser = 3 } }
 	self.parts.wpn_fps_upg_fl_dbal_laser.desc_id = "bm_wp_upg_fl_x400v_desc"
 	self.parts.wpn_fps_upg_fl_dbal_laser.adds = { "wpn_fps_upg_fl_ass_peq15_flashlight" }
-	--self.parts.wpn_fps_upg_fl_dbal_laser.override = { wpn_fps_upg_fl_ass_peq15_flashlight = { parent = false } }
+	self.parts.wpn_fps_upg_fl_dbal_laser.override = { wpn_fps_upg_fl_ass_peq15_flashlight = { parent = false } }
 	self.parts.wpn_fps_upg_fl_dbal_laser.stats = { concealment = 0, weight = 2, gadget_power = { laser = 1, flashlight = 1 } }
 	self.parts.wpn_fps_upg_fl_pis_x400v.stats = { concealment = 0, weight = 3, gadget_power = { laser = 1, flashlight = 2 } }
 
@@ -5141,7 +5141,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_ass_shak12_o_carry_dummy.name_id = self.parts.wpn_fps_remove_extra.name_id
 	self.parts.wpn_fps_ass_shak12_o_carry_dummy.unit = fantom_unit
 	self.parts.wpn_fps_ass_shak12_o_carry_dummy.dlc = "nqr_dlc"
-	--self.parts.wpn_fps_ass_shak12_o_carry_dummy.is_a_unlockable = true
+	self.parts.wpn_fps_ass_shak12_o_carry_dummy.for_free = true
+	self.parts.wpn_fps_ass_shak12_o_carry_dummy.is_a_unlockable = true
 	self.parts.wpn_fps_ass_shak12_o_carry_dummy.depends_on = nil
 	self.parts.wpn_fps_ass_shak12_o_carry_dummy.adds = {}
 	self.parts.wpn_fps_ass_shak12_o_carry_dummy.forbids = {}
@@ -7014,7 +7015,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_smg_mp5_fg_mp5sd.override.wpn_fps_smg_mp5_fg_mp5a5 = { override = {} }
 	self.parts.wpn_fps_smg_mp5_fg_mp5sd.stats = { concealment = 0, weight = 3+1+5, barrel_length = 5.7, bleedoff = 0.85, length = 6, md_code = {4,0,0,0,0}, value = 6 }
 	self.parts.wpn_fps_smg_mp5_m_std.stats = { concealment = 4, weight = 1, mag_amount = { 4, 6, 8 }, CLIP_AMMO_MAX = { ["9x19"] = 30 } }
-	self.parts.wpn_fps_smg_mp5_m_straight.stats = { concealment = 5, weight = 1, mag_amount = { 4, 6, 8 }, CLIP_AMMO_MAX = { [".40 S&W"] = 30 } }
+	self.parts.wpn_fps_smg_mp5_m_straight.stats = { concealment = 5, weight = 1, mag_amount = { 4, 6, 8 }, CLIP_AMMO_MAX = { [".40 SW"] = 30 } }
 	self.parts.wpn_fps_smg_mp5_m_drum.pcs = {}
 	self.parts.wpn_fps_smg_mp5_m_drum.name_id = "bm_wp_mp5_m_drum"
 	self.parts.wpn_fps_smg_mp5_m_drum.stats = { concealment = 18, weight = 5, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { ["9x19"] = 70 }, retention = false } --roughly
@@ -7046,7 +7047,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		type = "magazine_ext",
 		unit = fantom_unit,
 		third_unit = fantom_unit,
-		stats = { concealment = 0, weight = 0, always_empty = false, CLIP_AMMO_MAX = { ["9x19"] = -2, [".40 S&W"] = -2 } },
+		stats = { concealment = 0, weight = 0, always_empty = false, CLIP_AMMO_MAX = { ["9x19"] = -2, [".40 SW"] = -2 } },
 	}
 	self.wpn_fps_smg_mp5.adds = {}
 	self.wpn_fps_smg_mp5.override = {
@@ -7610,11 +7611,11 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		wpn_nqr_extra3_rail = { parent = "foregrip" },
 		wpn_fps_pis_g18c_m_mag_17rnd = {
 			unit = "units/pd2_dlc_casino/weapons/wpn_fps_ass_sub2000_pts/wpn_fps_ass_sub2000_m_short",
-			stats = { concealment = 3, weight = 1, mag_amount = { 6, 9, 12 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 S&W"] = 16 } },
+			stats = { concealment = 3, weight = 1, mag_amount = { 6, 9, 12 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 SW"] = 16 } },
 		},
 		wpn_fps_pis_g18c_m_mag_33rnd = {
 			unit = self.parts.wpn_fps_ass_sub2000_m_standard.unit,
-			stats = { concealment = 6, weight = 2, mag_amount = { 4, 6, 8 }, CLIP_AMMO_MAX = { ["9x19"] = 33, [".40 S&W"] = 29 } },
+			stats = { concealment = 6, weight = 2, mag_amount = { 4, 6, 8 }, CLIP_AMMO_MAX = { ["9x19"] = 33, [".40 SW"] = 29 } },
 		},
 		wpn_fps_fold_ironsight = {
 			unit = self.parts.wpn_fps_ass_sub2000_o_back_down.unit,
@@ -7684,13 +7685,13 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 			parent = "lower_reciever",
 			unit = self.parts.wpn_fps_smg_speen_magazine_standard.unit,
 			third_unit = self.parts.wpn_fps_smg_speen_magazine_standard.third_unit,
-			stats = { concealment = 3, weight = 1, mag_amount = { 6, 9, 12 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 S&W"] = 16 } },
+			stats = { concealment = 3, weight = 1, mag_amount = { 6, 9, 12 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 SW"] = 16 } },
 		},
 		wpn_fps_pis_g18c_m_mag_33rnd = {
 			parent = "lower_reciever",
 			unit = self.parts.wpn_fps_smg_speen_magazine_extended.unit,
 			third_unit = self.parts.wpn_fps_smg_speen_magazine_extended.third_unit,
-			stats = { concealment = 6, weight = 2, mag_amount = { 4, 6, 8 }, CLIP_AMMO_MAX = { ["9x19"] = 33, [".40 S&W"] = 29 } },
+			stats = { concealment = 6, weight = 2, mag_amount = { 4, 6, 8 }, CLIP_AMMO_MAX = { ["9x19"] = 33, [".40 SW"] = 29 } },
 		},
 		wpn_fps_upg_ns_pis_large = { flip_a = 2 },
 	}
@@ -8370,7 +8371,6 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	}
 	self.parts.wpn_fps_shot_r870_b_legendary.stance_mod = nil
 	self.parts.wpn_fps_shot_r870_b_legendary.stats = { concealment = 0, weight = 8+4+5, barrel_length = 15, length = 1, CLIP_AMMO_MAX = 6, sightheight = 0.1 }
-	self.parts.wpn_fps_shot_r870_body_rack.a_obj = "a_o"
 	self.parts.wpn_fps_shot_r870_body_rack.type = "reciever_addon"
 	self.parts.wpn_fps_shot_r870_body_rack.stats = { concealment = 0, weight = 1, totalammo = 6 }
 	self.parts.wpn_fps_shot_r870_body_standard.stats = { concealment = 0, weight = 0, length = 9 }
@@ -8456,7 +8456,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		wpn_fps_smg_mp5_fg_flash = {
 			unit = self.parts.wpn_fps_shot_r870_fg_big.unit,
 			adds = { "wpn_fps_smg_mp5_fg_flash_dummy" },
-			forbids = { "wpn_fps_shot_r870_b_short" },
+			forbids = { "wpn_fps_shot_r870_b_short", "wpn_fps_shot_r870_gadget_rail" },
 			perks = {},
 			visibility = { { objects = { g_bigpump = false } } },
 		},
@@ -8591,6 +8591,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.wpn_fps_sho_m590.adds = {}
 	table.addto_dict(self.wpn_fps_sho_m590.override, overrides_shotgun_sps_sound)
 	for i, k in pairs(self.nqr.all_tube_stocks) do self.wpn_fps_sho_m590.override[k] = { parent = "stock" } end
+	self.wpn_fps_sho_m590.override.wpn_fps_shot_r870_body_rack = { a_obj_shift = { pos = Vector3(0,-6,0) } }
 	table.deletefrom(self.wpn_fps_sho_m590.uses_parts, self.nqr.all_snoptics)
 	table.swap(self.wpn_fps_sho_m590.default_blueprint, "wpn_fps_sho_m590_g_standard", "wpn_fps_upg_m4_g_standard")
 	table.insert(self.wpn_fps_sho_m590.default_blueprint, 1, "wpn_fps_extra_lock_sights")
@@ -8830,6 +8831,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_sho_spas12_rail.stats.sightheight = nil
 	self.parts.wpn_fps_sho_spas12_rail.stats.sightpos = {-0.2, 0, 0}
 	self.wpn_fps_sho_spas12.adds = {}
+	self.wpn_fps_sho_spas12.override.wpn_fps_shot_r870_body_rack = { a_obj_shift = { pos = Vector3(0,17,7.5) } }
 	table.addto_dict(self.wpn_fps_sho_spas12.override, overrides_shotgun_sps_sound)
 	table.deletefrom(self.wpn_fps_sho_spas12.uses_parts, self.nqr.all_snoptics)
 	table.deletefrom(self.wpn_fps_sho_spas12.uses_parts, self.nqr.all_magnifiers)
@@ -9210,7 +9212,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_g17_b_standard.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_g17_m_standard.unit = self.parts.wpn_fps_pis_g18c_m_mag_17rnd.unit
 	self.parts.wpn_fps_pis_g17_m_standard.pcs = {}
-	self.parts.wpn_fps_pis_g17_m_standard.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 S&W"] = 16 } }
+	self.parts.wpn_fps_pis_g17_m_standard.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 SW"] = 16 } }
 	self.wpn_fps_pis_g17.a_fl = 1
 	self.wpn_fps_pis_g17.regression = "glock_17"
 	self.wpn_fps_pis_g17.unit = self.wpn_fps_pis_g18c.unit
@@ -9266,9 +9268,9 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_g18c_g_ergo.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_g18c_m_mag_17rnd.pcs = {}
 	self.parts.wpn_fps_pis_g18c_m_mag_17rnd.bullet_objects = { amount = 2, prefix = "g_bullet_" }
-	self.parts.wpn_fps_pis_g18c_m_mag_17rnd.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 S&W"] = 16 } }
+	self.parts.wpn_fps_pis_g18c_m_mag_17rnd.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 19, [".40 SW"] = 16 } }
 	self.parts.wpn_fps_pis_g18c_m_mag_33rnd.bullet_objects = { amount = 1, prefix = "g_bullet_" }
-	self.parts.wpn_fps_pis_g18c_m_mag_33rnd.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { ["9x19"] = 33, [".40 S&W"] = 29 } }
+	self.parts.wpn_fps_pis_g18c_m_mag_33rnd.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { ["9x19"] = 33, [".40 SW"] = 29 } }
 	self.parts.wpn_fps_pis_g18c_s_stock.stats = { concealment = 0, weight = 0, shouldered = true }
 	self.wpn_fps_pis_g18c.a_fl = 1
 	table.delete(self.wpn_fps_pis_g18c.uses_parts, "wpn_fps_pis_g18c_s_stock")
@@ -9393,8 +9395,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_g26_fl_adapter.stats = { concealment = 1, weight = 1 }
 	self.parts.wpn_fps_pis_g26_g_gripforce.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_g26_g_laser.stats = { concealment = 0, weight = 0, gadget_power = { laser = 1 } }
-	self.parts.wpn_fps_pis_g26_m_contour.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 10, [".40 S&W"] = 9 } }
-	self.parts.wpn_fps_pis_g26_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 10, [".40 S&W"] = 9 } }
+	self.parts.wpn_fps_pis_g26_m_contour.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 10, [".40 SW"] = 9 } }
+	self.parts.wpn_fps_pis_g26_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 10, [".40 SW"] = 9 } }
 	self.wpn_fps_pis_g26.a_fl = 1
 	self.wpn_fps_pis_g26.adds = {}
 	table.insert(self.wpn_fps_pis_g26.default_blueprint, 1, "wpn_fps_extra3_lock_gadgets")
@@ -9621,8 +9623,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_p226_co_comp_2.stats = { concealment = 2, weight = 2, md_code = {0,0,1,1,0} }
 	self.parts.wpn_fps_pis_p226_g_ergo.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_p226_g_standard.stats = { concealment = 0, weight = 0 }
-	self.parts.wpn_fps_pis_p226_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".40 S&W"] = 13, ["9x19"] = 15 } }
-	self.parts.wpn_fps_pis_p226_m_extended.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".40 S&W"] = 22, ["9x19"] = 32 } }
+	self.parts.wpn_fps_pis_p226_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".40 SW"] = 13, ["9x19"] = 15 } }
+	self.parts.wpn_fps_pis_p226_m_extended.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".40 SW"] = 22, ["9x19"] = 32 } }
 	self.parts.wpn_fps_pis_p226_o_long.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_p226_o_standard.stats = { concealment = 0, weight = 0 }
 	self.wpn_fps_pis_p226.a_fl = 1
@@ -9669,8 +9671,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_hs2000_sl_long.adds = { "wpn_fps_pis_hs2000_b_long_dummy" }
 	self.parts.wpn_fps_pis_hs2000_sl_long.override = { wpn_fps_pis_hs2000_b_long = { forbids = {} } }
 	self.parts.wpn_fps_pis_hs2000_sl_long.stats = { concealment = 0, weight = 0, sightheight = 0.25 }
-	self.parts.wpn_fps_pis_hs2000_m_extended.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".45 ACP"] = 25, [".40 S&W"] = 28, ["9x19"] = 32 } }
-	self.parts.wpn_fps_pis_hs2000_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 13, [".40 S&W"] = 16, ["9x19"] = 19 } }
+	self.parts.wpn_fps_pis_hs2000_m_extended.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".45 ACP"] = 25, [".40 SW"] = 28, ["9x19"] = 32 } }
+	self.parts.wpn_fps_pis_hs2000_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 13, [".40 SW"] = 16, ["9x19"] = 19 } }
 	self.wpn_fps_pis_hs2000.a_fl = 1
 	table.insert(self.wpn_fps_pis_hs2000.default_blueprint, "wpn_fps_pis_hs2000_b_standard")
 	table.insert(self.wpn_fps_pis_hs2000.uses_parts, "wpn_fps_pis_p226_co_comp_1")
@@ -9708,8 +9710,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_packrat_body_standard.stats = { concealment = 0, weight = 0, length = 3 }
 	self.parts.wpn_fps_pis_packrat_bolt_standard.type = "bolt"
 	self.parts.wpn_fps_pis_packrat_bolt_standard.stats = { concealment = 0, weight = 0 }
-	self.parts.wpn_fps_pis_packrat_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 15, [".40 S&W"] = 13 } }
-	self.parts.wpn_fps_pis_packrat_m_extended.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { ["9x19"] = 30, [".40 S&W"] = 28 } }
+	self.parts.wpn_fps_pis_packrat_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 15, [".40 SW"] = 13 } }
+	self.parts.wpn_fps_pis_packrat_m_extended.stats = { concealment = 4, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { ["9x19"] = 30, [".40 SW"] = 28 } }
 	self.parts.wpn_fps_pis_packrat_ns_wick.stats = { concealment = 8, weight = 3, length = 2, md_code = {0,0,2,0,0} }
 	self.parts.wpn_fps_pis_packrat_o_expert.type = "ironsight"
 	self.parts.wpn_fps_pis_packrat_o_expert.stats = { concealment = 0, weight = 0 }
@@ -9775,8 +9777,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_shrew_g_ergo.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_shrew_g_standard.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_shrew_h_hammer.stats = { concealment = 0, weight = 0 }
-	self.parts.wpn_fps_pis_shrew_m_extended.stats = { concealment = 2, weight = 2, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = 10 } --roughly
-	self.parts.wpn_fps_pis_shrew_m_standard.stats = { concealment = 1, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = 8 }
+	self.parts.wpn_fps_pis_shrew_m_extended.stats = { concealment = 2, weight = 2, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 11, [".40 SW"] = 10, [".45 ACP"] = 9 } } --roughly
+	self.parts.wpn_fps_pis_shrew_m_standard.stats = { concealment = 1, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 8, [".40 SW"] = 7, [".45 ACP"] = 7 } }
 	self.parts.wpn_fps_pis_shrew_sl_milled.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_shrew_sl_standard.stats = { concealment = 0, weight = 0 }
 	self.wpn_fps_pis_shrew.a_fl = 1
@@ -9786,6 +9788,11 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_pis_shrew_fl_adapter")
 	table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_pis_1911_co_1")
 	table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_pis_1911_co_2")
+	--table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_pis_1911_m_standard") --todo
+	--table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_pis_1911_m_extended")
+	--table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_pis_1911_m_big")
+	table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_upg_cal_40sw")
+	table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_upg_cal_45acp")
 	table.insert(self.wpn_fps_pis_shrew.uses_parts, "wpn_fps_upg_a_subfmj")
 
 	self.parts.wpn_fps_pis_sparrow_b_rpl.type = "barrel_ext"
@@ -9825,7 +9832,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_sparrow_g_941.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_sparrow_g_cowboy.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_sparrow_g_dummy.stats = { concealment = 0, weight = 0 }
-	self.parts.wpn_fps_pis_sparrow_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 15, [".40 S&W"] = 12 } }
+	self.parts.wpn_fps_pis_sparrow_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { ["9x19"] = 15, [".40 SW"] = 12 } }
 	self.parts.wpn_fps_pis_sparrow_sl_941.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_sparrow_sl_rpl.stats = { concealment = 0, weight = 0 }
 	self.wpn_fps_pis_sparrow.a_fl = 1
@@ -9895,9 +9902,9 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_1911_g_legendary.is_a_unlockable = true
 	self.parts.wpn_fps_pis_1911_g_legendary.pcs = {}
 	self.parts.wpn_fps_pis_1911_g_legendary.stats = { concealment = 0, weight = 1 }
-	self.parts.wpn_fps_pis_1911_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 8, [".40 S&W"] = 9, ["9x19"] = 10 } }
-	self.parts.wpn_fps_pis_1911_m_extended.stats = { concealment = 3, weight = 2, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 12, [".40 S&W"] = 14, ["9x19"] = 16 } }
-	self.parts.wpn_fps_pis_1911_m_big.stats = { concealment = 4, weight = 3, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".45 ACP"] = 13, [".40 S&W"] = 15, ["9x19"] = 17 } }
+	self.parts.wpn_fps_pis_1911_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 8, [".40 SW"] = 9, ["9x19"] = 10 } }
+	self.parts.wpn_fps_pis_1911_m_extended.stats = { concealment = 3, weight = 2, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 10, [".40 SW"] = 11, ["9x19"] = 12 } }
+	self.parts.wpn_fps_pis_1911_m_big.stats = { concealment = 4, weight = 3, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".45 ACP"] = 11, [".40 SW"] = 12, ["9x19"] = 14 } }
 	self.parts.wpn_fps_pis_1911_o_standard.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_1911_o_long.stats = { concealment = 0, weight = 0 }
 	self.parts.wpn_fps_pis_1911_hicapa = deep_clone(self.parts.wpn_fps_pis_1911_g_bling)
@@ -9908,7 +9915,7 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 		wpn_fps_pis_1911_m_standard = {
 			unit = self.parts.wpn_fps_pis_usp_m_standard.unit,
 			third_unit = self.parts.wpn_fps_pis_usp_m_standard.third_unit,
-			stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 13, [".40 S&W"] = 17, ["9x19"] = 20 } }
+			stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 13, [".40 SW"] = 17, ["9x19"] = 20 } }
 		},
 		wpn_fps_pis_1911_body_standard = { stats = { concealment = 0, weight = 1, length = 3 } },
 		wpn_fps_pis_1911_g_standard = { unit = fantom_unit, third_unit = fantom_unit },
@@ -9962,8 +9969,8 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_m1911_sl_match.sub_type = "ironsight"
 	self.parts.wpn_fps_pis_m1911_sl_match.stats = { concealment = 0, weight = 0, sightheight = 1.1 }
 	self.parts.wpn_fps_pis_m1911_g_standard.stats = { concealment = 0, weight = 0 }
-	self.parts.wpn_fps_pis_m1911_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 8, [".40 S&W"] = 9, ["9x19"] = 10 } }
-	self.parts.wpn_fps_pis_m1911_m_extended.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 10, [".40 S&W"] = 11, ["9x19"] = 13 } }
+	self.parts.wpn_fps_pis_m1911_m_standard.stats = { concealment = 2, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 8, [".40 SW"] = 9, ["9x19"] = 10 } }
+	self.parts.wpn_fps_pis_m1911_m_extended.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 10, [".40 SW"] = 11, ["9x19"] = 13 } }
 	self.wpn_fps_pis_m1911.a_fl = 1
 	self.wpn_fps_pis_m1911.override.wpn_fps_pis_usp_co_comp_1 = { a_obj = "a_ns" }
 	self.wpn_fps_pis_m1911.override.wpn_fps_pis_usp_co_comp_2 = { a_obj = "a_ns" }
@@ -10037,9 +10044,9 @@ Hooks:PostHook( WeaponFactoryTweakData, "init", "nqr_weaponfactorytweakdata", fu
 	self.parts.wpn_fps_pis_usp_fl_adapter.rails = { "bottom" }
 	self.parts.wpn_fps_pis_usp_fl_adapter.stats = { concealment = 1, weight = 1 }
 	self.parts.wpn_fps_pis_usp_m_big.stats = { concealment = 6, weight = 3, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = 22 }
-	self.parts.wpn_fps_pis_usp_m_extended.stats = { concealment = 5, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".45 ACP"] = 20, [".40 S&W"] = 25, ["9x19"] = 30 } }
+	self.parts.wpn_fps_pis_usp_m_extended.stats = { concealment = 5, weight = 2, mag_amount = { 1, 2, 3 }, CLIP_AMMO_MAX = { [".45 ACP"] = 20, [".40 SW"] = 25, ["9x19"] = 30 } }
 	self.parts.wpn_fps_pis_usp_m_standard.pcs = {}
-	self.parts.wpn_fps_pis_usp_m_standard.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 13, [".40 S&W"] = 16, ["9x19"] = 19 } }
+	self.parts.wpn_fps_pis_usp_m_standard.stats = { concealment = 3, weight = 1, mag_amount = { 2, 4, 6 }, CLIP_AMMO_MAX = { [".45 ACP"] = 13, [".40 SW"] = 16, ["9x19"] = 19 } }
 	self.wpn_fps_pis_usp.a_fl = 1
 	self.wpn_fps_pis_usp.adds = {}
 	table.insert(self.wpn_fps_pis_usp.default_blueprint, 1, "wpn_fps_extra3_lock_gadgets")

@@ -1,7 +1,9 @@
+require("lib/managers/VRManagerPD2")
+
 Hooks:PreHook(Setup, "init_managers", "nqr_Setup:init_managers", function(self, managers)
 	Global.game_settings = Global.game_settings or {
 		is_playing = false,
-		auto_kick = true,
+		auto_kick = false,
 		drop_in_option = 1,
 		permission = "public",
 		job_plan = -1,

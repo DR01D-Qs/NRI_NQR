@@ -19,7 +19,7 @@ end
 function GrenadeCrateDeployableBase:take_grenade(unit)
 	local took_ammo = self:_take_ammo(unit)
 
-	if self._empty or (not self:_can_take_grenade() and took_ammo==0) or not managers.network:session() then
+	if self._empty or (not self:_can_take_grenade(unit) and took_ammo==0) then
 		return
 	end
 
@@ -28,7 +28,7 @@ function GrenadeCrateDeployableBase:take_grenade(unit)
 	local max_grenades = managers.player:get_max_grenades()
 	local grenade_amount = managers.player:add_grenade_amount(max_grenades, true)
 
-	managers.network:session():send_to_peers_synched("sync_unit_event_id_16", self._unit, "base", 1)
+	managers.network:send_to_peers_synched("sync_unit_event_id_16", self._unit, "base", 1)
 
 	self._grenade_amount = self._grenade_amount - 1
 

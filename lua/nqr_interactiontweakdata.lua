@@ -158,14 +158,19 @@ Hooks:PostHook( InteractionTweakData, "init", "nqr_interactiontweakdata", functi
 	self.generator_start.interact_distance = 210
 	self.bank_open_interaction.timer = nil
 	self.hold_open_door_no_axis.timer = nil
+	self.hold_hand_over_tool.interact_distance = 300
+	self.hold_take_gas_can.interact_distance = 150
+	self.fex_place_gas_can.interact_distance = 160
+	self.fex_place_gas_can.timer = 1
+	--self.pent_refuel_car.progressing = true
 
 	self.gold_pile.interact_distance = 180
 	self.gold_pile.timer = 2
 	self.take_pardons.timer = nil
 	self.gen_pku_blow_torch.timer = nil
 	self.drk_pku_blow_torch.timer = nil
-	self.gage_assignment.timer = nil    
-    self.gage_assignment.sound_event = "money_grab" 
+	self.gage_assignment.timer = nil	
+	self.gage_assignment.sound_event = "money_grab" 
 
 	self.drill_jammed.timer = 8
 	self.player_zipline.interact_distance = 200
@@ -190,9 +195,9 @@ Hooks:PostHook( InteractionTweakData, "init", "nqr_interactiontweakdata", functi
 	self.nqr_corpse_loot = {
 		icon = "equipment_ammo_bag",
 		text_id = "hud_int_nqr_corpse_loot",
-        interact_distance = 120,
-        timer = 1.5,
-        blocked_hint = "full_ammo",
+		interact_distance = 120,
+		timer = 1.5,
+		blocked_hint = "full_ammo",
 		sound_start = "bar_bag_generic",
 		sound_interupt = "bar_bag_generic_cancel",
 		sound_done = "bar_bag_generic_finished",
@@ -201,7 +206,7 @@ Hooks:PostHook( InteractionTweakData, "init", "nqr_interactiontweakdata", functi
 		no_contour = true,
 	}
 
-    local job = Global.level_data and Global.level_data.level_id
+	local job = Global.level_data and Global.level_data.level_id
 	local lookup = {
 		man = { gen_int_saw = { interact_distance = 120 }, gen_int_saw_jammed = { interact_distance = 120 }, gen_int_saw_upgrade = { interact_distance = 120 } },
 		flat = { apartment_saw = { interact_distance = 200 }, gen_int_saw_jammed = { interact_distance = 200 }, gen_int_saw_upgrade = { interact_distance = 200 } },
@@ -217,6 +222,8 @@ Hooks:PostHook( InteractionTweakData, "init", "nqr_interactiontweakdata", functi
 		wwh = { money_luggage = { interact_distance = 120 } },
 		fex = { ignite_flare = { interact_distance = 120 }, place_flare = { timer = false, interact_distance = 200 } },
 		sand = { atm_interaction = { timer = 0.5 } },
+		rvd1 = { gen_pku_saw = { interact_distance = 140 } },
+		mia_1 = { methlab_caustic_cooler = { interact_distance = 170 } },
 	}
 	for i, k in pairs(lookup[job] or {}) do for u, j in pairs(k or {}) do self[i][u] = j end end
 

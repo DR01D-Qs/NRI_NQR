@@ -1563,5 +1563,5 @@ if bind and not bind:Key() then
 end
 local bind = BLT.Keybinds:get_keybind("nqr_key_stock")
 if bind and not bind:Key() then
-	bind:SetKey("b")
+	bind:SetKey("n")
 end

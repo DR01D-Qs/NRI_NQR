@@ -112,6 +112,28 @@
 	"menu_machine_pistol" : "Machine Pistol",
 	"menu_akimbo_machine_pistol" : "Akimbo Machine Pistol",
 	"menu_akimbo_revolver" : "Akimbo Revolver",
+	"menu_snp" : "Sniper Rifle",
+	"menu_rifle" : "Rifle",
+	"menu_lightmachinegun" : "Light Machine Gun",
+
+	"menu_rifles" : "Rifles",
+	"menu_assault_rifles" : "Assault Rifles",
+	"menu_snps" : "Sniper Rifles",
+	"menu_lmgs" : "LMGs",
+	"menu_lightmachineguns" : "Light Machine Guns",
+	"menu_shotguns" : "Shotguns",
+	"menu_smgs" : "Submachine Guns",
+	"menu_machine_pistols" : "Machine Pistols",
+	"menu_akimbo_machine_pistols" : "Akimbo Machine Pistols",
+	"menu_wpn_specials" : "Specials",
+	"menu_pistols" : "Pistols",
+	"menu_akimbo_pistols" : "Akimbo Pistols",
+	"menu_revolvers" : "Revolvers",
+	"menu_akimbo_revolvers" : "Akimbo Revolvers",
+
+	"bm_w_sub2000" : "Cavity 9mm Submachine Gun",
+	"bm_w_fmg9" : "Wasp-DS Submachine Gun",
+	"bm_w_kacchainsaw" : "Campbell 74 Light Machine Gun",
 
 	"bm_nl" : "$NL;"
 

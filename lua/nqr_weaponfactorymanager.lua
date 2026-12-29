@@ -258,6 +258,89 @@ end
 
 
 
+local wep_cat_strings = {
+	"menu_assault_rifle",
+	"menu_snp",
+	"menu_lmg",
+	"menu_shotgun",
+	"menu_smg",
+	"menu_machine_pistol",
+	"menu_akimbo_machine_pistol",
+	"menu_wpn_special",
+	"menu_pistol",
+	"menu_akimbo_pistol",
+	"menu_revolver",
+	"menu_akimbo_revolver",
+
+	"menu_rifle",
+	"menu_lightmachinegun",
+}
+local lookup_cat = {
+	assault_rifle = "menu_rifle",
+	dmr = "menu_rifle",
+	snp = "menu_rifle",
+	lmg = "menu_lightmachinegun",
+	machine_pistol = "menu_smg",
+}
+local delete = { "12G", "9mm", "40mm", "5.56", "7.62", ".308", ".50 cal", ".40", ".45", ".44", ".357" }
+
+function WeaponFactoryManager:get_weapon_name_by_factory_id(factory_id)
+	local upgrade = managers.upgrades:weapon_upgrade_by_factory_id(factory_id)
+	if not upgrade then
+		Application:error("[WeaponFactoryManager:get_weapon_name_by_factory_id] Found no upgrade for factory id", factory_id)
+		return
+	end
+
+	local weapon_id = upgrade.weapon_id
+	local wep_tweak = tweak_data.weapon[weapon_id]
+	local wep_name = managers.localization:text(wep_tweak.name_id)
+	local wep_cat = wep_tweak.categories[#wep_tweak.categories]
+	local real_cat = lookup_cat[wep_cat] or ("menu_"..wep_cat)
+	local real_cat_plural = real_cat.."s"
+
+	for i, k in ipairs(wep_cat_strings) do
+		local cat_loc = managers.localization:text(k)
+		local cat_loc_plural = managers.localization:text(k.."s")
+
+		local start_i, end_i = string.find(wep_name, cat_loc_plural, 1, true)
+		if start_i then
+			real_cat = real_cat_plural
+		else
+			start_i, end_i = string.find(wep_name, cat_loc, 1, true)
+		end
+
+		if start_i then
+			wep_name = string.sub(wep_name, 1, start_i - 1) .. managers.localization:text(real_cat) .. string.sub(wep_name, end_i + 1)
+			break
+		end
+	end
+
+	for i, k in ipairs(delete) do
+		local start_i, end_i = string.find(wep_name, " "..k, 1, true)
+
+		if start_i then
+			wep_name = string.sub(wep_name, 1, start_i - 1) .. string.sub(wep_name, end_i + 1)
+			break
+		end
+	end
+
+	return wep_name
+end
+
+function WeaponFactoryManager:get_part_name_by_part_id(part_id)
+	local part_tweak_data = tweak_data.weapon.factory.parts[part_id]
+
+	if not part_tweak_data then
+		Application:error("[WeaponFactoryManager:get_part_name_by_part_id] Found no part with part id", part_id)
+
+		return
+	end
+
+	return managers.localization:text(part_tweak_data.name_id or "")
+end
+
+
+
 --GET STATS: SUPPORT NEW STATS
 function WeaponFactoryManager:get_stats(factory_id, blueprint)
 	local factory = tweak_data.weapon.factory

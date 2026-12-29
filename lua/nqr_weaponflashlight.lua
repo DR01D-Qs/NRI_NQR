@@ -104,19 +104,21 @@ function WeaponFlashLight:update(unit, t, dt)
 end
 
 function WeaponFlashLight:set_color(color)
-	--log("set_color flashlight")
-	--Utils.PrintTable(color)
+	--log("WeaponFlashLight:set_color", tostring(color))
 	if self:is_haunted() then return end
 	if not color then return end
 
 	local h, s, v = CoreMath.rgb_to_hsv(color.r, color.g, color.b)
-	local orig_v = v
-	if v<0.99 then v = v*0.8 end
+	if not self._ved and v<0.99 then
+		self._orig_v = v
+		v = v*0.8
+		self._ved=true
+	end
 	local r, g, b = CoreMath.hsv_to_rgb(h, s, v)
 	local col_vec = Vector3(r,g,b)
 	self._light:set_color(col_vec)
-	self._light:set_far_range((is_haunted and 10000 or 5000)*orig_v)
-	--Utils.PrintTable(col_vec)
+	self._light:set_far_range(5000 * (self._orig_v or 1))
+	--log("WeaponFlashLight:set_color", tostring(col_vec), self._orig_v)
 
 	local opacity_ids = Idstring("opacity")
 	if self._is_npc then

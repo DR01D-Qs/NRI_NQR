@@ -1199,7 +1199,7 @@ end
 				caliber_weight = 14.7,
 			},
 		},
-		[".40 S&W"] = {
+		[".40 SW"] = {
 			class = "pistol",
 			{ name = "FMJ",
 				proj_type = "rounded",
@@ -2475,7 +2475,7 @@ local butt_ts = {
 	self.supernova.force_anim_reload_transition = true
 	self.supernova.eq_fr = self.m1897.eq_fr
 	self.supernova.use_shotgun_reload = true
-	self.supernova.butt_t = 6
+	self.supernova.butt_t = 9
 	self.supernova.lor = -6
 
 	self.ksg.caliber = "12 gauge"
@@ -2554,7 +2554,7 @@ local butt_ts = {
 	self.ultima.eq_fr = self.m1897.eq_fr
 	self.ultima.shot_anim_hands = 0.9
 	self.ultima.shot_anim_hands_offset = 3/30
-	self.ultima.butt_t = 8
+	self.ultima.butt_t = 9
 	self.ultima.ghostloadable = true
 	self.ultima.lor = -6
 
@@ -2620,7 +2620,6 @@ local butt_ts = {
 	self.sko12.r_ass = 1/30
 	--self.sko12.shell_ejection = "effects/payday2/particles/weapons/shells/shell_slug"
 	self.sko12.shot_anim_hands_offset = 6/30
-	self.sko12.butt_t = 8
 	self.sko12.lor = -8
 
 	self.aa12.caliber = "12 gauge"
@@ -2660,6 +2659,7 @@ local butt_ts = {
 	self.bleckert.shot_anim_hands_offset = 6/30
 	self.bleckert.shell_ejection = "effects/payday2/particles/weapons/shells/shell_slug"
 	--self.bleckert.shot_anim_steelsight = true
+	self.bleckert.butt_t = 6
 	self.bleckert.lor = -9
 
 
@@ -3105,7 +3105,7 @@ local butt_ts = {
 	self.g26.shot_anim_mul = 1.5
 	self.g26.butt_t = 9
 
-	self.g22c.caliber = ".40 S&W"
+	self.g22c.caliber = ".40 SW"
 	self.g22c.weight = 8
 	self.g22c.fire_mode_data.fire_rate = 0.05
 	self.g22c.action = "moving_barrel"
@@ -3356,7 +3356,7 @@ local butt_ts = {
 	self.usp.shot_anim_mul = 1.5
 	self.usp.butt_t = 9
 
-	self.p226.caliber = ".40 S&W"
+	self.p226.caliber = ".40 SW"
 	self.p226.weight = 9
 	self.p226.fire_mode_data.fire_rate = 0.07
 	self.p226.rise_factor = 2
@@ -3368,7 +3368,7 @@ local butt_ts = {
 	self.p226.shot_anim_mul = 1.5
 	self.p226.butt_t = 9
 
-	self.hs2000.caliber = ".40 S&W" --not_sure
+	self.hs2000.caliber = ".40 SW" --not_sure
 	self.hs2000.weight = 9
 	self.hs2000.fire_mode_data.fire_rate = 0.07
 	self.hs2000.action = "moving_barrel"
@@ -3799,7 +3799,7 @@ local butt_ts = {
 	self.slap.anim_unequip_swap = "start_running"
 	--self.slap.anim_sprint_t = 15/30
 	self.slap.eq_fr = {0,14,28}
-	self.slap.butt_t = 8
+	self.slap.butt_t = 6
 
 	self.china.weight = 37
 	self.china.caliber = "40x46mm"

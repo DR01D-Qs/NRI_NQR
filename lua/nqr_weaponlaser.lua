@@ -81,9 +81,9 @@ function WeaponLaser:init(unit)
 end
 
 function WeaponLaser:set_color(color)
+	--log("WeaponLaser:set_color", tostring(color))
 	if not color then return end
 	--color = Color(1,1,1,1)
-	--log("WeaponLaser:set_color", tostring(color))
 
 	local h, s, v = CoreMath.rgb_to_hsv(color.r, color.g, color.b)
 	local orig_v = v
@@ -94,6 +94,7 @@ function WeaponLaser:set_color(color)
 	color = Color(v, r,g,b)
 	self._brush:set_color(color)
 	self._color = color
+	--log("WeaponLaser:set_color", tostring(color))
 
 	self._light_color = Vector3(r*10,g*10,b*10)
 	self._light:set_color(self._light_color)

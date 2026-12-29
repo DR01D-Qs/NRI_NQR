@@ -102,7 +102,7 @@ function PlayerStandard:_check_action_cash_inspect(t, input)
 	managers.mission._fading_debug_output:script().log("Length: "..tostring(wep_base._length)..length2, Color.white)
 	managers.mission._fading_debug_output:script().log("Weight: "..tostring(wep_base._current_stats.weight*0.1).." Kg", Color.white)
 	if wep_base.chamber_state then managers.mission._fading_debug_output:script().log((wep_base.chamber_state==0 and "EMPTY" or wep_base.chamber_state==-1 and "SPENT CASING IN THE").." CHAMBER", Color.white) end
-	managers.mission._fading_debug_output:script().log(tostring("---STATS: "..managers.localization:text(wep_tweak.name_id).."---"), Color.red)
+	managers.mission._fading_debug_output:script().log(tostring("---STATS: "..managers.weapon_factory:get_weapon_name_by_factory_id(wep_base._factory_id).."---"), Color.red)
 end
 
 
@@ -205,8 +205,8 @@ function PlayerStandard:enter(state_data, enter_data)
 	self._unit:camera():camera_unit():base():set_target_tilt(self._state_data.lying and 15 or 0)
 	self._state_data.using_bipod = managers.player:current_state() == "bipod"
 	self._equipped_unit = self._ext_inventory:equipped_unit()
-	local weapon = self._ext_inventory:equipped_unit()
-	self._weapon_hold = weapon and weapon:base().weapon_hold and weapon:base():weapon_hold() or weapon:base():get_name_id()
+	local wep_base = self._equipped_unit:base()
+	self._weapon_hold = wep_base.weapon_hold and wep_base:weapon_hold() or wep_base:get_name_id()
 	--self._weapon_hold_orig = self._weapon_hold
 
 	self:inventory_clbk_listener(self._unit, "equip")
@@ -785,6 +785,16 @@ function PlayerStandard:_start_action_equip(redirect, extra_time)
 
 	local result = self._ext_camera:play_redirect(redirect or self:get_animation("equip"))
 end
+function PlayerStandard:_check_action_change_equipment(t, input)
+	if input.btn_change_equipment --[[and managers.player:has_category_upgrade("player", "second_deployable")]] then
+		self:_switch_equipment()
+
+		if self:is_deploying() then
+			self:_interupt_action_use_item()
+			self:_start_action_use_item(t)
+		end
+	end
+end
 function PlayerStandard:_check_use_item(t, input)
 	local new_action = nil
 	local action_wanted = input.btn_use_item_press
@@ -977,10 +987,10 @@ function PlayerStandard:_check_action_weapon_gadget(t, input)
 	local action_forbidden =
 		   self:_interacting()
 		or self:is_deploying()
-		--or self._unequip_weapon_expire_t
-		--or self._equip_weapon_expire_t0
-		--or self._equip_mask_expire_t
-		or self:_changing_weapon()
+		or self._unequip_weapon_expire_t
+		or self._equip_weapon_expire_t0
+		or self._equip_mask_expire_t
+		--or self:_changing_weapon()
 		or self:_is_throwing_projectile()
 		or self:_is_meleeing()
 		or self:_is_reloading()
@@ -1278,7 +1288,7 @@ function PlayerStandard:_toggle_gadget(wep_base)
 
 			local orig_v = math.max(0, col.a) ^ (1 / 4)
 			local h, s, v = CoreMath.rgb_to_hsv(col.r, col.g, col.b)
-			local rgb = Color(CoreMath.hsv_to_rgb(h, s, orig_v))
+			local rgb = gadget._a_flashlight_obj and Color(col.r, col.g, col.b) or Color(CoreMath.hsv_to_rgb(h, s, orig_v))
 
 			self._unit:network():send("set_weapon_gadget_color", rgb.r * 255, rgb.g * 255, rgb.b * 255)
 		end
@@ -3996,8 +4006,7 @@ function PlayerStandard:_interupt_action_melee(t)
 
 	self._unit:sound():play("interupt_melee", nil, false)
 	self._camera_unit:anim_state_machine():set_parameter(self:get_animation("melee_charge_state"), "charge_lerp", 0)
-	self:_play_melee_sound(self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon(), "hit_air", 1)
-	--self:_play_melee_sound(self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon(), "hit_air", self._melee_attack_var)
+	self:_play_melee_sound(self._camera_unit:base().custom_melee or managers.blackmarket:equipped_melee_weapon() or "weapon", "hit_air", 1)
 	self._ext_camera:play_redirect(self:get_animation("equip"))
 	--self._equipped_unit:base():tweak_data_anim_stop("unequip")
 	--self._equipped_unit:base():tweak_data_anim_play("equip")
@@ -5286,6 +5295,7 @@ function PlayerStandard:_check_action_interact(t, input)
 
 	local new_action, timer, interact_object = nil
 	local interact_object = self._interaction:active_unit()
+	local interact_ext = nil
 	local interact_tweak, interact_tweak2, secondary = nil
 
 	if pressed then
@@ -5295,20 +5305,25 @@ function PlayerStandard:_check_action_interact(t, input)
 
 		if not self:_action_interact_forbidden() and not self._state_data.interact_redirect_t then
 			if interact_object then
-				interact_tweak = tweak_data.interaction[interact_object:interaction().tweak_data]
+				interact_ext = interact_object:interaction()
+				interact_tweak = tweak_data.interaction[interact_ext.tweak_data]
 				interact_tweak2 = tweak_data.interaction[interact_tweak.secondary]
-				secondary = interact_tweak2 and input.btn_run_state and interact_object:interaction():can_interact(self._unit, interact_tweak2)
+				secondary = (
+					interact_tweak2
+					and input.btn_run_state
+					and interact_ext:can_interact(self._unit, interact_tweak2)
+				)
 				if secondary then
-					interact_object:interaction():set_tweak_data(interact_tweak.secondary, true)
+					interact_ext:set_tweak_data(interact_tweak.secondary, true)
 				end
 			end
 
 			new_action, timer, interact_object = self._interaction:interact(self._unit, input.data, self._interact_hand)
 
-			if interact_object then log(interact_object:interaction().tweak_data) end
+			if interact_object then log(interact_ext.tweak_data) end
 
 			if new_action then
-				if interact_object:interaction().tweak_data=="carry_drop" then
+				if interact_ext.tweak_data=="carry_drop" then
 					self._ext_camera:play_shaker("player_grab_bag", 0.2)
 				else
 					self._ext_camera:play_shaker("player_start_running", 0.1)
@@ -5340,6 +5355,10 @@ function PlayerStandard:_check_action_interact(t, input)
 			if not new_action then
 				self._start_intimidate = true
 				self._start_intimidate_t = t
+
+				if interact_ext and interact_ext.primary_tweak_data then
+					interact_ext:set_tweak_data(interact_ext.primary_tweak_data)
+				end
 			end
 		end
 	end
@@ -5499,14 +5518,14 @@ function PlayerStandard:_start_action_interact(t, input, timer, interact_object,
 		self._interaction_effect = World:effect_manager():spawn(self._interaction_effect_table)
 	end
 
-	local new_alert = {
+	--[[local new_alert = {
 		"vo_cbt",
 		self._unit:position(),
 		500,
 		self._unit:movement():SO_access(),
 		self._unit
 	}
-	managers.groupai:state():propagate_alert(new_alert)
+	managers.groupai:state():propagate_alert(new_alert)]]
 
 	--managers.hud:show_progress_timer_bar(progress_timer, final_timer)
 	managers.hud:show_interaction_bar(progress_timer, timer) --cant set the starting timer
